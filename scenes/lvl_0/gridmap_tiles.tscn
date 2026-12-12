@@ -3,11 +3,17 @@
 [ext_resource type="PackedScene" uid="uid://dbac8i5a3v6kp" path="res://scenes/lvl_0/part_1x1_floor.tscn" id="1_1y2x6"]
 [ext_resource type="PackedScene" uid="uid://bcj4r6twwtwmc" path="res://scenes/lvl_0/part_1x_1_floor_hole.tscn" id="2_kmjxo"]
 [ext_resource type="PackedScene" uid="uid://byjxtaij4gmeo" path="res://scenes/lvl_0/part_wall_i.tscn" id="3_31j6o"]
+[ext_resource type="PackedScene" uid="uid://8y8epqhwryyd" path="res://scenes/lvl_0/part_1x1_ceiling_light.tscn" id="4_f1fvm"]
+[ext_resource type="PackedScene" uid="uid://dausxfxho355c" path="res://scenes/lvl_0/part_1x1_ceiling.tscn" id="7_4eqig"]
 
 [node name="Tiles" type="Node3D" unique_id=1115577717]
 
 [node name="part_1x1_floor" parent="." unique_id=84726402 instance=ExtResource("1_1y2x6")]
 
 [node name="part_1x1_floor_hole" parent="." unique_id=2104077698 instance=ExtResource("2_kmjxo")]
+
+[node name="part_1x1_ceiling" parent="." unique_id=1743678236 instance=ExtResource("7_4eqig")]
+
+[node name="part_1x1_ceiling_light" parent="." unique_id=1814395978 instance=ExtResource("4_f1fvm")]
 
 [node name="part_wall_i" parent="." unique_id=398027352 instance=ExtResource("3_31j6o")]
