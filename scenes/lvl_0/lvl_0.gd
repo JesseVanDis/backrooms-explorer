@@ -6,140 +6,14 @@
 class_name Lvl_0
 extends LevelRoot
 
-const TILE_SIZE: float = 1.0
 const CHUNK_SIZE: int = 128
 const GENERATION_THRESHOLD: float = CHUNK_SIZE
 const REMOVAL_THRESHOLD: float = 200.0
 const VIEW_DISTANCE: int = 60
-const VIEW_DISTANCE_AA: int = 200
-const VIEW_DISTANCE_FOR_COLLISIONS: int = 12
-const MAX_TILES_TO_ADD_PER_FRAME: int = 20
-const RADIUS_OFFSETS_ANGLE_STEP_DEGREES: int = 15
-const TILE_VISIBILITY_FORWARD_WIDTH: float = 5.0
-const TILE_VISIBILITY_ANGLE_DOT: float = 0.6
-const TILE_VISIBILITY_CLOSE_RADIUS: int = 10
-const TILE_VISIBILITY_FOV_RADIUS: float = 60.0
-const TILE_VISIBILITY_FOV_TILE_OFFSET: float = -10.0
-const VISIBILITY_PATTERN_PATH: String = "res://scenes/lvl_0/tiles_visible_pattern.png"
-const VISIBILITY_THRESHOLD: float = 100.0 / 255.0
 const MAP_NODE_PATH: NodePath = NodePath("_viewport_container/_viewport/Map")
-
-var _visibility_pattern_data: PackedByteArray = PackedByteArray()
-var _visibility_pattern_width: int = 0
-var _visibility_pattern_height: int = 0
-var _visibility_pattern_center_x: float = 0.0
-var _visibility_pattern_center_y: float = 0.0
-
-var _cached_forward_direction: Vector2 = Vector2.ZERO
-var _cached_right_direction: Vector2 = Vector2.ZERO
-var _cached_player_position: Vector2 = Vector2.ZERO
-var _cached_forward_angle_rounded: int = 0
-var _cached_forward_direction_rounded: Vector2 = Vector2.ZERO
-
-var model_floor:                  Model = _load_model(preload("res://scenes/lvl_0/part_1x1_floor.tscn"))
-var model_floor_hole:             Model = _load_model(preload("res://scenes/lvl_0/part_1x_1_floor_hole.tscn"))
-var model_ceiling:                Model = _load_model(preload("res://scenes/lvl_0/part_1x1_ceiling.tscn"))
-var model_ceiling_light:          Model = _load_model(preload("res://scenes/lvl_0/part_1x1_ceiling_light.tscn"))
-var model_ceiling_light_blinking: Model = _load_model(preload("res://scenes/lvl_0/part_1x1_ceiling_light_blinking.tscn"))
-var model_wall_x:                 Model = _load_model(preload("res://scenes/lvl_0/part_wall_x.tscn"))
-var model_arch_i:                 Model = _load_model(preload("res://scenes/lvl_0/part_arch_i.tscn"))
-var model_arch_e:                 Model = _load_model(preload("res://scenes/lvl_0/part_arch_e.tscn"))
-var model_prop_chair_1:           Model = _load_model(preload("res://assets/models/chair_1.tscn"))
-var model_prop_chair_2:           Model = _load_model(preload("res://assets/models/chair_2.tscn"))
-var model_prop_chair_3:           Model = _load_model(preload("res://assets/models/chair_3.tscn"))
-var model_prop_stool_1:           Model = _load_model(preload("res://assets/models/stool_1.tscn"))
-var model_prop_bin_1:             Model = _load_model(preload("res://assets/models/bin_1.tscn"))
-
-var _node_map: Node3D = null
-var _map_node_lookup_failed: bool = false
 
 var _did_hit_floor: bool = false
 
-class SubModelModefier:
-	var angle: float = 0
-	var offset: Vector3 = Vector3(0,0,0)
-	var shader_uniforms: Dictionary = {}  # string("path_to_mesh_instance:uniform_name", value(Variant))
-
-	func merge(_other: SubModelModefier) -> void:
-		push_error("TODO: Implement this")
-		
-
-# everything that changes how the models of ONE tile are rendered / collided compared to their
-# unmodified scene belongs here (mesh removal, y offsets, per-model placement), not on PlacedTile.
-class ModelModefier:
-	var remove_meshes_with_postfix: Array[String] = []
-	# per-model placement, for models that sit freely inside their tile (chairs, trash bins) instead of
-	# using the tile-wide 'PlacedTile.angle' that the floor, ceiling and walls share.
-	# models without an entry keep the tile angle and stay centered on the tile.
-	var sub_model_modefiers: Dictionary = {} # int(model_id), SubModelModefier
-	var yoffset_n: float = 0
-	var yoffset_s: float = 0
-	var yoffset_w: float = 0
-	var yoffset_e: float = 0
-	var yoffset_c: float = 0
-	
-	func get_sub_modefier(model_id: int, auto_create: bool) -> SubModelModefier:
-		var retval: SubModelModefier = sub_model_modefiers.get(model_id)
-		if auto_create && retval == null:
-			retval = SubModelModefier.new()
-			sub_model_modefiers[model_id] = retval
-		return retval
-	
-	func merge(other: ModelModefier) -> void:
-		if yoffset_n == 0:	yoffset_n = yoffset_n
-		if yoffset_s == 0:	yoffset_s = yoffset_s
-		if yoffset_w == 0:	yoffset_w = yoffset_w
-		if yoffset_e == 0:	yoffset_e = yoffset_e
-		if yoffset_c == 0:	yoffset_c = yoffset_c
-		remove_meshes_with_postfix.append_array(other.remove_meshes_with_postfix)
-		for key: int in other.sub_model_modefiers:
-			var sub_modefier: SubModelModefier = sub_model_modefiers.get(key)
-			var sub_modefier_other: SubModelModefier = other.sub_model_modefiers.get(key)
-			if sub_modefier == null:
-				sub_model_modefiers[key] = sub_modefier_other
-			else:
-				sub_modefier.merge(sub_modefier_other)
-
-class Model:
-	var id: int
-	var graphic: Node3D
-	var collisions: Array[CollisionShape3D]
-	
-	func _init() -> void:
-		pass;
-
-class Chunk:
-	var chunk_index: Vector2i
-	var global_pos: Vector2
-	var static_body_3d: StaticBody3D
-	var tiles: Node3D
-	var section: MapGenerator.Section
-	
-	func _init() -> void:
-		pass;
-
-class PlacedTile:
-	# constant
-	var tile_index: Vector2i
-	# var angle: float
-	var models: Dictionary # int(model_id), Model
-	var model_modefier: ModelModefier
-
-	# mutable
-	var graphics: Dictionary # int(model_id), CollisionShape3D
-	var collision_shapes: Dictionary # int(model_id), Array[CollisionShape3D]
-	
-	func get_sub_modefier(model_id: int, auto_create: bool) -> SubModelModefier:
-		if model_modefier:
-			return model_modefier.get_sub_modefier(model_id, auto_create)
-		return null
-
-	func _init() -> void:
-		pass;
-	
-var chunks: Dictionary = {}        # Vector2i(chunk index) -> Chunk
-var placed_tiles: Dictionary = {}  # Vector2i(tile index)  -> PlacedTile
-#var rendered_chunks: Dictionary = {} # Vector2i -> Node3D
 
 # Resolves the scene-authored map node even when LevelTransition initializes this level before tree entry.
 func _resolve_map_node() -> Node3D:
