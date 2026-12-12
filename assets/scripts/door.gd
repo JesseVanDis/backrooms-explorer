@@ -43,7 +43,8 @@ func _ready() -> void:
 
 func get_player() -> Player:
 	if not _player:
-		_player = UtilsNode.find_player(get_tree())
+		var level_root: LevelRoot = get_node("/root/root") as LevelRoot
+		_player = level_root.player
 	return _player
 
 func _process(delta: float) -> void:
