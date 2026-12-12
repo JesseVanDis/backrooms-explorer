@@ -1547,6 +1547,13 @@ func generate_map(x0: int, y0: int, x1: int, y1: int, margin: int = 8) -> Sectio
 		_run_mapshader(retval)
 	return retval
 
+func generate_map_async(x0: int, y0: int, x1: int, y1: int, margin: int = 8) -> Promise:
+	var prom: Promise = Promise.new_promise(func(resolve: Callable, _reject: Callable, _on_cancel: Callable) -> void: 
+		var result: Section = generate_map(x0, y0, x1, y1, margin)
+		resolve.call(result)
+	)
+	return prom
+
 func _run_mapshader(section: Section) -> void:
 	var size: int = section.w * section.h
 

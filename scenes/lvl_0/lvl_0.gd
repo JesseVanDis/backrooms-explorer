@@ -6,6 +6,8 @@
 class_name Lvl_0
 extends LevelRoot
 
+@onready var _grid_map: Level0GridMap = $_viewport_container/_viewport/GridMap
+var _map_generator: MapGenerator = MapGenerator.new()
 var _did_hit_floor: bool = false
 
 
@@ -23,7 +25,9 @@ func _ready() -> void:
 								{2000: {"set_animation_speed": 1.0}}
 							]
 						})
-		
+	
+	_load_section(_map_generator.generate_map(0, 0, 50, 50))
+	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
@@ -34,3 +38,33 @@ func _handle_player_landing() -> void:
 		if !_did_hit_floor && _player.is_on_floor():
 			_player.activate_behaviour("lvl_0_landing")
 			_did_hit_floor = true
+
+func _load_tile(global_x: int, global_y: int, pixel: MapGenerator.Pixel, _section: MapGenerator.Section) -> void:
+	var ceiling_index: Vector3i = Vector3i(global_x, 1, global_y)
+	var _center_index:  Vector3i = Vector3i(global_x, 0, global_y)
+	var floor_index:   Vector3i = Vector3i(global_x, -1, global_y)
+	
+	# ceiling
+	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_CEILING_LIGHT:
+		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING_LIGHT, ceiling_index)
+	elif (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_CEILING_LIGHT_BLINKING:
+		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING_LIGHT, ceiling_index)
+	else:
+		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING, ceiling_index)
+	
+	
+	# floor
+	if MapGenerator.with_flag(pixel, MapGenerator.Pixel.FLAG_FLOOR_HOLE):
+		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET_HOLE, floor_index)
+	else:
+		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET, floor_index)
+			
+	pass
+
+func _load_section(section: MapGenerator.Section) -> void:
+	for local_y: int in range(0, section.h):
+		var y: int = local_y + section.y
+		for local_x: int in range(0, section.w):
+			var x: int = local_x + section.x
+			_load_tile(x, y, section.get_pixel(x, y), section)
+	
