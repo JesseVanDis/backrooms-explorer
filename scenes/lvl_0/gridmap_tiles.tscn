@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://befxgqadugk4x"]
+
+[ext_resource type="PackedScene" uid="uid://dbac8i5a3v6kp" path="res://scenes/lvl_0/part_1x1_floor.tscn" id="1_1y2x6"]
+[ext_resource type="PackedScene" uid="uid://bcj4r6twwtwmc" path="res://scenes/lvl_0/part_1x_1_floor_hole.tscn" id="2_kmjxo"]
+[ext_resource type="PackedScene" uid="uid://jdryonfgcqoq" path="res://scenes/lvl_0/part_arch_e.tscn" id="3_0fo6w"]
+[ext_resource type="PackedScene" uid="uid://bo6435t61cyna" path="res://scenes/lvl_0/part_arch_i.tscn" id="4_wgb7i"]
+[ext_resource type="PackedScene" uid="uid://dahxrxo8sxby8" path="res://scenes/lvl_0/part_arch_i_mirror.tscn" id="5_i28ji"]
+[ext_resource type="PackedScene" uid="uid://cw0j6y6cqtu8y" path="res://scenes/lvl_0/part_wall_x.tscn" id="6_jx2yg"]
+[ext_resource type="PackedScene" uid="uid://dausxfxho355c" path="res://scenes/lvl_0/part_1x1_ceiling.tscn" id="7_4eqig"]
+[ext_resource type="PackedScene" uid="uid://8y8epqhwryyd" path="res://scenes/lvl_0/part_1x1_ceiling_light.tscn" id="8_vg4at"]
+[ext_resource type="PackedScene" uid="uid://d4hyy5sntc0di" path="res://scenes/lvl_0/part_1x1_ceiling_light_blinking.tscn" id="9_vkwcl"]
+
+[node name="Tiles" type="Node3D" unique_id=1115577717]
+
+[node name="part_1x1_floor" parent="." unique_id=84726402 instance=ExtResource("1_1y2x6")]
+
+[node name="part_1x1_floor_hole" parent="." unique_id=2104077698 instance=ExtResource("2_kmjxo")]
+
+[node name="part_arch_e" parent="." unique_id=470364089 instance=ExtResource("3_0fo6w")]
+
+[node name="part_arch_i" parent="." unique_id=1800049546 instance=ExtResource("4_wgb7i")]
+
+[node name="part_arch_i_mirror" parent="." unique_id=39825774 instance=ExtResource("5_i28ji")]
+
+[node name="part_wall_x" parent="." unique_id=1026156291 instance=ExtResource("6_jx2yg")]
+
+[node name="part_1x1_ceiling" parent="." unique_id=1743678236 instance=ExtResource("7_4eqig")]
+
+[node name="part_1x1_ceiling_light" parent="." unique_id=1814395978 instance=ExtResource("8_vg4at")]
+
+[node name="Part1x1CeilingLightBlinking" parent="." unique_id=437059223 instance=ExtResource("9_vkwcl")]

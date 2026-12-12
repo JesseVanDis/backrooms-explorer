@@ -228,4 +228,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 1)
 [node name="part_1x1_ceiling" parent="_viewport_container/_viewport/Map/part_wall_x/part_1x1_floor/part_1x1_floor2/part_1x1_floor/part_1x1_ceiling" unique_id=1921107349 instance=ExtResource("22_tl4y0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
 
+[node name="GridMap" type="GridMap" parent="_viewport_container/_viewport" unique_id=1276716574]
+
 [node name="_UI" parent="." unique_id=1192981015 instance=ExtResource("19_qwn25")]
