@@ -175,9 +175,6 @@ build/
   `--export-release` while the path says `build/debug/` - both are reproduced here exactly as they
   appear in AGENTS.md.
 
-## 5. Running headless tests
-
-The pattern comes from `scenes/lvl_0/tests/test_map_gen.sh`, which wraps a single call:
 
 ```bash
 godot --headless --path . -s scenes/lvl_0/tests/test_map_gen.gd
@@ -213,9 +210,9 @@ To add a new headless test:
 
 - **No CI.** No workflow files; nothing runs `static_check.sh`, `parse.sh` or a build automatically
   on push or pull request.
-- **No automated test runner.** Tests are individual shell scripts that must be invoked by hand and
-  are discovered only by knowing where to look (`scenes/<scene>/tests/`). There is no aggregate
-  "run everything" entry point and no pass/fail summary.
+- **No automated test runner.** The remaining project test is invoked by its shell script and is
+  discovered only by knowing where to look (`scenes/lvl_0/tests/`). There is no aggregate "run
+  everything" entry point or pass/fail summary.
 - **No unit test framework.** No GUT, no gdUnit, no assertions - `test_map_gen.gd` verifies nothing
   programmatically, it just produces an image for a human to inspect. None of `UtilsMath`,
   `UtilsNode`, `PlayerSubtitles` or `LevelTransition` has a test.

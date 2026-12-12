@@ -33,7 +33,7 @@ Legend: `done` · `partial` · `stub` · `missing`
 | Scene                | State   | Reality check                                                    |
 |----------------------|---------|-------------------------------------------------------------------|
 | `frontroom_0`        | partial | Walkable, nearby boxes activate the push behaviour, voice recorded, fall to `lvl_0` works |
-| `lvl_0`              | partial | Infinite walkable lobby with static chair/trash-bin clutter; **no exit, no biomes, no events** |
+| `lvl_0`              | partial | Infinite walkable lobby with authored ceiling-light tiles and dynamic OmniLight3D children, plus static chair/trash-bin clutter; **no exit, no biomes, no events** |
 | `menu_intro`         | stub    | Black screen + title label                                        |
 | `menu_loading`       | stub    | Near-identical copy of `menu_intro`                               |
 | `menu_ui`            | partial | Subtitle label only                                               |
