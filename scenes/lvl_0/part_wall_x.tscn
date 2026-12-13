@@ -3,47 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cmfbld3kixyqm" path="res://scenes/lvl_0/saves/part_wall_x.blend" id="1_y4qc6"]
 [ext_resource type="Material" uid="uid://6tbkpapliiuf" path="res://scenes/lvl_0/wallpaper.tres" id="2_sma42"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_sma42"]
-size = Vector3(0.19999999, 3.2, 0.5720704)
+[node name="part_wall_x" unique_id=318474112 instance=ExtResource("1_y4qc6")]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_vxdkm"]
-size = Vector3(0.20000005, 3.2, 0.56132805)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_y4qc6"]
-size = Vector3(0.59062505, 3.2, 0.20000017)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ml6op"]
-size = Vector3(0.5514405, 3.2, 0.20000014)
-
-[node name="part_wall_x" unique_id=1026156291 instance=ExtResource("1_y4qc6")]
-
-[node name="_col_offs_n" type="CollisionShape3D" parent="." index="0" unique_id=1117597786]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9802322e-08, 1.5, -0.21396479)
-shape = SubResource("BoxShape3D_sma42")
-
-[node name="_col_offs_s" type="CollisionShape3D" parent="." index="1" unique_id=1205854652]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4505806e-08, 1.5, 0.21933597)
-shape = SubResource("BoxShape3D_vxdkm")
-
-[node name="_col_offs_e" type="CollisionShape3D" parent="." index="2" unique_id=1467524175]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20468754, 1.5, 8.940697e-08)
-shape = SubResource("BoxShape3D_y4qc6")
-
-[node name="_col_offs_w" type="CollisionShape3D" parent="." index="3" unique_id=656245846]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22427982, 1.5, 7.4505806e-08)
-shape = SubResource("BoxShape3D_ml6op")
-
-[node name="_offs_c" parent="." index="4" unique_id=1383314451]
-surface_material_override/0 = ExtResource("2_sma42")
-
-[node name="_offs_n" parent="." index="5" unique_id=1148765741]
-surface_material_override/0 = ExtResource("2_sma42")
-
-[node name="_offs_s" parent="." index="6" unique_id=494157230]
-surface_material_override/0 = ExtResource("2_sma42")
-
-[node name="_offs_e" parent="." index="7" unique_id=1598658517]
-surface_material_override/0 = ExtResource("2_sma42")
-
-[node name="_offs_w" parent="." index="8" unique_id=1530523628]
+[node name="wall_x" parent="." index="0" unique_id=1437107248]
 surface_material_override/0 = ExtResource("2_sma42")

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b2452t0l2y8c4" path="res://scenes/menu_ui/menu_ui.gd" id="1_4omru"]
 [ext_resource type="Script" uid="uid://d3k4hcch35ngc" path="res://assets/scripts/player_subtitles.gd" id="1_hddiw"]
-[ext_resource type="Script" path="res://scenes/menu_ui/stats.gd" id="2_stats"]
+[ext_resource type="Script" uid="uid://dnt5o2g60je5k" path="res://scenes/menu_ui/stats.gd" id="2_stats"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_8uaq6"]
 font_size = 20
@@ -25,7 +25,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("1_hddiw")
 
-[node name="_stats" type="Control" parent="."]
+[node name="_stats" type="Control" parent="." unique_id=537263234]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -34,16 +35,15 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_stats")
 
-[node name="_frames_per_second" type="Label" parent="_stats"]
-anchors_preset = 1
+[node name="_frames_per_second" type="Label" parent="_stats" unique_id=1336648284]
+layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -140.0
 offset_top = 8.0
 offset_right = -12.0
 offset_bottom = 40.0
-mouse_filter = 2
-label_settings = SubResource("LabelSettings_8uaq6")
 text = "FPS: 0"
+label_settings = SubResource("LabelSettings_8uaq6")
 horizontal_alignment = 2
 vertical_alignment = 1

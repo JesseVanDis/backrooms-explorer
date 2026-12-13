@@ -9,19 +9,28 @@ const MESH_NAME_CEILING        = "ceiling"
 const MESH_NAME_CEILING_LIGHT  = "ceiling_light"
 const MESH_NAME_CARPET         = "carpet_standard"
 const MESH_NAME_CARPET_HOLE    = "carpet_hole"
+const MESH_NAME_WALL_I         = "wall_i"
+const MESH_NAME_WALL_X         = "wall_x"
 
+enum Rotation {
+	DEG_0,
+	DEG_90,
+	DEG_180,
+	DEG_270
+}
+
+	
 # Adds lights for authored cells while preserving any lights created by tiles placed before _ready.
 func _ready() -> void:
 	for index: Vector3i in get_used_cells():
 		var tile_item_id: int = get_cell_item(index)
 		_init_tile(mesh_library.get_item_name(tile_item_id), index)
 
-
-func add_tile(mesh_name: String, cell_index: Vector3i) -> bool:
+func add_tile(mesh_name: String, cell_index: Vector3i, orientation: Rotation = Rotation.DEG_0) -> bool:
 	var tile_item_id: int = mesh_library.find_item_by_name(mesh_name)
 	if get_cell_item(cell_index) >= 0: # already exists
 		return false
-	set_cell_item(cell_index, tile_item_id)
+	set_cell_item(cell_index, tile_item_id, _get_grid_orientation(orientation))
 	_init_tile(mesh_name, cell_index)
 	return true
 
@@ -54,3 +63,7 @@ func _deinit_tile_ceiling_light(cell_index: Vector3i) -> void:
 	var light_node: Node3D = get_node(node_name)
 	remove_child(light_node)
 	light_node.queue_free()
+
+func _get_grid_orientation(angle: Rotation) -> int:
+	var b: Basis = Basis.from_euler(Vector3(0, deg_to_rad(angle * 90.0), 0))
+	return get_orthogonal_index_from_basis(b)

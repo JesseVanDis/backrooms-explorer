@@ -4,6 +4,7 @@ extends LevelRoot
 @onready var _grid_map: Level0GridMap = $_viewport_container/_viewport/GridMap
 var _map_generator: MapGenerator = MapGenerator.new()
 var _did_hit_floor: bool = false
+var _map: Dictionary = {} # [Vector2i, Pixel]
 
 
 # Resolves the map before direct-start chunk loading so an invalid scene tree cannot leave startup retrying forever.
@@ -35,11 +36,11 @@ func _handle_player_landing() -> void:
 			_did_hit_floor = true
 
 # Exposes the complete map-generator pixel bitmask to diagnose Level 0 tile interpretation.
-func _load_tile(global_x: int, global_y: int, pixel: MapGenerator.Pixel, _section: MapGenerator.Section) -> void:
+func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGenerator.Section) -> void:
 	# print("pixel: 0x%016X" % pixel)
-	var ceiling_index: Vector3i = Vector3i(global_x, 1, global_y)
-	var _center_index:  Vector3i = Vector3i(global_x, 0, global_y)
-	var floor_index:   Vector3i = Vector3i(global_x, -1, global_y)
+	var ceiling_index: Vector3i = Vector3i(tile_index.x, 1, tile_index.y)
+	var _center_index:  Vector3i = Vector3i(tile_index.x, 0, tile_index.y)
+	var floor_index:   Vector3i = Vector3i(tile_index.x, -1, tile_index.y)
 	
 	# ceiling
 	var is_empty_tile: bool = (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_EMPTY
@@ -58,11 +59,49 @@ func _load_tile(global_x: int, global_y: int, pixel: MapGenerator.Pixel, _sectio
 	else:
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET, floor_index)
 	
+	# walls
+	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
+		var pc: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y), MapGenerator.Pixel.INVALID)
+		var pn: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y - 1), MapGenerator.Pixel.INVALID)
+		var ps: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y + 1), MapGenerator.Pixel.INVALID)
+		var pe: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x + 1, tile_index.y), MapGenerator.Pixel.INVALID)
+		var pw: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x - 1, tile_index.y), MapGenerator.Pixel.INVALID)
+		var wall_n: bool = (pn & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+		var wall_e: bool = (pe & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+		var wall_s: bool = (ps & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+		var wall_w: bool = (pw & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+		
+		if  ( wall_n &&  wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_X, _center_index, Level0GridMap.Rotation.DEG_0)
+		#elif( wall_n &&  wall_s &&  wall_e && !wall_w): _place_wall_specific(wall_model_t, tile_index, 0.0, ModelModefier.new())
+		#elif( wall_n &&  wall_s && !wall_e &&  wall_w): _place_wall_specific(wall_model_t, tile_index, PI)
+		elif( wall_n &&  wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_I, _center_index, Level0GridMap.Rotation.DEG_90)
+		#elif( wall_n && !wall_s &&  wall_e &&  wall_w): _place_wall_specific(wall_model_t, tile_index, -PI/2)
+		#elif( wall_n && !wall_s &&  wall_e && !wall_w): _place_wall_specific(wall_model_l, tile_index, -PI/2)
+		#elif( wall_n && !wall_s && !wall_e &&  wall_w): _place_wall_specific(wall_model_l, tile_index, PI)
+		#elif( wall_n && !wall_s && !wall_e && !wall_w): _place_wall_specific(wall_model_e, tile_index, PI)
+		#elif(!wall_n &&  wall_s &&  wall_e &&  wall_w): _place_wall_specific(wall_model_t, tile_index, PI/2)
+		#elif(!wall_n &&  wall_s &&  wall_e && !wall_w): _place_wall_specific(wall_model_l, tile_index, 0.0)
+		#elif(!wall_n &&  wall_s && !wall_e &&  wall_w): _place_wall_specific(wall_model_l, tile_index, PI/2)
+		#elif(!wall_n &&  wall_s && !wall_e && !wall_w): _place_wall_specific(wall_model_e, tile_index, 0.0)
+		elif(!wall_n && !wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_I, _center_index, Level0GridMap.Rotation.DEG_0)
+		#elif(!wall_n && !wall_s &&  wall_e && !wall_w): _place_wall_specific(wall_model_e, tile_index, -PI/2)
+		#elif(!wall_n && !wall_s && !wall_e &&  wall_w): _place_wall_specific(wall_model_e, tile_index, PI/2)
+		#elif(!wall_n && !wall_s && !wall_e && !wall_w): _place_wall_specific(wall_model_x, tile_index, 0.0)
+		
+	#if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
+		
 
 func _load_section(section: MapGenerator.Section) -> void:
+	var index: Vector2i = Vector2i(0,0)
 	for local_y: int in range(0, section.h):
-		var y: int = local_y + section.y
+		index.y = local_y + section.y
 		for local_x: int in range(0, section.w):
-			var x: int = local_x + section.x
-			_load_tile(x, y, section.get_pixel(x, y), section)
+			index.x = local_x + section.x
+			_map[index] = section.get_pixel(index.x, index.y)
+	
+	for local_y: int in range(0, section.h):
+		index.y = local_y + section.y
+		for local_x: int in range(0, section.w):
+			index.x = local_x + section.x
+			_load_tile(index, section.get_pixel(index.x, index.y), section)
 	
