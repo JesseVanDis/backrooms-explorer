@@ -1,8 +1,3 @@
-## [AI-DOC] Level 0 root that resolves its authored map before streaming chunks, precomputes shared visibility offsets asynchronously, and places/removes graphics and collision shapes around the player
-## spec: scenes/lvl_0/docs/SPEC.md
-## status: partial
-## notes: also activates the landing AnimationTree behaviour when the falling player first hits the floor; resolves the Map child before preload-time chunk attachment
-
 class_name Lvl_0
 extends LevelRoot
 
@@ -39,27 +34,30 @@ func _handle_player_landing() -> void:
 			_player.activate_behaviour("lvl_0_landing")
 			_did_hit_floor = true
 
+# Exposes the complete map-generator pixel bitmask to diagnose Level 0 tile interpretation.
 func _load_tile(global_x: int, global_y: int, pixel: MapGenerator.Pixel, _section: MapGenerator.Section) -> void:
+	# print("pixel: 0x%016X" % pixel)
 	var ceiling_index: Vector3i = Vector3i(global_x, 1, global_y)
 	var _center_index:  Vector3i = Vector3i(global_x, 0, global_y)
 	var floor_index:   Vector3i = Vector3i(global_x, -1, global_y)
 	
 	# ceiling
+	var is_empty_tile: bool = (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_EMPTY
 	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_CEILING_LIGHT:
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING_LIGHT, ceiling_index)
+		is_empty_tile = true
 	elif (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_CEILING_LIGHT_BLINKING:
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING_LIGHT, ceiling_index)
+		is_empty_tile = true
 	else:
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING, ceiling_index)
 	
-	
 	# floor
-	if MapGenerator.with_flag(pixel, MapGenerator.Pixel.FLAG_FLOOR_HOLE):
+	if is_empty_tile && MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_FLOOR_HOLE):
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET_HOLE, floor_index)
 	else:
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET, floor_index)
-			
-	pass
+	
 
 func _load_section(section: MapGenerator.Section) -> void:
 	for local_y: int in range(0, section.h):
