@@ -1,19 +1,21 @@
 # System: UI and subtitles
 
 > **Status:** partial
-> **Code:** `assets/scripts/player_subtitles.gd`, `scenes/menu_ui/menu_ui.gd`
+> **Code:** `assets/scripts/player_subtitles.gd`, `scenes/menu_ui/menu_ui.gd`, `scenes/menu_ui/stats.gd`
 
 ## 1. Responsibility
 
-Everything drawn on top of the 3D world while playing. Today that is exactly one thing: the
-**subtitle line** for the main character's voice-over.
+Everything drawn on top of the 3D world while playing: the **subtitle line** for the main
+character's voice-over and a live **FPS counter**.
 
 - `IngameUI` (`scenes/menu_ui/menu_ui.gd`) is the UI layer. It is a `CanvasLayer` scene instanced
   inside a level, finds the `SubViewport` it is rendered into, and forwards subtitle calls.
 - `PlayerSubtitles` (`assets/scripts/player_subtitles.gd`) is the `Label` that parses an `.srt` file
   and shows the line matching the current playback position of the voice `AudioStreamPlayer3D`.
-- `player.gd` drives both: it finds the `IngameUI`, hands it the voice audio player, derives the
-  `.srt` path from the audio stream's `resource_path` and calls `play_subtitles` /
+- `IngameStats` (`scenes/menu_ui/stats.gd`) owns the shared performance display and updates the FPS
+  label independently of subtitle playback; it can be extended with further statistics later.
+- `player.gd` drives subtitle playback: it finds the `IngameUI`, hands it the voice audio player,
+  derives the `.srt` path from the audio stream's `resource_path` and calls `play_subtitles` /
   `stop_subtitles` as the voice queue advances.
 
 Not in scope here: the voice queue itself and audio routing - see [./audio.md](./audio.md) and
@@ -41,8 +43,10 @@ Scene structure:
 |---|---|---|---|
 | `_UI` | `CanvasLayer` | `menu_ui.gd` (`IngameUI`) | the root node of `menu_ui.tscn` |
 | `_UI/_subtitles` | `Label` | `player_subtitles.gd` (`PlayerSubtitles`) | anchored to the bottom of the screen (`anchor_top = 0.891`, `anchor_right = 1.0`, `anchor_bottom = 1.0`), horizontally and vertically centred, `LabelSettings` with `font_size = 20`, `outline_size = 6`, `outline_color = Color(0, 0, 0, 0.5058824)` |
+| `_UI/_stats` | `Control` | `stats.gd` (`IngameStats`) | full-screen controller, independent of subtitle playback |
+| `_UI/_stats/_frames_per_second` | `Label` | — | top-right, right-aligned with 12 px edge padding, shares the outlined subtitle `LabelSettings`; displays `Engine.get_frames_per_second()` |
 
-That is the whole scene - no HUD, no crosshair, no menu nodes.
+There is no crosshair, interaction prompt, or menu node in the scene.
 
 Public API:
 
@@ -113,7 +117,14 @@ comma, three digits). The regex used is:
   doesn't exist for every voice line". Only a file that exists but cannot be opened raises
   `push_error("Failed to open subtitle file: " + path)`.
 
-## 4. Authoring subtitles
+## 4. IngameStats
+
+`scenes/menu_ui/stats.gd`, `class_name IngameStats`, **`extends Control`**. Its `_process()` updates
+the top-right `_frames_per_second` label using `Engine.get_frames_per_second()`. The controller is
+separate from `IngameUI` and `PlayerSubtitles`, so future performance statistics can be added
+without changing subtitle behavior.
+
+## 5. Authoring subtitles
 
 **Where the files live.** Next to the lossless voice recordings, in the level's `voice/` folder:
 `scenes/<level>/voice/`. For level 0 that is `scenes/lvl_0/voice/`. The converted `.ogg` files that
@@ -153,16 +164,15 @@ author the `.srt` to match the recording's timing. The `.srt` text may be a tidi
 scripted line (the script's "OOOFF!!" is "OOF!" in the file), but the script stays the reference for
 what the character says and when.
 
-## 5. Known gaps
+## 6. Known gaps
 
-- **No HUD today, but not a permanent design choice.** No crosshair, interaction prompt, stamina,
-  inventory or objective display - the only UI node in `menu_ui.tscn` is the subtitle `Label`. A
-  Level 0 Game Over screen and a Red Room on-screen prompt are planned on top of this layer - see
-  section 7.
-- **No menus today, but two are now planned for Level 0.** No main menu, no pause menu, and
-  currently no in-game overlay other than the fade screens of [./level_flow.md](./level_flow.md) -
-  but see section 7 for the Holes Game Over screen and the Red Room restart prompt that are
-  planned to live here.
+- **Minimal HUD.** The FPS counter is the only statistic displayed; there is no crosshair,
+  interaction prompt, stamina, inventory or objective display. A Level 0 Game Over screen and a Red
+  Room on-screen prompt are planned on top of this layer - see section 7.
+- **No menus today, but two overlays are now planned for Level 0.** There is no main menu or pause
+  menu; the in-game layer currently shows subtitles and the FPS counter alongside fade screens from
+  [./level_flow.md](./level_flow.md). See section 7 for the Holes Game Over screen and the Red Room
+  restart prompt planned for this layer.
 - **No settings.** Subtitles cannot be turned off, resized or repositioned at runtime; the font
   size (20), outline (6) and anchor are baked into `menu_ui.tscn`. There is no audio/graphics/input
   options screen either.
@@ -182,11 +192,11 @@ what the character says and when.
 - Cue lookup is a linear scan over all cues every frame; fine at this scale, but there is no
   cursor/binary search and `_current_subtitle_index` is written but never used for anything.
 
-## 6. Planned additions (not implemented yet)
+## 7. Planned additions (not implemented yet)
 
-Level 0's design (`scenes/lvl_0/docs/DESIGN.md`, `SPEC.md`) now calls for two more things drawn on
-top of the 3D world. Neither exists in code yet - this section exists so the next person who
-builds them has one place to start, and so section 5 above is not read as "menus and a HUD will
+Level 0's design (`scenes/lvl_0/docs/DESIGN.md`, `SPEC.md`) calls for two additional overlays drawn
+on top of the 3D world. Neither exists in code yet - this section exists so the next person who
+builds them has one place to start, and so section 6 above is not read as "menus and a HUD will
 never exist".
 
 - **Holes Game Over screen.** Falling through a Holes POI (see
@@ -206,9 +216,9 @@ never exist".
   [../CONVENTIONS.md](../CONVENTIONS.md#5-level-specific-vs-shared-code-pry). Generalise only once
   a second level needs the same pattern.
 - Neither screen needs its own localisation, styling system, or settings - they inherit the same
-  gaps listed in section 5 until those are addressed project-wide.
+  gaps listed in section 6 until those are addressed project-wide.
 
-## 7. Related
+## 8. Related
 
 - [../ARCHITECTURE.md](../ARCHITECTURE.md) - where the UI layer sits inside a level's viewport
 - [./player.md](./player.md) - the voice queue, `get_subtitle_path`, and who calls the UI

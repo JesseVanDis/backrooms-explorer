@@ -71,7 +71,7 @@ Cross-level code lives in `assets/scripts/`. One spec per system:
 | [Interaction](systems/interaction.md)             | `assets/scripts/trigger.gd`, `door.gd`                                |
 | [Level flow](systems/level_flow.md)               | `assets/scripts/level_transition.gd`, `utils/screen.gd`, `scenes/menu_*` |
 | [Map generation](systems/map_generation.md)       | `scenes/lvl_0/map_generator.gd`, `lvl_0.gd`                           |
-| [UI & subtitles](systems/ui_subtitles.md)         | `assets/scripts/player_subtitles.gd`, `scenes/menu_ui/menu_ui.gd`     |
+| [UI & subtitles](systems/ui_subtitles.md)         | `assets/scripts/player_subtitles.gd`, `scenes/menu_ui/menu_ui.gd`, `scenes/menu_ui/stats.gd` |
 | [Utils](systems/utils.md)                         | `assets/scripts/utils/*.gd`                                           |
 | [Tooling](systems/tooling.md)                     | `tools/parse.sh`, `tools/static_check.sh`                             |
 | [Save and checkpoint](systems/save_system.md)     | none yet - planned, see the spec                                      |
