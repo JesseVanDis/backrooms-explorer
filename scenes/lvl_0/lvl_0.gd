@@ -71,22 +71,34 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		var wall_s: bool = (ps & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
 		var wall_w: bool = (pw & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
 		
-		if  ( wall_n &&  wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_X, _center_index, Level0GridMap.Rotation.DEG_0)
-		elif( wall_n &&  wall_s &&  wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_T, _center_index, Level0GridMap.Rotation.DEG_270)
-		elif( wall_n &&  wall_s && !wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_T, _center_index, Level0GridMap.Rotation.DEG_90)
-		elif( wall_n &&  wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_I, _center_index, Level0GridMap.Rotation.DEG_90)
-		elif( wall_n && !wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_T, _center_index, Level0GridMap.Rotation.DEG_0)
-		elif( wall_n && !wall_s &&  wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_270)
-		elif( wall_n && !wall_s && !wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_0)
-		elif( wall_n && !wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_90)
-		elif(!wall_n &&  wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_T, _center_index, Level0GridMap.Rotation.DEG_180)
-		elif(!wall_n &&  wall_s &&  wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_180)
-		elif(!wall_n &&  wall_s && !wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_90)
-		elif(!wall_n &&  wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_270)
-		elif(!wall_n && !wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_I, _center_index, Level0GridMap.Rotation.DEG_0)
-		elif(!wall_n && !wall_s &&  wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_0)
-		elif(!wall_n && !wall_s && !wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_180)
-		elif(!wall_n && !wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_X, _center_index, Level0GridMap.Rotation.DEG_0)
+		var has_top_gap: bool = MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_WALL_TOP_GAP)
+		
+		var mesh_name: String = ""
+		var rotation: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
+		
+		if  ( wall_n &&  wall_s &&  wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_X; rotation = Level0GridMap.Rotation.DEG_0
+		elif( wall_n &&  wall_s &&  wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_T; rotation = Level0GridMap.Rotation.DEG_270
+		elif( wall_n &&  wall_s && !wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_T; rotation = Level0GridMap.Rotation.DEG_90
+		elif( wall_n &&  wall_s && !wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_I; rotation = Level0GridMap.Rotation.DEG_90
+		elif( wall_n && !wall_s &&  wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_T; rotation = Level0GridMap.Rotation.DEG_0
+		elif( wall_n && !wall_s &&  wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_L; rotation = Level0GridMap.Rotation.DEG_270
+		elif( wall_n && !wall_s && !wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_L; rotation = Level0GridMap.Rotation.DEG_0
+		elif( wall_n && !wall_s && !wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_E; rotation = Level0GridMap.Rotation.DEG_90
+		elif(!wall_n &&  wall_s &&  wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_T; rotation = Level0GridMap.Rotation.DEG_180
+		elif(!wall_n &&  wall_s &&  wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_L; rotation = Level0GridMap.Rotation.DEG_180
+		elif(!wall_n &&  wall_s && !wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_L; rotation = Level0GridMap.Rotation.DEG_90
+		elif(!wall_n &&  wall_s && !wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_E; rotation = Level0GridMap.Rotation.DEG_270
+		elif(!wall_n && !wall_s &&  wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_I; rotation = Level0GridMap.Rotation.DEG_0
+		elif(!wall_n && !wall_s &&  wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_E; rotation = Level0GridMap.Rotation.DEG_0
+		elif(!wall_n && !wall_s && !wall_e &&  wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_E; rotation = Level0GridMap.Rotation.DEG_180
+		elif(!wall_n && !wall_s && !wall_e && !wall_w): mesh_name = Level0GridMap.MESH_NAME_WALL_X; rotation = Level0GridMap.Rotation.DEG_0
+		
+		if has_top_gap:
+			if mesh_name == Level0GridMap.MESH_NAME_WALL_I: mesh_name = Level0GridMap.MESH_NAME_LOWWALL_I
+			if mesh_name == Level0GridMap.MESH_NAME_WALL_E: mesh_name = Level0GridMap.MESH_NAME_LOWWALL_E
+		
+		if mesh_name != "":
+			_grid_map.add_tile(mesh_name, _center_index, rotation)
 		
 	#if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
 		

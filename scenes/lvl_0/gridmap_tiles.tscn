@@ -11,6 +11,7 @@
 [ext_resource type="Material" uid="uid://cou46wwobdsl4" path="res://scenes/lvl_0/carpet_fur.tres" id="5_1y2x6"]
 [ext_resource type="PackedScene" uid="uid://bn002v1fucwys" path="res://scenes/lvl_0/saves/tile_ceiling.blend" id="5_f1fvm"]
 [ext_resource type="PackedScene" uid="uid://y54o8gtxq3ml" path="res://scenes/lvl_0/saves/tile_ceiling_light.blend" id="6_qqhiy"]
+[ext_resource type="PackedScene" uid="uid://g4tjll4p8nfr" path="res://scenes/lvl_0/saves/tile_lowwall_e.blend" id="7_wgb7i"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ndrcb"]
 resource_name = "_mat_lvl0_carpet"
@@ -93,6 +94,8 @@ shadow_mesh = SubResource("ArrayMesh_0mjdb")
 [node name="tile_wall_e" parent="." unique_id=231170527 instance=ExtResource("5_0fo6w")]
 
 [node name="tile_lowwall_i" parent="." unique_id=1061858647 instance=ExtResource("2_31j6o")]
+
+[node name="tile_lowwall_e" parent="." unique_id=1211018535 instance=ExtResource("7_wgb7i")]
 
 [node name="tile_floor" type="Node3D" parent="." unique_id=1915931623]
 
