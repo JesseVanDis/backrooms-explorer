@@ -97,6 +97,18 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 			if mesh_name == Level0GridMap.MESH_NAME_WALL_I: mesh_name = Level0GridMap.MESH_NAME_LOWWALL_I
 			if mesh_name == Level0GridMap.MESH_NAME_WALL_E: mesh_name = Level0GridMap.MESH_NAME_LOWWALL_E
 		
+		# edge cases
+		if mesh_name == Level0GridMap.MESH_NAME_WALL_T:
+			if rotation == Level0GridMap.Rotation.DEG_270 && wall_e && MapGenerator.has_flag(pe, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
+				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
+			if rotation == Level0GridMap.Rotation.DEG_90 && wall_w && MapGenerator.has_flag(pw, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
+				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
+			if rotation == Level0GridMap.Rotation.DEG_0 && wall_n && MapGenerator.has_flag(pn, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
+				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
+			if rotation == Level0GridMap.Rotation.DEG_180 && wall_s && MapGenerator.has_flag(ps, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
+				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
+			
+		
 		if mesh_name != "":
 			_grid_map.add_tile(mesh_name, _center_index, rotation)
 		
