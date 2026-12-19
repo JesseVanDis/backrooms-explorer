@@ -141,20 +141,18 @@ func _gen_biomes(pass_index: int, ctx: Context) -> Pixel:
 			# 	return Pixel.BIOME_ROOMS
 	return Pixel.INVALID
 
+
+
 func _test(pass_index: int, ctx: Context) -> Pixel:
 	var pp: PreviousPass = ctx.previous_pass
 	
 	match pass_index:
 		0:
 			# if ctx.x == 5 && ctx.y == 4: return Pixel.TILE_CEILING_LIGHT_BLINKING
-			if ctx.x == 4 && ctx.y == 3: return Pixel.TILE_CEILING_LIGHT
-			if ctx.x == 8 && ctx.y == 3: return Pixel.TILE_CEILING_LIGHT
-			if ctx.x == 4 && ctx.y == 9: return Pixel.TILE_CEILING_LIGHT
-			if ctx.x == 8 && ctx.y == 9: return Pixel.TILE_CEILING_LIGHT
-			if ctx.x == 3 && ctx.y == 4: return Pixel.TILE_CEILING_LIGHT
-			if ctx.x == 9 && ctx.y == 4: return Pixel.TILE_CEILING_LIGHT
-			if ctx.x == 3 && ctx.y == 8: return Pixel.TILE_CEILING_LIGHT
-			if ctx.x == 9 && ctx.y == 8: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 2 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 10 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 2 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 10 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
 			
 			for x in range(4, 9):
 				if ctx.x == x && ctx.y == 4: 
@@ -177,8 +175,8 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 					
 				if ctx.x == 8 && ctx.y == y: return Pixel.TILE_WALL
 			
-			#if ctx.x == 9 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
-			#if ctx.x == 10 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
+			if ctx.x == 9 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
+			if ctx.x == 10 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
 
 			if ctx.x == 8 && ctx.y == 12: return Pixel.TILE_ARCH
 			if ctx.x == 8 && ctx.y == 11: return with_flag(Pixel.TILE_ARCH, Pixel.FLAG_ARCH_MIRROR)
@@ -211,6 +209,7 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 			return _connect_lobes(ctx, pp.pixel_c)
 			
 	return Pixel.INVALID
+
 
 
 func _gen(pass_index: int, ctx: Context) -> Pixel:
