@@ -1501,7 +1501,7 @@ func generate_map_image(width: int, height: int, margin: int = 8) -> Image:
 				if has_flag(pixel, Pixel.FLAG_WALL_LOBE_W):
 					for dy in range(2,4): for dx in range(0,2): image.set_pixel(x * 6 + dx, y * 6 + dy, color)
 			
-			if has_flag(pixel, Pixel.FLAG_FLOOR_HOLE) && is_empty_floor(pixel):
+			elif has_flag(pixel, Pixel.FLAG_FLOOR_HOLE) && is_empty_floor(pixel):
 				for dy in range(6):
 					for dx in range(6):
 						image.set_pixel(x * 6 + dx, y * 6 + dy, Color.BLACK)
