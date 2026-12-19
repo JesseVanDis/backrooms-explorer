@@ -7,9 +7,9 @@ class_name Lvl_0
 extends LevelRoot
 
 # Radius (in tiles) around the player in which the map must exist.
-const VIEW_DISTANCE: int = 40
+const VIEW_DISTANCE: int = 100
 # Edge length (in tiles) of one chunk.
-const CHUNK_SIZE: int = 16
+const CHUNK_SIZE: int = 32
 # Extra distance past VIEW_DISTANCE before a chunk is removed again, so walking back and forth over a
 # chunk border does not load and unload the same chunk every step.
 const UNLOAD_MARGIN: int = CHUNK_SIZE
