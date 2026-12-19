@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://8y8epqhwryyd"]
 
-[ext_resource type="PackedScene" uid="uid://y54o8gtxq3ml" path="res://scenes/lvl_0/saves/part_1x1_ceiling_light.blend" id="1_ff6hj"]
-[ext_resource type="Script" uid="uid://dw4qb3kf3xyqu" path="res://scenes/lvl_0/part_1x1_ceiling_light.gd" id="2_wgd5q"]
+[ext_resource type="PackedScene" uid="uid://y54o8gtxq3ml" path="res://scenes/lvl_0/saves/tile_ceiling_light.blend" id="1_ff6hj"]
+[ext_resource type="Script" uid="uid://dw4qb3kf3xyqu" path="res://scenes/lvl_0/tile_ceiling_light.gd" id="2_wgd5q"]
 
 [node name="part_1x1_ceiling_light" unique_id=1814395978 instance=ExtResource("1_ff6hj")]
 script = ExtResource("2_wgd5q")

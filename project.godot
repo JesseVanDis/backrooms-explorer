@@ -52,6 +52,12 @@ movie_writer/fps=30
 
 enabled=PackedStringArray("res://addons/raytraced_audio/plugin.cfg")
 
+[importer_defaults]
+
+animation_library={
+&"import_script/path": "uid://d2otg06ec03pt"
+}
+
 [input]
 
 forward={

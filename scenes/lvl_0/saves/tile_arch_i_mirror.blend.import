@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://y54o8gtxq3ml"
-path="res://.godot/imported/part_1x1_ceiling_light.blend-510f906499badddf78bf2eadbcb7e22d.scn"
+uid="uid://c5k4ckbsic41x"
+path="res://.godot/imported/tile_arch_i_mirror.blend-2b21650b0cb8698257d0294d418ec571.scn"
 
 [deps]
 
-source_file="res://scenes/lvl_0/saves/part_1x1_ceiling_light.blend"
-dest_files=["res://.godot/imported/part_1x1_ceiling_light.blend-510f906499badddf78bf2eadbcb7e22d.scn"]
+source_file="res://scenes/lvl_0/saves/tile_arch_i_mirror.blend"
+dest_files=["res://.godot/imported/tile_arch_i_mirror.blend-2b21650b0cb8698257d0294d418ec571.scn"]
 
 [params]
 
@@ -35,7 +35,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="uid://d2otg06ec03pt"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
@@ -60,4 +60,4 @@ blender/animation/limit_playback=true
 blender/animation/always_sample=true
 blender/animation/group_tracks=true
 gltf/naming_version=2
-gltf/texture_map_mode=0
+gltf/texture_map_mode=1

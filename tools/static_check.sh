@@ -51,6 +51,8 @@ if [ -n "$1" ]; then
 fi
 
 find . -name "*.gd" -print0 | while IFS= read -r -d '' file; do
-  echo "checking file: '${file}'"
-  godot --headless --path . --check-only --script "$file"
+  if [[ ! "$file" == *"gdextension/"* ]]; then
+    echo "checking file: '${file}'"
+    godot --headless --path . --check-only --script "$file"
+  fi
 done

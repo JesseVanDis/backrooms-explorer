@@ -61,7 +61,7 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 	
 	# walls
 	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
-		var pc: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y), MapGenerator.Pixel.INVALID)
+		# var pc: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y), MapGenerator.Pixel.INVALID)
 		var pn: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y - 1), MapGenerator.Pixel.INVALID)
 		var ps: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y + 1), MapGenerator.Pixel.INVALID)
 		var pe: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x + 1, tile_index.y), MapGenerator.Pixel.INVALID)

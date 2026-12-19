@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://byjxtaij4gmeo"]
-
-[ext_resource type="PackedScene" uid="uid://drr11ra64m3jd" path="res://scenes/lvl_0/saves/part_wall_i.blend" id="1_fcgnd"]
-[ext_resource type="Material" uid="uid://6tbkpapliiuf" path="res://scenes/lvl_0/wallpaper.tres" id="2_8nkiq"]
-
-[node name="part_wall_i" unique_id=398027352 instance=ExtResource("1_fcgnd")]
-
-[node name="wall_i" parent="." index="0" unique_id=458429612]
-surface_material_override/0 = ExtResource("2_8nkiq")

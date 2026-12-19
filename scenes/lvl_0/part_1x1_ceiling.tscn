@@ -1,5 +1,0 @@
-[gd_scene format=3 uid="uid://dausxfxho355c"]
-
-[ext_resource type="PackedScene" uid="uid://bn002v1fucwys" path="res://scenes/lvl_0/saves/part_1x1_ceiling.blend" id="1_upv8s"]
-
-[node name="part_1x1_ceiling" unique_id=1743678236 instance=ExtResource("1_upv8s")]

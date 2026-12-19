@@ -5,12 +5,13 @@
 class_name Level0GridMap
 extends GridMap
 
-const MESH_NAME_CEILING        = "ceiling"
-const MESH_NAME_CEILING_LIGHT  = "ceiling_light"
-const MESH_NAME_CARPET         = "carpet_standard"
-const MESH_NAME_CARPET_HOLE    = "carpet_hole"
-const MESH_NAME_WALL_I         = "wall_i"
-const MESH_NAME_WALL_X         = "wall_x"
+const MESH_NAME_CEILING        = "tile_ceiling"
+const MESH_NAME_CEILING_LIGHT  = "tile_ceiling_light"
+const MESH_NAME_CARPET         = "tile_floor"
+const MESH_NAME_CARPET_HOLE    = "tile_floor_hole"
+const MESH_NAME_WALL_I         = "tile_wall_i"
+const MESH_NAME_WALL_X         = "tile_wall_x"
+const MESH_NAME_LOWWALL_I      = "tile_lowwall_i"
 
 enum Rotation {
 	DEG_0,

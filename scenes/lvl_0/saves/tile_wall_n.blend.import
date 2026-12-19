@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d1blfyihmt6u3"
-path="res://.godot/imported/part_1x1_floor_hole.blend-3956a45a9d3f391fce151e1e75bfe1ef.scn"
+uid="uid://c44ejdlvo6n3s"
+path="res://.godot/imported/tile_wall_n.blend-dd7d078a5653bf12258dfa2b835f301a.scn"
 
 [deps]
 
-source_file="res://scenes/lvl_0/saves/part_1x1_floor_hole.blend"
-dest_files=["res://.godot/imported/part_1x1_floor_hole.blend-3956a45a9d3f391fce151e1e75bfe1ef.scn"]
+source_file="res://scenes/lvl_0/saves/tile_wall_n.blend"
+dest_files=["res://.godot/imported/tile_wall_n.blend-dd7d078a5653bf12258dfa2b835f301a.scn"]
 
 [params]
 
@@ -35,7 +35,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="uid://d2otg06ec03pt"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""

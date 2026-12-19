@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dnodl7ebimfhn"
-path="res://.godot/imported/part_arch_i.blend-2aeac5bdacfb9977186f8277c81c219a.scn"
+uid="uid://c3aeyetv3cxk2"
+path="res://.godot/imported/tile_floor.blend-d420612fd7e7ababadf34fbf30eb0a87.scn"
 
 [deps]
 
-source_file="res://scenes/lvl_0/saves/part_arch_i.blend"
-dest_files=["res://.godot/imported/part_arch_i.blend-2aeac5bdacfb9977186f8277c81c219a.scn"]
+source_file="res://scenes/lvl_0/saves/tile_floor.blend"
+dest_files=["res://.godot/imported/tile_floor.blend-d420612fd7e7ababadf34fbf30eb0a87.scn"]
 
 [params]
 
@@ -35,7 +35,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path=""
+import_script/path="uid://d2otg06ec03pt"
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
@@ -60,4 +60,4 @@ blender/animation/limit_playback=true
 blender/animation/always_sample=true
 blender/animation/group_tracks=true
 gltf/naming_version=2
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0
