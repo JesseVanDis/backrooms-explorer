@@ -63,9 +63,11 @@ func _handle_player_landing() -> void:
 # Exposes the complete map-generator pixel bitmask to diagnose Level 0 tile interpretation.
 func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGenerator.Section) -> void:
 	# print("pixel: 0x%016X" % pixel)
-	var ceiling_index: Vector3i = Vector3i(tile_index.x, 1, tile_index.y)
-	var _center_index:  Vector3i = Vector3i(tile_index.x, 0, tile_index.y)
-	var floor_index:   Vector3i = Vector3i(tile_index.x, -1, tile_index.y)
+	var ceiling_index:       Vector3i = Vector3i(tile_index.x, 1, tile_index.y)
+	var _center_index:       Vector3i = Vector3i(tile_index.x, 0, tile_index.y)
+	var floor_index:         Vector3i = Vector3i(tile_index.x, -1, tile_index.y)
+	var addon_skirt_index:   Vector3i = Vector3i(tile_index.x, -2, tile_index.y)
+	var addon_line_index:    Vector3i = Vector3i(tile_index.x, 2, tile_index.y)
 	
 	# ceiling
 	var is_empty_tile: bool = (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_EMPTY
@@ -149,7 +151,12 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWEND2
 			if lowend_3:
 				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWEND3
-			
+		
+		# wall deco
+		if mesh_name == Level0GridMap.MESH_NAME_WALL_I:
+			_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I1, addon_skirt_index, rotation)
+			_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_LINE_I1, addon_line_index, rotation)
+		
 		
 		if mesh_name != "":
 			_grid_map.add_tile(mesh_name, _center_index, rotation)

@@ -5,20 +5,24 @@
 class_name Level0GridMap
 extends GridMap
 
-const MESH_NAME_CEILING          = "tile_ceiling"
-const MESH_NAME_CEILING_LIGHT    = "tile_ceiling_light"
-const MESH_NAME_CARPET           = "tile_floor"
-const MESH_NAME_CARPET_HOLE      = "tile_floor_hole"
-const MESH_NAME_WALL_I           = "tile_wall_i"
-const MESH_NAME_WALL_X           = "tile_wall_x"
-const MESH_NAME_WALL_T           = "tile_wall_t"
-const MESH_NAME_WALL_L           = "tile_wall_l"
-const MESH_NAME_WALL_E           = "tile_wall_e"
-const MESH_NAME_LOWWALL_I        = "tile_lowwall_i"
-const MESH_NAME_LOWWALL_E        = "tile_lowwall_e"
-const MESH_NAME_WALL_T_LOWEND1   = "tile_wall_t_lowend1"
-const MESH_NAME_WALL_T_LOWEND2   = "tile_wall_t_lowend2"
-const MESH_NAME_WALL_T_LOWEND3   = "tile_wall_t_lowend3"
+const MESH_NAME_CEILING            = "tile_ceiling"
+const MESH_NAME_CEILING_LIGHT      = "tile_ceiling_light"
+const MESH_NAME_CARPET             = "tile_floor"
+const MESH_NAME_CARPET_HOLE        = "tile_floor_hole"
+const MESH_NAME_WALL_I             = "tile_wall_i"
+const MESH_NAME_WALL_X             = "tile_wall_x"
+const MESH_NAME_WALL_T             = "tile_wall_t"
+const MESH_NAME_WALL_L             = "tile_wall_l"
+const MESH_NAME_WALL_E             = "tile_wall_e"
+const MESH_NAME_LOWWALL_I          = "tile_lowwall_i"
+const MESH_NAME_LOWWALL_E          = "tile_lowwall_e"
+const MESH_NAME_WALL_T_LOWEND1     = "tile_wall_t_lowend1"
+const MESH_NAME_WALL_T_LOWEND2     = "tile_wall_t_lowend2"
+const MESH_NAME_WALL_T_LOWEND3     = "tile_wall_t_lowend3"
+const MESH_NAME_WALLADDON_SKIRT_I1 = "tile_walladdon_skirt_i1"
+const MESH_NAME_WALLADDON_SKIRT_I2 = "tile_walladdon_skirt_i2"
+const MESH_NAME_WALLADDON_LINE_I1  = "tile_walladdon_line_i1"
+const MESH_NAME_WALLADDON_LINE_I2  = "tile_walladdon_line_i2"
 
 # Lights closer than this (metres) to the viewer always stay on, so the light right above you never pops off.
 var light_always_enabled_distance: float = 4.0
@@ -88,15 +92,53 @@ func _get_player() -> Player:
 	
 # Looked up lazily and cached, because the player is not necessarily in the tree yet when this node is ready.
 # tolerance of 0.85 is about 30 degrees. 0.0 = 180deg
-func _is_in_player_view(pos: Vector3, tolerance: float = 0.5, forward_offset: float = -10.0) -> bool:
+# aligned_width: anything inside a straight corridor of this width (metres, measured on the floor plane) counts
+# as in view, even when the cone check would reject it. The corridors run along the n/s/w/e axes, only the two
+# closest to the player's facing direction are used (e.g. facing north-east checks north and east).
+# 0.0 disables the corridors.
+# max_distance_aligned_width: how far (metres, along the axis) a corridor reaches.
+# max_distance_fov: how far away (metres, straight line) the cone check still counts a position as in view.
+func _is_in_player_view(pos: Vector3, tolerance: float = 0.5, forward_offset: float = -10.0, aligned_width: float = 10.0, max_distance_fov: float = 10.0, max_distance_aligned_width: float = 100.0) -> bool:
 	if _player_camera == null:
 		_player_camera = UtilsNode.find_camera_recursive(_get_player())
 	if _player_camera == null:
 		return false
 	var forward: Vector3 = -_player_camera.global_basis.z
-	var to_node: Vector3 = (pos - _player_camera.global_position - (forward * forward_offset)).normalized()
-	var dot: float = forward.dot(to_node)
-	return dot > tolerance
+	
+
+	var forward_flat: Vector2 = Vector2(forward.x, forward.z)
+	if aligned_width > 0.0 && forward_flat.length_squared() > 0.0001: # looking straight up/down has no floor direction
+		forward_flat = forward_flat.normalized()
+		var forward_flat_3d: Vector3 = Vector3(forward_flat.x, 0.0, forward_flat.y)
+		
+		const n: Vector2 = Vector2(0,1)
+		const s: Vector2 = Vector2(0,-1)
+		const w: Vector2 = Vector2(-1,0)
+		const e: Vector2 = Vector2(1,0)
+		
+		# The two axes closest to where the player looks are the two with a positive dot product with the facing
+		# direction: one per floor axis, so the sign of each facing component picks it. The corridors follow these
+		# axes, not the facing direction itself, so they stay lined up with the (grid aligned) map.
+		var aligned_directions: Array[Vector2] = [
+			e if forward_flat.x >= 0.0 else w,
+			n if forward_flat.y >= 0.0 else s
+		]
+		
+		var to_node_flat: Vector2 = Vector2(pos.x - _player_camera.global_position.x, pos.z - _player_camera.global_position.z)
+		for aligned_direction: Vector2 in aligned_directions:
+			var distance_along: float = to_node_flat.dot(aligned_direction)
+			var distance_across: float = absf(to_node_flat.cross(aligned_direction))
+			if distance_along > 0.0 && distance_along <= max_distance_aligned_width && distance_across <= aligned_width * 0.5:
+				return true
+	
+		if _player_camera.global_position.distance_to(pos) > max_distance_fov:
+			return false
+
+		var to_node: Vector3 = (pos - _player_camera.global_position - (forward_flat_3d * forward_offset)).normalized()
+		var dot: float = forward_flat_3d.dot(to_node)
+		return dot > tolerance
+		
+	return false
 
 func _init_tile(mesh_name: String, cell_index: Vector3i) -> void:
 	if mesh_name == MESH_NAME_CEILING_LIGHT:
@@ -127,9 +169,9 @@ func _update_tile_ceiling_light(cell_index: Vector3i) -> void:
 	var ceiling_light: OmniLight3D = _ceiling_lights.get(cell_index)
 	var player: Node3D = _get_player()
 	if ceiling_light != null && player != null:
-		var distance_from_player: float = player.global_position.distance_to(ceiling_light.global_position)
-		var is_in_view: bool = _is_in_player_view(ceiling_light.global_position)
-		var is_light_enabled: bool = distance_from_player < 40 && (distance_from_player < 10 || is_in_view)
+		# var distance_from_player: float = player.global_position.distance_to(ceiling_light.global_position)
+		var is_in_view: bool = _is_in_player_view(ceiling_light.global_position, 0.5, -10.0, 20.0, 80, 120)
+		var is_light_enabled: bool = is_in_view # distance_from_player < 40 && (distance_from_player < 10 || is_in_view)
 		ceiling_light.visible = is_light_enabled
 
 func _get_grid_orientation(angle: Rotation) -> int:
