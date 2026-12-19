@@ -245,3 +245,7 @@ unclear: `apply_footsteps()`, `apply_footstep_start_sound()` and `apply_jump_sou
 - [./ui_subtitles.md](./ui_subtitles.md)
 - [./audio.md](./audio.md)
 - [./interaction.md](./interaction.md)
+
+## Debug freecam
+
+Press `C` to toggle the development freecam. While it is active, hold `Tab` (action `debug_player_control`) to move and look with the player while the debug camera stays fixed; release `Tab` to return movement and look to the freecam. Horizontal freecam movement uses the mapped `forward`, `backward`, `left`, and `right` actions; vertical movement and fast flight use `E`/`Space`, `Q`/`Ctrl`, and `Shift` respectively.

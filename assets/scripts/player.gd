@@ -1,4 +1,4 @@
-## [AI-DOC] First-person CharacterBody3D controller handling smooth movement-facing animation with bounded view-facing spine and camera compensation, speed- and direction-sensitive run, reverse-run and stumble, delayed freefall, gated camera offsets, head bob, push-target hand yaw, mouse look, audio, and debug freecam
+## [AI-DOC] First-person CharacterBody3D controller handling smooth movement-facing animation with bounded view-facing spine and camera compensation, speed- and direction-sensitive run, reverse-run and stumble, delayed freefall, gated camera offsets, head bob, push-target hand yaw, mouse look, audio, and Tab-controlled debug freecam
 ## spec: docs/ai/systems/player.md
 ## status: partial
 ## notes: resolves head-pitch, perspective-hands, camera, and spine modifiers separately; model facing turns gradually toward travel or opposite travel for the reverse-running gait while upper body, camera yaw, and hand aiming stay view-relative
@@ -11,6 +11,7 @@ const JUMP_VELOCITY: float = 3.5
 const FREECAM_FLY_SPEED: float = 10.0
 const FREECAM_FAST_SPEED_MULTIPLIER: float = 3.0
 const FREECAM_MOUSE_SENSITIVITY: float = 0.003
+const DEBUG_PLAYER_CONTROL_ACTION: StringName = &"debug_player_control"
 const FREEFALL_ACTIVATION_DELAY: float = 0.05
 const STUMBLE_SPEED_THRESHOLD: float = 1.0
 const CHARACTER_TURN_SPEED_DEGREES_PER_SECOND: float = 450.0
@@ -376,18 +377,18 @@ func apply_footstep_start_sound(sound: AudioStream) -> void:
 func apply_jump_sounds(sounds: Array[AudioStream]) -> void:
 	_jump_sounds = sounds
 	
-# Updates free-flight debug camera movement when freecam mode is active.
+# Moves the debug camera only when freecam is active and the Tab action has not routed control back to the player.
 func _process(real_delta: float) -> void:
-	if _is_debug_cam_active:
+	if _is_debug_cam_active and not Input.is_action_pressed(DEBUG_PLAYER_CONTROL_ACTION):
 		_process_freecam_movement(real_delta)
 		
 	if _num_frames_since_ready == 2:
 		_start() # add some delay to start, as some stuff in the scene still desires 1 or 2 frames for it to be complete
 	_num_frames_since_ready = _num_frames_since_ready + 1
 
-# Keeps movement, facing, and speed-sensitive locomotion selection consistent while controls are enabled or disabled.
+# Preserves ordinary player physics while the Tab action is held in freecam, otherwise suspending the player during camera flight.
 func _physics_process(real_delta: float) -> void:
-	if _is_debug_cam_active:
+	if _is_debug_cam_active and not Input.is_action_pressed(DEBUG_PLAYER_CONTROL_ACTION):
 		velocity = Vector3.ZERO
 		return
 
@@ -622,7 +623,7 @@ func _apply_camera_position() -> void:
 	_node_camera.position = _camera_default_position + _camera_bob_offset + offset_in_camera_parent_space
 
 
-# Handles player input and applies clamped mouse pitch through the pivot; headless motion remains available for regression tests.
+# Routes mouse look to freecam or the player based on the held Tab action while keeping player pitch clamped.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event: InputEventKey = event as InputEventKey
@@ -639,7 +640,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel"):
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
-	if _is_debug_cam_active:
+	if _is_debug_cam_active and not Input.is_action_pressed(DEBUG_PLAYER_CONTROL_ACTION):
 		if event is InputEventMouseMotion and (Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless"):
 			var mouse_motion: InputEventMouseMotion = event as InputEventMouseMotion
 			if mouse_motion == null:
@@ -809,20 +810,20 @@ func _handle_freecam_look(mouse_motion: InputEventMouseMotion) -> void:
 	)
 	_debug_cam.global_rotation = Vector3(_debug_cam_pitch, _debug_cam_yaw, 0.0)
 
-# Translates the debug camera in 3D space according to directional keyboard inputs and speed modifiers.
+# Translates the debug camera using mapped horizontal movement actions and physical vertical/speed modifiers.
 func _process_freecam_movement(delta: float) -> void:
 	if _debug_cam == null:
 		push_error("_debug_camera is null in _process_freecam_movement")
 		return
 
 	var movement_vector: Vector3 = Vector3.ZERO
-	if Input.is_key_pressed(KEY_W):
+	if Input.is_action_pressed("forward"):
 		movement_vector -= _debug_cam.global_transform.basis.z
-	if Input.is_key_pressed(KEY_S):
+	if Input.is_action_pressed("backward"):
 		movement_vector += _debug_cam.global_transform.basis.z
-	if Input.is_key_pressed(KEY_A):
+	if Input.is_action_pressed("left"):
 		movement_vector -= _debug_cam.global_transform.basis.x
-	if Input.is_key_pressed(KEY_D):
+	if Input.is_action_pressed("right"):
 		movement_vector += _debug_cam.global_transform.basis.x
 	if Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE):
 		movement_vector += Vector3.UP

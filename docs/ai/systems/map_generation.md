@@ -499,6 +499,27 @@ replaces the tile's modefier, so props must be placed after the floor/ceiling (a
 
 ## 6. Streaming and pooling
 
+> **Current state of `lvl_0.gd`:** the sections below describe the older `Thread` / `placed_tiles`
+> design. `lvl_0.gd` now streams the map into the `GridMap` instead:
+>
+> | Const                        | Value | Meaning                                                                  |
+> |------------------------------|-------|--------------------------------------------------------------------------|
+> | `VIEW_DISTANCE`              | `40`  | Radius in tiles around the player in which chunks must exist.             |
+> | `CHUNK_SIZE`                 | `16`  | Tiles per chunk edge.                                                     |
+> | `UNLOAD_MARGIN`              | `16`  | Extra distance past `VIEW_DISTANCE` before a chunk is removed (hysteresis). |
+> | `MAX_CONCURRENT_GENERATIONS` | `2`   | Chunks generating at the same time.                                       |
+> | `CHUNK_PADDING`              | `1`   | Extra ring generated around a chunk, only for wall-neighbour lookups.     |
+>
+> - `_handle_chunk_streaming()` runs every frame but only acts when the player's chunk changes;
+>   `_update_chunks()` then starts missing chunks (nearest first) and unloads far ones.
+> - Generation uses `MapGenerator.generate_map_async`, which runs `generate_map` on the
+>   `WorkerThreadPool` and resolves its `Promise` with `call_deferred`, so the callback
+>   (`_on_chunk_generated`) places tiles on the main thread. (A `Promise` executor alone runs
+>   synchronously, so the pool is what makes it non-blocking.)
+> - The chunk under the origin is generated synchronously in `_ready` so the player never falls into the void.
+> - `_unload_chunk` removes the floor/centre/ceiling `GridMap` cells and the chunk's `_map` entries.
+> - Distance is measured to the closest point of a chunk, not its centre.
+
 ### Chunk lifecycle
 
 Driven from `_process` -> `_handle_world_generation()`, every frame:

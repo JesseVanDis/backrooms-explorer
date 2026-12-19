@@ -1617,10 +1617,16 @@ func generate_map(x0: int, y0: int, x1: int, y1: int, margin: int = 8) -> Sectio
 		_run_mapshader(retval)
 	return retval
 
+# Promise executors run synchronously on the calling thread, so the previous version blocked the main
+# thread (= stutter). The work now goes to the WorkerThreadPool and the promise is resolved with
+# call_deferred, so callbacks run on the main thread where touching the scene tree is safe.
+# generate_map holds no member state, so several of these may run at the same time.
 func generate_map_async(x0: int, y0: int, x1: int, y1: int, margin: int = 8) -> Promise:
-	var prom: Promise = Promise.new_promise(func(resolve: Callable, _reject: Callable, _on_cancel: Callable) -> void: 
-		var result: Section = generate_map(x0, y0, x1, y1, margin)
-		resolve.call(result)
+	var prom: Promise = Promise.new_promise(func(resolve: Callable, _reject: Callable, _on_cancel: Callable) -> void:
+		WorkerThreadPool.add_task(func() -> void:
+			var result: Section = generate_map(x0, y0, x1, y1, margin)
+			resolve.call_deferred(result)
+		)
 	)
 	return prom
 

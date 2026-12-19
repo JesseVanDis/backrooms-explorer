@@ -1,10 +1,32 @@
+## [AI-DOC] Level 0 root: turns MapGenerator pixels into GridMap tiles, streaming square chunks in and out around the player
+## spec: docs/ai/systems/map_generation.md
+## status: partial
+## notes: chunks are generated off the main thread via MapGenerator.generate_map_async and only tiles are placed on the main thread
+
 class_name Lvl_0
 extends LevelRoot
+
+# Radius (in tiles) around the player in which the map must exist.
+const VIEW_DISTANCE: int = 40
+# Edge length (in tiles) of one chunk.
+const CHUNK_SIZE: int = 16
+# Extra distance past VIEW_DISTANCE before a chunk is removed again, so walking back and forth over a
+# chunk border does not load and unload the same chunk every step.
+const UNLOAD_MARGIN: int = CHUNK_SIZE
+# Amount of chunks that may be generating at the same time.
+const MAX_CONCURRENT_GENERATIONS: int = 2
+# A chunk is generated with a ring of this many extra tiles, only used as wall-neighbour lookup so
+# walls on a chunk border pick the right mesh even when the neighbouring chunk is not loaded yet.
+const CHUNK_PADDING: int = 1
 
 @onready var _grid_map: Level0GridMap = $_viewport_container/_viewport/GridMap
 var _map_generator: MapGenerator = MapGenerator.new()
 var _did_hit_floor: bool = false
 var _map: Dictionary = {} # [Vector2i, Pixel]
+var _loaded_chunks: Dictionary = {} # [Vector2i, bool]
+var _pending_chunks: Dictionary = {} # [Vector2i, Promise]
+var _last_player_chunk: Vector2i = Vector2i.ZERO
+var _has_last_player_chunk: bool = false
 
 
 # Resolves the map before direct-start chunk loading so an invalid scene tree cannot leave startup retrying forever.
@@ -22,12 +44,15 @@ func _ready() -> void:
 							]
 						})
 	
-	_load_section(_map_generator.generate_map(0, 0, 70, 70))
-	
+	# The chunk below the player is generated synchronously, so the player never falls into the void.
+	# Everything else streams in asynchronously from _process.
+	var spawn_chunk: Vector2i = _get_chunk_index_of_tile(Vector2i.ZERO)
+	_load_chunk(spawn_chunk, _generate_chunk_section(spawn_chunk))
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	_handle_player_landing()
+	_handle_chunk_streaming()
 
 func _handle_player_landing() -> void:
 	if _player:
@@ -132,7 +157,122 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 	#if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
 		
 
-func _load_section(section: MapGenerator.Section) -> void:
+# Returns the chunk that contains a tile, using floor so negative coordinates land in the right chunk.
+func _get_chunk_index_of_tile(tile_index: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(tile_index.x) / float(CHUNK_SIZE)), floori(float(tile_index.y) / float(CHUNK_SIZE)))
+
+# Wall meshes depend on neighbouring pixels, so the distance is measured to the closest point of the
+# chunk instead of its centre; otherwise a chunk could be half in view and still count as far away.
+func _get_distance_to_chunk(chunk_index: Vector2i, player_position: Vector2) -> float:
+	var chunk_min: Vector2 = Vector2(chunk_index * CHUNK_SIZE)
+	var chunk_max: Vector2 = chunk_min + Vector2(CHUNK_SIZE, CHUNK_SIZE)
+	return player_position.distance_to(player_position.clamp(chunk_min, chunk_max))
+
+# Player position on the tile grid (x/z of the grid map), since the map y axis is the world z axis.
+func _get_player_tile_position() -> Vector2:
+	var local_position: Vector3 = _grid_map.to_local(_player.global_position)
+	return Vector2(local_position.x, local_position.z)
+
+# Synchronous generation of a chunk including its padding ring, only used for the spawn chunk.
+func _generate_chunk_section(chunk_index: Vector2i) -> MapGenerator.Section:
+	var start: Vector2i = chunk_index * CHUNK_SIZE - Vector2i(CHUNK_PADDING, CHUNK_PADDING)
+	var end: Vector2i = start + Vector2i(CHUNK_SIZE + 2 * CHUNK_PADDING, CHUNK_SIZE + 2 * CHUNK_PADDING)
+	return _map_generator.generate_map(start.x, start.y, end.x, end.y)
+
+# Runs every frame but only does work when the player entered another chunk, as scanning the
+# surrounding chunks every frame would be wasted effort. Finished generations call _update_chunks
+# themselves.
+func _handle_chunk_streaming() -> void:
+	if !_player:
+		return
+	var player_tile: Vector2 = _get_player_tile_position()
+	var player_chunk: Vector2i = _get_chunk_index_of_tile(Vector2i(floori(player_tile.x), floori(player_tile.y)))
+	if _has_last_player_chunk && player_chunk == _last_player_chunk:
+		return
+	_last_player_chunk = player_chunk
+	_has_last_player_chunk = true
+	_update_chunks()
+
+# Starts generating the missing chunks inside VIEW_DISTANCE (nearest first, so the player's surroundings
+# arrive before the horizon) and removes chunks that are further away than VIEW_DISTANCE + UNLOAD_MARGIN.
+func _update_chunks() -> void:
+	var player_position: Vector2 = _get_player_tile_position()
+	var player_chunk: Vector2i = _get_chunk_index_of_tile(Vector2i(floori(player_position.x), floori(player_position.y)))
+	var chunk_radius: int = ceili(float(VIEW_DISTANCE) / float(CHUNK_SIZE))
+	
+	var wanted_chunks: Array[Vector2i] = []
+	for chunk_y: int in range(player_chunk.y - chunk_radius, player_chunk.y + chunk_radius + 1):
+		for chunk_x: int in range(player_chunk.x - chunk_radius, player_chunk.x + chunk_radius + 1):
+			var chunk_index: Vector2i = Vector2i(chunk_x, chunk_y)
+			if _get_distance_to_chunk(chunk_index, player_position) > float(VIEW_DISTANCE):
+				continue
+			if _loaded_chunks.has(chunk_index) || _pending_chunks.has(chunk_index):
+				continue
+			wanted_chunks.append(chunk_index)
+	wanted_chunks.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return _get_distance_to_chunk(a, player_position) < _get_distance_to_chunk(b, player_position))
+	
+	for chunk_index: Vector2i in wanted_chunks:
+		if _pending_chunks.size() >= MAX_CONCURRENT_GENERATIONS:
+			break
+		_start_chunk_generation(chunk_index)
+	
+	var chunks_to_unload: Array[Vector2i] = []
+	for chunk_index: Vector2i in _loaded_chunks.keys():
+		if _get_distance_to_chunk(chunk_index, player_position) > float(VIEW_DISTANCE + UNLOAD_MARGIN):
+			chunks_to_unload.append(chunk_index)
+	for chunk_index: Vector2i in chunks_to_unload:
+		_unload_chunk(chunk_index)
+
+# generate_map_async keeps the heavy generation off the main thread, which is what prevents stutter
+# while walking; only the (cheap) tile placement happens in the callback on the main thread.
+func _start_chunk_generation(chunk_index: Vector2i) -> void:
+	var start: Vector2i = chunk_index * CHUNK_SIZE - Vector2i(CHUNK_PADDING, CHUNK_PADDING)
+	var end: Vector2i = start + Vector2i(CHUNK_SIZE + 2 * CHUNK_PADDING, CHUNK_SIZE + 2 * CHUNK_PADDING)
+	var promise: Promise = _map_generator.generate_map_async(start.x, start.y, end.x, end.y)
+	_pending_chunks[chunk_index] = promise
+	promise.and_then(func(section: MapGenerator.Section) -> void:
+		_on_chunk_generated(chunk_index, section)
+	).catch(func(reason: Variant) -> void:
+		push_error("Generating chunk %s failed: %s" % [chunk_index, reason])
+		_pending_chunks.erase(chunk_index)
+	)
+
+# The player may have walked away while the chunk was generating; such a chunk is dropped instead of
+# placed, as it would only be removed again right away.
+func _on_chunk_generated(chunk_index: Vector2i, section: MapGenerator.Section) -> void:
+	_pending_chunks.erase(chunk_index)
+	if section == null:
+		push_error("Chunk %s was generated without a section" % [chunk_index])
+		return
+	if _player && _get_distance_to_chunk(chunk_index, _get_player_tile_position()) <= float(VIEW_DISTANCE + UNLOAD_MARGIN):
+		_load_chunk(chunk_index, section)
+	# a generation slot became free, so the next missing chunk can start
+	_update_chunks()
+
+# Places the tiles of the chunk itself; the padding ring of the section is only stored for neighbour lookups.
+func _load_chunk(chunk_index: Vector2i, section: MapGenerator.Section) -> void:
+	if _loaded_chunks.has(chunk_index):
+		return
+	_loaded_chunks[chunk_index] = true
+	_load_section(section, Rect2i(chunk_index * CHUNK_SIZE, Vector2i(CHUNK_SIZE, CHUNK_SIZE)))
+
+# Removes every tile of the chunk (floor, centre and ceiling cell) so memory and node count stay bounded
+# no matter how far the player walks.
+func _unload_chunk(chunk_index: Vector2i) -> void:
+	_loaded_chunks.erase(chunk_index)
+	var chunk_start: Vector2i = chunk_index * CHUNK_SIZE
+	for local_y: int in range(0, CHUNK_SIZE):
+		for local_x: int in range(0, CHUNK_SIZE):
+			var tile_index: Vector2i = chunk_start + Vector2i(local_x, local_y)
+			_grid_map.remove_tile(Vector3i(tile_index.x, 1, tile_index.y))
+			_grid_map.remove_tile(Vector3i(tile_index.x, 0, tile_index.y))
+			_grid_map.remove_tile(Vector3i(tile_index.x, -1, tile_index.y))
+			_map.erase(tile_index)
+
+# Only tiles inside tile_rect are placed. The whole section is still stored in _map first, because
+# _load_tile looks at the neighbours of a tile, which for border tiles lie in the padding ring.
+func _load_section(section: MapGenerator.Section, tile_rect: Rect2i) -> void:
 	var index: Vector2i = Vector2i(0,0)
 	for local_y: int in range(0, section.h):
 		index.y = local_y + section.y
@@ -140,9 +280,6 @@ func _load_section(section: MapGenerator.Section) -> void:
 			index.x = local_x + section.x
 			_map[index] = section.get_pixel(index.x, index.y)
 	
-	for local_y: int in range(0, section.h):
-		index.y = local_y + section.y
-		for local_x: int in range(0, section.w):
-			index.x = local_x + section.x
-			_load_tile(index, section.get_pixel(index.x, index.y), section)
-	
+	for tile_y: int in range(tile_rect.position.y, tile_rect.end.y):
+		for tile_x: int in range(tile_rect.position.x, tile_rect.end.x):
+			_load_tile(Vector2i(tile_x, tile_y), section.get_pixel(tile_x, tile_y), section)
