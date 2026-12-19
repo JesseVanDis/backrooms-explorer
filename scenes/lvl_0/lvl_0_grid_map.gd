@@ -16,8 +16,9 @@ const MESH_NAME_WALL_L           = "tile_wall_l"
 const MESH_NAME_WALL_E           = "tile_wall_e"
 const MESH_NAME_LOWWALL_I        = "tile_lowwall_i"
 const MESH_NAME_LOWWALL_E        = "tile_lowwall_e"
-const MESH_NAME_WALL_T_LOWTAIL   = "tile_wall_t_lowtail"
-const MESH_NAME_WALL_T_LOWCORNER = "tile_wall_t_lowcorner"
+const MESH_NAME_WALL_T_LOWEND1   = "tile_wall_t_lowend1"
+const MESH_NAME_WALL_T_LOWEND2   = "tile_wall_t_lowend2"
+const MESH_NAME_WALL_T_LOWEND3   = "tile_wall_t_lowend3"
 
 enum Rotation {
 	DEG_0,

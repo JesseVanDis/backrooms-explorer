@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://hs2regarvwef"
-path="res://.godot/imported/tile_wall_t_lowtail.blend-3b78e52b349fbca197e6c3e4b952f51b.scn"
+uid="uid://dib5kiwp1w765"
+path="res://.godot/imported/tile_wall_t_lowend2.blend-d7f62c95388d99bd898400a45e201ad2.scn"
 
 [deps]
 
-source_file="res://scenes/lvl_0/saves/tile_wall_t_lowtail.blend"
-dest_files=["res://.godot/imported/tile_wall_t_lowtail.blend-3b78e52b349fbca197e6c3e4b952f51b.scn"]
+source_file="res://scenes/lvl_0/saves/tile_wall_t_lowend2.blend"
+dest_files=["res://.godot/imported/tile_wall_t_lowend2.blend-d7f62c95388d99bd898400a45e201ad2.scn"]
 
 [params]
 

@@ -22,7 +22,7 @@ func _ready() -> void:
 							]
 						})
 	
-	_load_section(_map_generator.generate_map(0, 0, 50, 50))
+	_load_section(_map_generator.generate_map(0, 0, 70, 70))
 	
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -99,14 +99,31 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		
 		# edge cases
 		if mesh_name == Level0GridMap.MESH_NAME_WALL_T:
-			if rotation == Level0GridMap.Rotation.DEG_270 && wall_e && MapGenerator.has_flag(pe, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
-				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
-			if rotation == Level0GridMap.Rotation.DEG_90 && wall_w && MapGenerator.has_flag(pw, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
-				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
-			if rotation == Level0GridMap.Rotation.DEG_0 && wall_n && MapGenerator.has_flag(pn, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
-				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
-			if rotation == Level0GridMap.Rotation.DEG_180 && wall_s && MapGenerator.has_flag(ps, MapGenerator.Pixel.FLAG_WALL_TOP_GAP): 
-				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWTAIL
+			var lowend_1: bool = false
+			var lowend_2: bool = false
+			var lowend_3: bool = false
+			lowend_2 = lowend_2 || (rotation == Level0GridMap.Rotation.DEG_0 && wall_n && MapGenerator.has_flag(pn, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_2 = lowend_2 || (rotation == Level0GridMap.Rotation.DEG_180 && wall_s && MapGenerator.has_flag(ps, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_2 = lowend_2 || (rotation == Level0GridMap.Rotation.DEG_270 && wall_e && MapGenerator.has_flag(pe, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_2 = lowend_2 || (rotation == Level0GridMap.Rotation.DEG_90 && wall_w && MapGenerator.has_flag(pw, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			
+			lowend_1 = lowend_1 || (rotation == Level0GridMap.Rotation.DEG_0 && wall_w && MapGenerator.has_flag(pw, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_1 = lowend_1 || (rotation == Level0GridMap.Rotation.DEG_180 && wall_e && MapGenerator.has_flag(pe, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_1 = lowend_1 || (rotation == Level0GridMap.Rotation.DEG_270 && wall_n && MapGenerator.has_flag(pn, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_1 = lowend_1 || (rotation == Level0GridMap.Rotation.DEG_90 && wall_s && MapGenerator.has_flag(ps, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+
+			lowend_3 = lowend_3 || (rotation == Level0GridMap.Rotation.DEG_0 && wall_e && MapGenerator.has_flag(pe, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_3 = lowend_3 || (rotation == Level0GridMap.Rotation.DEG_180 && wall_w && MapGenerator.has_flag(pw, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_3 = lowend_3 || (rotation == Level0GridMap.Rotation.DEG_270 && wall_s && MapGenerator.has_flag(ps, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+			lowend_3 = lowend_3 || (rotation == Level0GridMap.Rotation.DEG_90 && wall_n && MapGenerator.has_flag(pn, MapGenerator.Pixel.FLAG_WALL_TOP_GAP))
+
+			# combinations not supported yet. just prio
+			if lowend_1:
+				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWEND1
+			if lowend_2:
+				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWEND2
+			if lowend_3:
+				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWEND3
 			
 		
 		if mesh_name != "":
