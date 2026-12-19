@@ -87,14 +87,14 @@ func _get_player() -> Player:
 	return _player
 	
 # Looked up lazily and cached, because the player is not necessarily in the tree yet when this node is ready.
-# tolerance of 0.85 is about 30 degrees
-func _is_in_player_view(pos: Vector3, tolerance: float = 0.5) -> bool:
+# tolerance of 0.85 is about 30 degrees. 0.0 = 180deg
+func _is_in_player_view(pos: Vector3, tolerance: float = 0.5, forward_offset: float = -10.0) -> bool:
 	if _player_camera == null:
 		_player_camera = UtilsNode.find_camera_recursive(_get_player())
 	if _player_camera == null:
 		return false
-	var to_node: Vector3 = (pos - _player_camera.global_position).normalized()
 	var forward: Vector3 = -_player_camera.global_basis.z
+	var to_node: Vector3 = (pos - _player_camera.global_position - (forward * forward_offset)).normalized()
 	var dot: float = forward.dot(to_node)
 	return dot > tolerance
 
@@ -129,7 +129,7 @@ func _update_tile_ceiling_light(cell_index: Vector3i) -> void:
 	if ceiling_light != null && player != null:
 		var distance_from_player: float = player.global_position.distance_to(ceiling_light.global_position)
 		var is_in_view: bool = _is_in_player_view(ceiling_light.global_position)
-		var is_light_enabled: bool = distance_from_player < 10 || is_in_view
+		var is_light_enabled: bool = distance_from_player < 40 && (distance_from_player < 10 || is_in_view)
 		ceiling_light.visible = is_light_enabled
 
 func _get_grid_orientation(angle: Rotation) -> int:
