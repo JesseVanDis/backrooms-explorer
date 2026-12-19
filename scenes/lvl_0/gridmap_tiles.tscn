@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://drr11ra64m3jd" path="res://scenes/lvl_0/saves/tile_wall_i.blend" id="1_c35ly"]
 [ext_resource type="PackedScene" uid="uid://drx1iiokc8r52" path="res://scenes/lvl_0/saves/tile_lowwall_i.blend" id="2_31j6o"]
 [ext_resource type="PackedScene" uid="uid://cmfbld3kixyqm" path="res://scenes/lvl_0/saves/tile_wall_x.blend" id="2_epl0w"]
+[ext_resource type="PackedScene" uid="uid://by07g3py5nrn2" path="res://scenes/lvl_0/saves/tile_wall_t.blend" id="3_kmjxo"]
+[ext_resource type="PackedScene" uid="uid://bxnkmn06ydy44" path="res://scenes/lvl_0/saves/tile_wall_l.blend" id="4_0fo6w"]
 [ext_resource type="PackedScene" uid="uid://d1blfyihmt6u3" path="res://scenes/lvl_0/saves/tile_floor_hole.blend" id="4_f1fvm"]
 [ext_resource type="Material" uid="uid://dpkyn41qpdxao" path="res://scenes/lvl_0/carpet.tres" id="4_tfs4o"]
 [ext_resource type="Material" uid="uid://cou46wwobdsl4" path="res://scenes/lvl_0/carpet_fur.tres" id="5_1y2x6"]
@@ -82,6 +84,10 @@ shadow_mesh = SubResource("ArrayMesh_0mjdb")
 [node name="tile_wall_i" parent="." unique_id=1888733742 instance=ExtResource("1_c35ly")]
 
 [node name="tile_wall_x" parent="." unique_id=1776881023 instance=ExtResource("2_epl0w")]
+
+[node name="tile_wall_t" parent="." unique_id=646120184 instance=ExtResource("3_kmjxo")]
+
+[node name="tile_wall_l" parent="." unique_id=1140193508 instance=ExtResource("4_0fo6w")]
 
 [node name="tile_lowwall_i" parent="." unique_id=1061858647 instance=ExtResource("2_31j6o")]
 
