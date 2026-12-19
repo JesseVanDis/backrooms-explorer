@@ -153,6 +153,7 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 			if ctx.x == 10 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 2 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 10 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 6 && ctx.y == 6: return Pixel.TILE_CEILING_LIGHT
 			
 			for x in range(4, 9):
 				if ctx.x == x && ctx.y == 4: 
@@ -174,6 +175,23 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 					return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S | Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
 					
 				if ctx.x == 8 && ctx.y == y: return Pixel.TILE_WALL
+
+			# second box
+			if ctx.x == 22 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 30 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 22 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 30 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
+			for x in range(24, 29):
+				if ctx.x == x && ctx.y == 4: return Pixel.TILE_WALL
+				if ctx.x == x && ctx.y == 8: return Pixel.TILE_WALL
+			for y in range(5, 8):
+				if ctx.x == 24 && ctx.y == y: return Pixel.TILE_WALL
+				if ctx.x == 28 && ctx.y == y: return Pixel.TILE_WALL
+
+			if ctx.x == 29 && ctx.y == 6: return Pixel.TILE_WALL
+			if ctx.x == 26 && ctx.y == 9: return Pixel.TILE_WALL
+			if ctx.x == 23 && ctx.y == 6: return Pixel.TILE_WALL
+			if ctx.x == 26 && ctx.y == 3: return Pixel.TILE_WALL
 			
 			if ctx.x == 9 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
 			if ctx.x == 10 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
