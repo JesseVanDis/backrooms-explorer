@@ -152,10 +152,34 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 			if lowend_3:
 				mesh_name = Level0GridMap.MESH_NAME_WALL_T_LOWEND3
 		
+		# alias
+		var wses: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FE_S
+		var wsen: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FE_N
+		var wsws: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FW_S
+		var wswn: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FW_N
+		var wsne: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FN_E
+		var wsnw: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FN_W
+		var wsse: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FS_E
+		var wssw: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_SKIRT_FS_W
+
+		var wles: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FE_S
+		var wlen: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FE_N
+		var wlws: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FW_S
+		var wlwn: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FW_N
+		var wlne: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FN_E
+		var wlnw: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FN_W
+		var wlse: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FS_E
+		var wlsw: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FS_W
+		
 		# wall deco
-		if mesh_name == Level0GridMap.MESH_NAME_WALL_I:
+		if 	MapGenerator.has_flag(pixel, wses | wsen | wsws | wswn) || MapGenerator.has_flag(pixel, wsne | wsnw | wsse | wssw):
 			_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I1, addon_skirt_index, rotation)
+
+		if 	MapGenerator.has_flag(pixel, wles | wlen | wlws | wlwn) || MapGenerator.has_flag(pixel, wlne | wlnw | wlse | wlsw):
 			_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_LINE_I1, addon_line_index, rotation)
+			
+			#_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I1, addon_skirt_index, rotation)
+			#_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_LINE_I1, addon_line_index, rotation)
 		
 		
 		if mesh_name != "":
