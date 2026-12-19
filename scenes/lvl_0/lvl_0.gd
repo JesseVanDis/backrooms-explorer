@@ -78,14 +78,14 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		elif( wall_n && !wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_T, _center_index, Level0GridMap.Rotation.DEG_0)
 		elif( wall_n && !wall_s &&  wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_270)
 		elif( wall_n && !wall_s && !wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_0)
-		#elif( wall_n && !wall_s && !wall_e && !wall_w): _place_wall_specific(wall_model_e, tile_index, PI)
+		elif( wall_n && !wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_90)
 		elif(!wall_n &&  wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_T, _center_index, Level0GridMap.Rotation.DEG_180)
 		elif(!wall_n &&  wall_s &&  wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_180)
 		elif(!wall_n &&  wall_s && !wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_L, _center_index, Level0GridMap.Rotation.DEG_90)
-		#elif(!wall_n &&  wall_s && !wall_e && !wall_w): _place_wall_specific(wall_model_e, tile_index, 0.0)
+		elif(!wall_n &&  wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_270)
 		elif(!wall_n && !wall_s &&  wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_I, _center_index, Level0GridMap.Rotation.DEG_0)
-		#elif(!wall_n && !wall_s &&  wall_e && !wall_w): _place_wall_specific(wall_model_e, tile_index, -PI/2)
-		#elif(!wall_n && !wall_s && !wall_e &&  wall_w): _place_wall_specific(wall_model_e, tile_index, PI/2)
+		elif(!wall_n && !wall_s &&  wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_0)
+		elif(!wall_n && !wall_s && !wall_e &&  wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_E, _center_index, Level0GridMap.Rotation.DEG_180)
 		elif(!wall_n && !wall_s && !wall_e && !wall_w): _grid_map.add_tile(Level0GridMap.MESH_NAME_WALL_X, _center_index, Level0GridMap.Rotation.DEG_0)
 		
 	#if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:

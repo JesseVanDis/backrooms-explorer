@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bxnkmn06ydy44" path="res://scenes/lvl_0/saves/tile_wall_l.blend" id="4_0fo6w"]
 [ext_resource type="PackedScene" uid="uid://d1blfyihmt6u3" path="res://scenes/lvl_0/saves/tile_floor_hole.blend" id="4_f1fvm"]
 [ext_resource type="Material" uid="uid://dpkyn41qpdxao" path="res://scenes/lvl_0/carpet.tres" id="4_tfs4o"]
+[ext_resource type="PackedScene" uid="uid://camyd65jx0mj7" path="res://scenes/lvl_0/saves/tile_wall_e.blend" id="5_0fo6w"]
 [ext_resource type="Material" uid="uid://cou46wwobdsl4" path="res://scenes/lvl_0/carpet_fur.tres" id="5_1y2x6"]
 [ext_resource type="PackedScene" uid="uid://bn002v1fucwys" path="res://scenes/lvl_0/saves/tile_ceiling.blend" id="5_f1fvm"]
 [ext_resource type="PackedScene" uid="uid://y54o8gtxq3ml" path="res://scenes/lvl_0/saves/tile_ceiling_light.blend" id="6_qqhiy"]
@@ -88,6 +89,8 @@ shadow_mesh = SubResource("ArrayMesh_0mjdb")
 [node name="tile_wall_t" parent="." unique_id=646120184 instance=ExtResource("3_kmjxo")]
 
 [node name="tile_wall_l" parent="." unique_id=1140193508 instance=ExtResource("4_0fo6w")]
+
+[node name="tile_wall_e" parent="." unique_id=231170527 instance=ExtResource("5_0fo6w")]
 
 [node name="tile_lowwall_i" parent="." unique_id=1061858647 instance=ExtResource("2_31j6o")]
 
