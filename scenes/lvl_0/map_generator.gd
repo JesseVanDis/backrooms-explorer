@@ -176,6 +176,9 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 					
 				if ctx.x == 8 && ctx.y == y: return Pixel.TILE_WALL
 
+			if ctx.x == 9 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
+			if ctx.x == 10 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
+
 			# second box
 			if ctx.x == 22 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 30 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
@@ -193,9 +196,15 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 			if ctx.x == 23 && ctx.y == 6: return Pixel.TILE_WALL
 			if ctx.x == 26 && ctx.y == 3: return Pixel.TILE_WALL
 			
-			if ctx.x == 9 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
-			if ctx.x == 10 && ctx.y == 5: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_TOP_GAP)
-
+			# X tile
+			if ctx.x == 1 && ctx.y == 22: return Pixel.TILE_WALL
+			if ctx.x == 2 && ctx.y == 22: return Pixel.TILE_WALL
+			if ctx.x == 3 && ctx.y == 22: return Pixel.TILE_WALL
+			if ctx.x == 2 && ctx.y == 21: return Pixel.TILE_WALL
+			if ctx.x == 2 && ctx.y == 23: return Pixel.TILE_WALL
+			if ctx.x == 3 && ctx.y == 24: return Pixel.TILE_CEILING_LIGHT
+			
+			# arches
 			if ctx.x == 8 && ctx.y == 12: return Pixel.TILE_ARCH
 			if ctx.x == 8 && ctx.y == 11: return with_flag(Pixel.TILE_ARCH, Pixel.FLAG_ARCH_MIRROR)
 
