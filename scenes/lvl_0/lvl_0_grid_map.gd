@@ -19,12 +19,8 @@ const MESH_NAME_LOWWALL_E          = "tile_lowwall_e"
 const MESH_NAME_WALL_T_LOWEND1     = "tile_wall_t_lowend1"
 const MESH_NAME_WALL_T_LOWEND2     = "tile_wall_t_lowend2"
 const MESH_NAME_WALL_T_LOWEND3     = "tile_wall_t_lowend3"
-const MESH_NAME_WALLADDON_SKIRT_L1 = "tile_walladdon_skirt_l1"
-const MESH_NAME_WALLADDON_LINE_I1  = "tile_walladdon_line_i1"
-const MESH_NAME_WALLADDON_LINE_I2  = "tile_walladdon_line_i2"
-const MESH_NAME_WALLADDON_LINE_I3  = "tile_walladdon_line_i3"
-const MESH_NAME_WALLADDON_LINE_I4  = "tile_walladdon_line_i4"
-const MESH_NAME_WALLADDON_LINE_I5  = "tile_walladdon_line_i5"
+const MESH_NAME_WALLADDON_SKIRT_LX = "tile_walladdon_skirt_l"
+const MESH_NAME_WALLADDON_LINE_LX  = "tile_walladdon_line_l"
 
 # Lights closer than this (metres) to the viewer always stay on, so the light right above you never pops off.
 var light_always_enabled_distance: float = 4.0

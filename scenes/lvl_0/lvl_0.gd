@@ -60,6 +60,13 @@ func _handle_player_landing() -> void:
 			_player.activate_behaviour("lvl_0_landing")
 			_did_hit_floor = true
 
+func _try_load_tile_wall_addon(pixel: MapGenerator.Pixel, tile_index: Vector2i, layer: int, mesh_name_start: String, wall_flag: MapGenerator.Pixel, variant: int) -> int:
+	if MapGenerator.has_flag(pixel, wall_flag):
+		_grid_map.add_tile(mesh_name_start + str(layer + variant), Vector3i(tile_index.x, -(layer+variant), tile_index.y), Level0GridMap.Rotation.DEG_0)
+		return layer + 1
+	return layer
+
+
 # Exposes the complete map-generator pixel bitmask to diagnose Level 0 tile interpretation.
 func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGenerator.Section) -> void:
 	# print("pixel: 0x%016X" % pixel)
@@ -171,19 +178,16 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		var wlse: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FS_E
 		var wlsw: MapGenerator.Pixel = MapGenerator.Pixel.FLAG_WALL_LINE_FS_W
 		
-		# wall deco
-		var skirt_rotation: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
-		var line_rotation: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
-		var skirt_mesh: String = ""
-		var line_mesh: String = ""
+		# wall deco		
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FS_E, 0)
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FS_W, 4)
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FN_W, 2)
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FN_E, 6)
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FE_N, 1)
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FE_S, 5)
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FW_S, 3)
+		_try_load_tile_wall_addon(pixel, tile_index, 2, Level0GridMap.MESH_NAME_WALLADDON_SKIRT_LX, MapGenerator.Pixel.FLAG_WALL_SKIRT_FW_N, 7)
 		
-		var skirt_mask: int = 0x000000FF000000
-		var r: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
-		var m: String = ""
-		
-		var index: int = 0
-		if MapGenerator.has_flag(pixel, wsse):
-			_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_SKIRT_L1, addon_skirt_index + Vector3i(0,index,0), Level0GridMap.Rotation.DEG_0); index = index + 1 
 			
 		#
 		## if (pixel & skirt_mask) == flag     0x000000FF000000
