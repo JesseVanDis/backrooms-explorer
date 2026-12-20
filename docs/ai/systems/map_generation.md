@@ -644,7 +644,7 @@ never called on them, and the dictionary is never cleaned.
 | Signature                                                                      | Purpose                                                                 |
 |--------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 | `func generate_map(x0: int, y0: int, x1: int, y1: int, margin: int = 8) -> Section` | Generate the tile data for the global rectangle `[x0, x1) x [y0, y1)`. |
-| `func generate_map_image(width: int, height: int, margin: int = 8) -> Image`    | Debug render of `generate_map(0, 0, width, height, margin)` at 6 x 6 pixels per tile, including wall lobes, skirt/line marks and arch direction. |
+| `func generate_map_image(width: int, height: int, margin: int = 8, origin_x: int = 0, origin_y: int = 0) -> Image` | Debug render of `generate_map(origin_x, origin_y, origin_x + width, origin_y + height, margin)` at 6 x 6 pixels per tile, including wall lobes, skirt/line marks and arch direction. |
 | `func generate_biome_image(width: int, height: int, margin: int) -> Image`      | Debug render at 1 pixel per tile using `TileUtils.to_color`.               |
 | `static func is_wall(pixel: Pixel) -> bool`                                     | `pixel & WALL_MASK != 0`.                                                  |
 | `static func is_wall_arch(pixel: Pixel) -> bool`                                | `(pixel & TILE_MASK) == TILE_ARCH`.                                        |
@@ -707,7 +707,7 @@ godot --headless --path . -s scenes/lvl_0/tests/test_map_gen.gd
 ```
 
 `scenes/lvl_0/tests/test_map_gen.gd` `extends SceneTree`, loads `map_generator.gd` by path
-(`push_error` + `quit(1)` if that fails), calls `generate_map_image(256, 256)` - so the default
+(`push_error` + `quit(1)` if that fails), calls `generate_map_image(256, 256, 8, -128, -128)` (region [-128,-128] to [128,128]) - so the default
 `margin = 8` applies - saves the result and `quit(0)`s. A failed save produces
 `push_error("Failed to save maze image: ...")`.
 

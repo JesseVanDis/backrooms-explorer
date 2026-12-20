@@ -190,7 +190,7 @@ line above is the test.
 **SceneTree scripts.** `-s` (`--script`) runs a script that `extends SceneTree` with no main scene
 and no window. The whole test lives in `_init()`, and the script must call `quit(<exit code>)`
 itself. `scenes/lvl_0/tests/test_map_gen.gd` does exactly that: it `load()`s
-`res://scenes/lvl_0/map_generator.gd`, instantiates it, calls `generate_map_image(256, 256)`, saves
+`res://scenes/lvl_0/map_generator.gd`, instantiates it, calls `generate_map_image(256, 256, 8, -128, -128)` (region [-128,-128] to [128,128]), saves
 `res://scenes/lvl_0/tests/result.png`, and `quit(0)` (or `quit(1)` when the script fails to load).
 Note the assertion is visual - a human looks at `result.png`; nothing fails the run on a bad map.
 

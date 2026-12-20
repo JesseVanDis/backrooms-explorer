@@ -168,7 +168,7 @@ func _update_tile_ceiling_light(cell_index: Vector3i) -> void:
 	var player: Node3D = _get_player()
 	if ceiling_light != null && player != null:
 		# var distance_from_player: float = player.global_position.distance_to(ceiling_light.global_position)
-		var is_in_view: bool = _is_in_player_view(ceiling_light.global_position, 0.5, -10.0, 20.0, 80, 120) || true
+		var is_in_view: bool = _is_in_player_view(ceiling_light.global_position, 0.5, -10.0, 20.0, 80, 120) # || true
 		var is_light_enabled: bool = is_in_view # distance_from_player < 40 && (distance_from_player < 10 || is_in_view)
 		ceiling_light.visible = is_light_enabled
 

@@ -366,7 +366,7 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 
 
 func _gen(pass_index: int, ctx: Context) -> Pixel:
-	return _test(pass_index, ctx)
+	# return _test(pass_index, ctx)
 	
 	var pp: PreviousPass = ctx.previous_pass
 	var retval: Pixel = Pixel.INVALID
@@ -1573,13 +1573,15 @@ func _set_wall_edge_pixel(image: Image, flags: Array[String], x: int, y: int) ->
 	if !has_line && has_skirt:
 		image.set_pixel(x, y, color_with_skirt)
 
-func generate_map_image(width: int, height: int, margin: int = 8) -> Image:
+# origin_x / origin_y let the debug render cover regions that do not start at [0, 0] (e.g. negative
+# coordinates); the image itself always starts at its own top-left, so only the map lookup is shifted.
+func generate_map_image(width: int, height: int, margin: int = 8, origin_x: int = 0, origin_y: int = 0) -> Image:
 	var image: Image = Image.create(width * 6, height * 6, false, Image.FORMAT_RGB8)
 		
-	var map: Section = generate_map(0, 0, width, height, margin);
+	var map: Section = generate_map(origin_x, origin_y, origin_x + width, origin_y + height, margin);
 	for y in range(0, height):
 		for x in range(0, width):
-			var pixel: Pixel = map.get_pixel(x, y)
+			var pixel: Pixel = map.get_pixel(origin_x + x, origin_y + y)
 			var color_biome: Color = TileUtils.to_color((pixel & BIOME_MASK) | Pixel.TILE_EMPTY)
 			var color: Color = TileUtils.to_color(pixel)
 			
