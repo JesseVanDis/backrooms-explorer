@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d4man8qkkap3u"
-path="res://.godot/imported/tile_walladdon_line_i3.blend-bc9706ed8b556d03b17822597610e18f.scn"
+uid="uid://8a5yi7xrjl8y"
+path="res://.godot/imported/tile_ceiling_light_off.blend-a62ec9483e03e51d7c1ff2bd2cccfe10.scn"
 
 [deps]
 
-source_file="res://scenes/lvl_0/saves/tile_walladdon_line_i3.blend"
-dest_files=["res://.godot/imported/tile_walladdon_line_i3.blend-bc9706ed8b556d03b17822597610e18f.scn"]
+source_file="res://scenes/lvl_0/saves/tile_ceiling_light_off.blend"
+dest_files=["res://.godot/imported/tile_ceiling_light_off.blend-a62ec9483e03e51d7c1ff2bd2cccfe10.scn"]
 
 [params]
 
@@ -35,7 +35,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path="uid://d2otg06ec03pt"
+import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""

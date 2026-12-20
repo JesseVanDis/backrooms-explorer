@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://dib5kiwp1w765" path="res://scenes/lvl_0/saves/tile_wall_t_lowend2.blend" id="9_vg4at"]
 [ext_resource type="PackedScene" uid="uid://dinw8nso32txw" path="res://scenes/lvl_0/saves/tile_wall_t_lowend3.blend" id="10_vkwcl"]
 [ext_resource type="PackedScene" uid="uid://c8gqcpc1i8oe3" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-2.gltf" id="16_16l1j"]
+[ext_resource type="PackedScene" uid="uid://8a5yi7xrjl8y" path="res://scenes/lvl_0/saves/tile_ceiling_light_off.blend" id="16_mtxt8"]
 [ext_resource type="PackedScene" uid="uid://bsricjjgprqdl" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-3.gltf" id="17_mtxt8"]
 [ext_resource type="PackedScene" uid="uid://bu3528a8smtl0" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-4.gltf" id="18_x6v66"]
 [ext_resource type="PackedScene" uid="uid://bku2dpfljk16p" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-5.gltf" id="19_bubdc"]
@@ -157,6 +158,8 @@ visible = false
 [node name="tile_ceiling_light" parent="." unique_id=240071742 instance=ExtResource("6_qqhiy")]
 visible = false
 
+[node name="tile_ceiling_light_off" parent="." unique_id=1898936701 instance=ExtResource("16_mtxt8")]
+
 [node name="tile_walladdon_line_l-2" parent="." unique_id=1414020344 instance=ExtResource("16_16l1j")]
 visible = false
 
@@ -182,6 +185,7 @@ visible = false
 visible = false
 
 [node name="tile_walladdon_skirt_l2" parent="." unique_id=1991268814 instance=ExtResource("24_rp8tn")]
+visible = false
 
 [node name="tile_walladdon_skirt_l3" parent="." unique_id=1303503143 instance=ExtResource("25_iicce")]
 visible = false

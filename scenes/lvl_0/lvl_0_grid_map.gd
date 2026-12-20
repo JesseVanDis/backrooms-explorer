@@ -5,22 +5,24 @@
 class_name Level0GridMap
 extends GridMap
 
-const MESH_NAME_CEILING            = "tile_ceiling"
-const MESH_NAME_CEILING_LIGHT      = "tile_ceiling_light"
-const MESH_NAME_CARPET             = "tile_floor"
-const MESH_NAME_CARPET_HOLE        = "tile_floor_hole"
-const MESH_NAME_WALL_I             = "tile_wall_i"
-const MESH_NAME_WALL_X             = "tile_wall_x"
-const MESH_NAME_WALL_T             = "tile_wall_t"
-const MESH_NAME_WALL_L             = "tile_wall_l"
-const MESH_NAME_WALL_E             = "tile_wall_e"
-const MESH_NAME_LOWWALL_I          = "tile_lowwall_i"
-const MESH_NAME_LOWWALL_E          = "tile_lowwall_e"
-const MESH_NAME_WALL_T_LOWEND1     = "tile_wall_t_lowend1"
-const MESH_NAME_WALL_T_LOWEND2     = "tile_wall_t_lowend2"
-const MESH_NAME_WALL_T_LOWEND3     = "tile_wall_t_lowend3"
-const MESH_NAME_WALLADDON_SKIRT_LX = "tile_walladdon_skirt_l"
-const MESH_NAME_WALLADDON_LINE_LX  = "tile_walladdon_line_l"
+const MESH_NAME_CEILING                 = "tile_ceiling"
+const MESH_NAME_CEILING_LIGHT           = "tile_ceiling_light"
+const MESH_NAME_CEILING_LIGHT_OFF       = "tile_ceiling_light_off"
+const MESH_NAME_CEILING_LIGHT_BLINK     = "tile_ceiling_light_blinking"
+const MESH_NAME_CARPET                  = "tile_floor"
+const MESH_NAME_CARPET_HOLE             = "tile_floor_hole"
+const MESH_NAME_WALL_I                  = "tile_wall_i"
+const MESH_NAME_WALL_X                  = "tile_wall_x"
+const MESH_NAME_WALL_T                  = "tile_wall_t"
+const MESH_NAME_WALL_L                  = "tile_wall_l"
+const MESH_NAME_WALL_E                  = "tile_wall_e"
+const MESH_NAME_LOWWALL_I               = "tile_lowwall_i"
+const MESH_NAME_LOWWALL_E               = "tile_lowwall_e"
+const MESH_NAME_WALL_T_LOWEND1          = "tile_wall_t_lowend1"
+const MESH_NAME_WALL_T_LOWEND2          = "tile_wall_t_lowend2"
+const MESH_NAME_WALL_T_LOWEND3          = "tile_wall_t_lowend3"
+const MESH_NAME_WALLADDON_SKIRT_LX      = "tile_walladdon_skirt_l"
+const MESH_NAME_WALLADDON_LINE_LX       = "tile_walladdon_line_l"
 
 # Lights closer than this (metres) to the viewer always stay on, so the light right above you never pops off.
 var light_always_enabled_distance: float = 4.0
@@ -30,7 +32,27 @@ var light_max_distance: float = 40.0
 # 1.0 = exactly ahead, 0.0 = anywhere in front of the viewer's side plane, -1.0 = everything.
 var light_min_facing_dot: float = -0.2
 
-var _ceiling_lights: Dictionary = {} # [Vector3i, OmniLight3D]
+var _objects: Dictionary = {} # [Vector3i, TileObject]
+
+# Base for everything that is spawned next to a tile (lights, ...). Exists so the grid map can create, update
+# and remove all kinds of tile objects through one interface without knowing their concrete type.
+class TileObject:
+	var source: Level0GridMap
+	var tile_index: Vector3i
+	var orientation: Rotation
+
+	func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Rotation) -> void:
+		source = a_source
+		tile_index = a_tile_index
+		orientation = a_orientation
+
+	# Frees the nodes this object added to the grid map; must be overridden by objects that own nodes.
+	func destroy() -> void:
+		pass
+
+	# Per-frame hook for objects that react to the player; most objects do nothing here.
+	func update(_dt: float) -> void:
+		pass
 
 enum Rotation {
 	DEG_0,
@@ -44,41 +66,44 @@ enum Rotation {
 func _ready() -> void:
 	for index: Vector3i in get_used_cells():
 		var tile_item_id: int = get_cell_item(index)
-		_init_tile(mesh_library.get_item_name(tile_item_id), index)
+		_init_tile(mesh_library.get_item_name(tile_item_id), index, Rotation.DEG_0)
 
 # Keeps per-frame tile state (currently only ceiling-light visibility) in sync with where the player
 # looks; done here so the level script does not have to know about the lights.
-func _process(_delta: float) -> void:
-	update_tiles()
+func _process(delta: float) -> void:
+	update_tiles(delta)
 
 # Re-evaluates every tile that reacts to the player. Separate from _process so callers can force an update.
 # The player's own camera is used, not the viewport's current one, so the debug freecam does not affect it.
-func update_tiles() -> void:
-	for cell_index: Vector3i in _ceiling_lights.keys():
-		_update_tile(MESH_NAME_CEILING_LIGHT, cell_index)
+func update_tiles(dt: float) -> void:
+	for tile_object: TileObject in _objects.values():
+		tile_object.update(dt)
 
 func add_tile(mesh_name: String, cell_index: Vector3i, orientation: Rotation = Rotation.DEG_0) -> bool:
-	var tile_item_id: int = mesh_library.find_item_by_name(mesh_name)
+	if _objects.get(cell_index) != null: # already exists
+		return false
 	if get_cell_item(cell_index) >= 0: # already exists
 		return false
-	set_cell_item(cell_index, tile_item_id, _get_grid_orientation(orientation))
-	_init_tile(mesh_name, cell_index)
+	
+	var tile_obj: TileObject = _init_tile(mesh_name, cell_index, orientation)
+	if tile_obj == null:
+		var tile_item_id: int = mesh_library.find_item_by_name(mesh_name)
+		set_cell_item(cell_index, tile_item_id, _get_grid_orientation(orientation))
+	else:
+		if get_cell_item(cell_index) == -1:
+			# fallback if no tile was added
+			var tile_item_id: int = mesh_library.find_item_by_name(mesh_name)
+			set_cell_item(cell_index, tile_item_id, _get_grid_orientation(orientation))
+		
 	return true
 
 func remove_tile(cell_index: Vector3i) -> bool:
 	var tile_item_id: int = get_cell_item(cell_index)
 	if tile_item_id < 0:
 		return false
-	var mesh_name: String = mesh_library.get_item_name(tile_item_id)
-	_deinit_tile(mesh_name, cell_index)
+	_deinit_tile(cell_index)
 	set_cell_item(cell_index, -1)
 	return true
-
-# Only changes state of the existing tile nodes (never adds or removes nodes), so it is cheap enough to
-# run for many tiles every frame.
-func _update_tile(mesh_name: String, cell_index: Vector3i) -> void:
-	if mesh_name == MESH_NAME_CEILING_LIGHT:
-		_update_tile_ceiling_light(cell_index)
 
 var _player: Player = null
 var _player_camera: Camera3D = null
@@ -138,39 +163,26 @@ func _is_in_player_view(pos: Vector3, tolerance: float = 0.5, forward_offset: fl
 		
 	return false
 
-func _init_tile(mesh_name: String, cell_index: Vector3i) -> void:
-	if mesh_name == MESH_NAME_CEILING_LIGHT:
-		_init_tile_ceiling_light(cell_index)
+# Creates the object a tile needs (if any) and registers it, so it gets updated and later removed with the tile.
+# Any object already registered for the cell is destroyed first so re-initialising never leaks nodes.
+func _init_tile(mesh_name: String, cell_index: Vector3i, orientation: Rotation) -> TileObject:
+	_deinit_tile(cell_index)
+	var obj: TileObject = null
+	
+	if mesh_name == MESH_NAME_CEILING_LIGHT:		obj = TileCeilingLight.new(self, cell_index, orientation)
+	if mesh_name == MESH_NAME_CEILING_LIGHT_BLINK:	obj = TileCeilingLightBlinking.new(self, cell_index, orientation)
+	
+	if obj != null:
+		_objects[cell_index] = obj
+	return obj
 
-func _deinit_tile(mesh_name: String, cell_index: Vector3i) -> void:
-	if mesh_name == MESH_NAME_CEILING_LIGHT:
-		_deinit_tile_ceiling_light(cell_index)
-
-func _init_tile_ceiling_light(cell_index: Vector3i) -> void:
-	const LIGHT_OFFSET_BELOW_TILE: float = 0.5
-	var ceiling_light: OmniLight3D = OmniLight3D.new()
-	ceiling_light.name = "%s_%d_%d_%d" % [MESH_NAME_CEILING_LIGHT, cell_index.x, cell_index.y, cell_index.z]
-	ceiling_light.position = map_to_local(cell_index) + Vector3(0.0, -LIGHT_OFFSET_BELOW_TILE, 0.0)
-	add_child(ceiling_light)
-	_ceiling_lights[cell_index] = ceiling_light
-
-func _deinit_tile_ceiling_light(cell_index: Vector3i) -> void:
-	_ceiling_lights.erase(cell_index)
-	var node_name: String = "%s_%d_%d_%d" % [MESH_NAME_CEILING_LIGHT, cell_index.x, cell_index.y, cell_index.z]
-	var light_node: Node3D = get_node(node_name)
-	remove_child(light_node)
-	light_node.queue_free()
-
-# A light is on when it is near the viewer, or when it is within light_max_distance and in front of the viewer.
-# Lights behind the viewer cannot be seen anyway, so switching them off saves lighting cost.
-func _update_tile_ceiling_light(cell_index: Vector3i) -> void:
-	var ceiling_light: OmniLight3D = _ceiling_lights.get(cell_index)
-	var player: Node3D = _get_player()
-	if ceiling_light != null && player != null:
-		# var distance_from_player: float = player.global_position.distance_to(ceiling_light.global_position)
-		var is_in_view: bool = _is_in_player_view(ceiling_light.global_position, 0.5, -10.0, 20.0, 80, 120) # || true
-		var is_light_enabled: bool = is_in_view # distance_from_player < 40 && (distance_from_player < 10 || is_in_view)
-		ceiling_light.visible = is_light_enabled
+# Destroys and unregisters the object of a cell; cells without an object are fine, hence no push_error.
+func _deinit_tile(cell_index: Vector3i) -> void:
+	var tile_object: TileObject = _objects.get(cell_index)
+	if tile_object == null: # no push_error(...) intended
+		return
+	tile_object.destroy()
+	_objects.erase(cell_index)
 
 func _get_grid_orientation(angle: Rotation) -> int:
 	var b: Basis = Basis.from_euler(Vector3(0, deg_to_rad(angle * 90.0), 0))

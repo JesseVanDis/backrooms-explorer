@@ -76,8 +76,6 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 	var ceiling_index:       Vector3i = Vector3i(tile_index.x, 1, tile_index.y)
 	var _center_index:       Vector3i = Vector3i(tile_index.x, 0, tile_index.y)
 	var floor_index:         Vector3i = Vector3i(tile_index.x, -1, tile_index.y)
-	var addon_skirt_index:   Vector3i = Vector3i(tile_index.x, -2, tile_index.y)
-	var addon_line_index:    Vector3i = Vector3i(tile_index.x, 2, tile_index.y)
 	
 	# ceiling
 	var is_empty_tile: bool = (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_EMPTY
@@ -85,7 +83,7 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING_LIGHT, ceiling_index)
 		is_empty_tile = true
 	elif (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_CEILING_LIGHT_BLINKING:
-		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING_LIGHT, ceiling_index)
+		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING_LIGHT_BLINK, ceiling_index)
 		is_empty_tile = true
 	else:
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CEILING, ceiling_index)
