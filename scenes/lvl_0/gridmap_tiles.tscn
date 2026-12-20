@@ -18,7 +18,11 @@
 [ext_resource type="PackedScene" uid="uid://db58vndt4c0w6" path="res://scenes/lvl_0/saves/tile_walladdon_line_i1.blend" id="16_hfdnl"]
 [ext_resource type="PackedScene" uid="uid://cggjmev8aefq7" path="res://scenes/lvl_0/saves/tile_walladdon_line_i2.blend" id="17_ucj4g"]
 [ext_resource type="PackedScene" uid="uid://bk1yleaotfpw8" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i1.blend" id="18_5ypk2"]
+[ext_resource type="PackedScene" uid="uid://d4man8qkkap3u" path="res://scenes/lvl_0/saves/tile_walladdon_line_i3.blend" id="18_w67ff"]
+[ext_resource type="PackedScene" uid="uid://b5xw71fo03erm" path="res://scenes/lvl_0/saves/tile_walladdon_line_i4.blend" id="19_5shgq"]
 [ext_resource type="PackedScene" uid="uid://yhb61ka2x6gn" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i2.blend" id="19_7xvn4"]
+[ext_resource type="PackedScene" uid="uid://w051w2ju3gdn" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i3.blend" id="22_mf5x6"]
+[ext_resource type="PackedScene" uid="uid://dy3vp8ih1s6s" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i4.blend" id="23_5lmgp"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ndrcb"]
 resource_name = "_mat_lvl0_carpet"
@@ -135,6 +139,14 @@ shape = SubResource("BoxShape3D_khlrb")
 
 [node name="tile_walladdon_line_i2" parent="." unique_id=1119949867 instance=ExtResource("17_ucj4g")]
 
+[node name="tile_walladdon_line_i3" parent="." unique_id=424676804 instance=ExtResource("18_w67ff")]
+
+[node name="tile_walladdon_line_i4" parent="." unique_id=1872741606 instance=ExtResource("19_5shgq")]
+
 [node name="tile_walladdon_skirt_i1" parent="." unique_id=1381803788 instance=ExtResource("18_5ypk2")]
 
 [node name="tile_walladdon_skirt_i2" parent="." unique_id=1528093153 instance=ExtResource("19_7xvn4")]
+
+[node name="tile_walladdon_skirt_i3" parent="." unique_id=476971231 instance=ExtResource("22_mf5x6")]
+
+[node name="tile_walladdon_skirt_i4" parent="." unique_id=2086191586 instance=ExtResource("23_5lmgp")]

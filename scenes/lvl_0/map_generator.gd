@@ -245,43 +245,43 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 			if ctx.x == 3 && ctx.y == 24: return Pixel.TILE_CEILING_LIGHT
 			
 			# wall props
-			if ctx.x == 1 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 1 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E |                              Pixel.FLAG_WALL_SKIRT_FS_E                             )
 			if ctx.x == 2 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
-			if ctx.x == 3 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
-			if ctx.x == 5 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W)
+			if ctx.x == 3 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,                               Pixel.FLAG_WALL_SKIRT_FN_W |                              Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 5 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E                             )
 			if ctx.x == 6 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W)
-			if ctx.x == 7 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W)
-			if ctx.x == 9 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 7 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,                               Pixel.FLAG_WALL_SKIRT_FN_W)
+			if ctx.x == 9 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,  Pixel.FLAG_WALL_SKIRT_FS_E                             )
 			if ctx.x == 10 && ctx.y == 42: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
-			if ctx.x == 11 && ctx.y == 42: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 11 && ctx.y == 42: return with_flag(Pixel.TILE_WALL,                              Pixel.FLAG_WALL_SKIRT_FS_W)
 			if ctx.x == 4 && ctx.y == 43: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 0 && ctx.y == 41: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 8 && ctx.y == 41: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 12 && ctx.y == 43: return Pixel.TILE_CEILING_LIGHT
 			
-			if ctx.x == 1 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W)
+			if ctx.x == 1 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E                             | Pixel.FLAG_WALL_LINE_FS_E                            )
 			if ctx.x == 2 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W)
-			if ctx.x == 3 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W)
-			if ctx.x == 5 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W)
+			if ctx.x == 3 && ctx.y == 48: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FN_W |                             Pixel.FLAG_WALL_LINE_FS_W)
+			if ctx.x == 5 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E                            )
 			if ctx.x == 6 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W)
-			if ctx.x == 7 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W)
-			if ctx.x == 9 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W)
+			if ctx.x == 7 && ctx.y == 48: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FN_W)
+			if ctx.x == 9 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E                             )
 			if ctx.x == 10 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W)
-			if ctx.x == 11 && ctx.y == 48: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W)
+			if ctx.x == 11 && ctx.y == 48: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FS_W)
 			if ctx.x == 4 && ctx.y == 49: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 0 && ctx.y == 47: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 8 && ctx.y == 47: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 12 && ctx.y == 49: return Pixel.TILE_CEILING_LIGHT
 
-			if ctx.x == 1 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W | Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 1 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E |                             Pixel.FLAG_WALL_LINE_FS_E |                             Pixel.FLAG_WALL_SKIRT_FN_E                              | Pixel.FLAG_WALL_SKIRT_FS_E                             )
 			if ctx.x == 2 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W | Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
-			if ctx.x == 3 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W | Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
-			if ctx.x == 5 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W)
+			if ctx.x == 3 && ctx.y == 54: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FN_W |                             Pixel.FLAG_WALL_LINE_FS_W |                              Pixel.FLAG_WALL_SKIRT_FN_W |                              Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 5 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E |                             Pixel.FLAG_WALL_SKIRT_FN_E                             )
 			if ctx.x == 6 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W)
-			if ctx.x == 7 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FN_E | Pixel.FLAG_WALL_LINE_FN_W | Pixel.FLAG_WALL_SKIRT_FN_E | Pixel.FLAG_WALL_SKIRT_FN_W)
-			if ctx.x == 9 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 7 && ctx.y == 54: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FN_W |                              Pixel.FLAG_WALL_SKIRT_FN_W)
+			if ctx.x == 9 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E                              | Pixel.FLAG_WALL_SKIRT_FS_E                             )
 			if ctx.x == 10 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
-			if ctx.x == 11 && ctx.y == 54: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FS_E | Pixel.FLAG_WALL_LINE_FS_W | Pixel.FLAG_WALL_SKIRT_FS_E | Pixel.FLAG_WALL_SKIRT_FS_W)
+			if ctx.x == 11 && ctx.y == 54: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FS_W |                              Pixel.FLAG_WALL_SKIRT_FS_W)
 			if ctx.x == 4 && ctx.y == 55: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 0 && ctx.y == 53: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 8 && ctx.y == 53: return Pixel.TILE_CEILING_LIGHT
@@ -290,12 +290,12 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 			if ctx.x == 2 && ctx.y == 65: return with_flag(Pixel.TILE_WALL,                              Pixel.FLAG_WALL_SKIRT_FE_S                              | Pixel.FLAG_WALL_SKIRT_FW_S)
 			if ctx.x == 2 && ctx.y == 66: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S | Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
 			if ctx.x == 2 && ctx.y == 67: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FE_N |                              Pixel.FLAG_WALL_SKIRT_FW_N)
-			if ctx.x == 2 && ctx.y == 69: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S)
+			if ctx.x == 2 && ctx.y == 69: return with_flag(Pixel.TILE_WALL,                              Pixel.FLAG_WALL_SKIRT_FE_S)
 			if ctx.x == 2 && ctx.y == 70: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S)
-			if ctx.x == 2 && ctx.y == 71: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S)
-			if ctx.x == 2 && ctx.y == 73: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
+			if ctx.x == 2 && ctx.y == 71: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FE_N                             )
+			if ctx.x == 2 && ctx.y == 73: return with_flag(Pixel.TILE_WALL,                              Pixel.FLAG_WALL_SKIRT_FW_S)
 			if ctx.x == 2 && ctx.y == 74: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
-			if ctx.x == 2 && ctx.y == 75: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
+			if ctx.x == 2 && ctx.y == 75: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_SKIRT_FW_N                             )
 			if ctx.x == 3 && ctx.y == 64: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 1 && ctx.y == 68: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 3 && ctx.y == 72: return Pixel.TILE_CEILING_LIGHT
@@ -304,12 +304,12 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 			if ctx.x == 6 && ctx.y == 65: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FE_S |                             Pixel.FLAG_WALL_LINE_FW_S)
 			if ctx.x == 6 && ctx.y == 66: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S | Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S)
 			if ctx.x == 6 && ctx.y == 67: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N |                             Pixel.FLAG_WALL_LINE_FW_N)
-			if ctx.x == 6 && ctx.y == 69: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S)
+			if ctx.x == 6 && ctx.y == 69: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FE_S)
 			if ctx.x == 6 && ctx.y == 70: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S)
-			if ctx.x == 6 && ctx.y == 71: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S)
-			if ctx.x == 6 && ctx.y == 73: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S)
+			if ctx.x == 6 && ctx.y == 71: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N                            )
+			if ctx.x == 6 && ctx.y == 73: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FW_S)
 			if ctx.x == 6 && ctx.y == 74: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S)
-			if ctx.x == 6 && ctx.y == 75: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S)
+			if ctx.x == 6 && ctx.y == 75: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N                            )
 			if ctx.x == 7 && ctx.y == 64: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 5 && ctx.y == 68: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 7 && ctx.y == 72: return Pixel.TILE_CEILING_LIGHT
@@ -317,13 +317,13 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 			
 			if ctx.x == 10 && ctx.y == 65: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FE_S                             | Pixel.FLAG_WALL_LINE_FW_S                              | Pixel.FLAG_WALL_SKIRT_FE_S                              | Pixel.FLAG_WALL_SKIRT_FW_S)
 			if ctx.x == 10 && ctx.y == 66: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S | Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S | Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S | Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
-			if ctx.x == 10 && ctx.y == 67: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S | Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S | Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S | Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
-			if ctx.x == 10 && ctx.y == 69: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S | Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S)
+			if ctx.x == 10 && ctx.y == 67: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N                             | Pixel.FLAG_WALL_LINE_FW_N |                             Pixel.FLAG_WALL_SKIRT_FE_N |                              Pixel.FLAG_WALL_SKIRT_FW_N                             )
+			if ctx.x == 10 && ctx.y == 69: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FE_S                              | Pixel.FLAG_WALL_SKIRT_FE_S)
 			if ctx.x == 10 && ctx.y == 70: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S | Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S)
-			if ctx.x == 10 && ctx.y == 71: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N | Pixel.FLAG_WALL_LINE_FE_S | Pixel.FLAG_WALL_SKIRT_FE_N | Pixel.FLAG_WALL_SKIRT_FE_S)
-			if ctx.x == 10 && ctx.y == 73: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S | Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
+			if ctx.x == 10 && ctx.y == 71: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FE_N |                             Pixel.FLAG_WALL_SKIRT_FE_N                             )
+			if ctx.x == 10 && ctx.y == 73: return with_flag(Pixel.TILE_WALL,                             Pixel.FLAG_WALL_LINE_FW_S |                              Pixel.FLAG_WALL_SKIRT_FW_S)
 			if ctx.x == 10 && ctx.y == 74: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S | Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
-			if ctx.x == 10 && ctx.y == 75: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N | Pixel.FLAG_WALL_LINE_FW_S | Pixel.FLAG_WALL_SKIRT_FW_N | Pixel.FLAG_WALL_SKIRT_FW_S)
+			if ctx.x == 10 && ctx.y == 75: return with_flag(Pixel.TILE_WALL, Pixel.FLAG_WALL_LINE_FW_N |                             Pixel.FLAG_WALL_SKIRT_FW_N                             )
 			if ctx.x == 11 && ctx.y == 64: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x ==  9 && ctx.y == 68: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 11 && ctx.y == 72: return Pixel.TILE_CEILING_LIGHT
