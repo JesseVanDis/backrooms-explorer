@@ -177,54 +177,64 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		var skirt_mesh: String = ""
 		var line_mesh: String = ""
 		
+		var skirt_mask: int = 0x000000FF000000
 		var r: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
 		var m: String = ""
-		if 	MapGenerator.has_flag(pixel, wses | wsen | wsws | wswn) || MapGenerator.has_flag(pixel, wsne | wsnw | wsse | wssw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I1; r = rotation			
-		elif MapGenerator.has_flag(pixel, wses | wsen): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_270
-		elif MapGenerator.has_flag(pixel, wsws | wswn): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wsne | wsnw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wsse | wssw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wsse | wsne): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wssw | wsnw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wswn | wsen): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wsws | wses): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_270
-		elif MapGenerator.has_flag(pixel, wsse):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wssw):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wsne):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wsnw):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wsen):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wses):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_270
-		elif MapGenerator.has_flag(pixel, wswn):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wsws):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_270
-		skirt_mesh = m
-		skirt_rotation = r
 		
-		r = Level0GridMap.Rotation.DEG_0
-		m = ""
-		if 	MapGenerator.has_flag(pixel, wles | wlen | wlws | wlwn) || MapGenerator.has_flag(pixel, wlne | wlnw | wlse | wlsw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I1; r = rotation
-		elif MapGenerator.has_flag(pixel, wles | wlen): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_270
-		elif MapGenerator.has_flag(pixel, wlws | wlwn): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wlne | wlnw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wlse | wlsw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wlse | wlne): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wlsw | wlnw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wlwn | wlen): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wlws | wles): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_270
-		elif MapGenerator.has_flag(pixel, wlse):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wlsw):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wlne):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_0
-		elif MapGenerator.has_flag(pixel, wlnw):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_180
-		elif MapGenerator.has_flag(pixel, wlen):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wles):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_270
-		elif MapGenerator.has_flag(pixel, wlwn):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_90
-		elif MapGenerator.has_flag(pixel, wlws):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_270
-		line_mesh = m
-		line_rotation = r
-		
-		if skirt_mesh != "":
-			_grid_map.add_tile(skirt_mesh, addon_skirt_index, skirt_rotation)
-		if line_mesh != "":
-			_grid_map.add_tile(line_mesh, addon_line_index, line_rotation)
+		var index: int = 0
+		if MapGenerator.has_flag(pixel, wsse):
+			_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_SKIRT_L1, addon_skirt_index + Vector3i(0,index,0), Level0GridMap.Rotation.DEG_0); index = index + 1 
+			
+		#
+		## if (pixel & skirt_mask) == flag     0x000000FF000000
+		#
+		##if 	MapGenerator.has_flag(pixel, wses | wsen | wsws | wswn) || MapGenerator.has_flag(pixel, wsne | wsnw | wsse | wssw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I1; r = rotation			
+		##elif MapGenerator.has_flag(pixel, wses | wsen): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_270
+		##elif MapGenerator.has_flag(pixel, wsws | wswn): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wsne | wsnw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wsse | wssw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I2; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wsse | wsne): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wssw | wsnw): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wswn | wsen): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wsws | wses): m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I3; r = Level0GridMap.Rotation.DEG_270
+		##elif MapGenerator.has_flag(pixel, wsse):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wssw):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wsne):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wsnw):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wsen):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wses):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_270
+		##elif MapGenerator.has_flag(pixel, wswn):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I4; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wsws):        m = Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I5; r = Level0GridMap.Rotation.DEG_270
+		#skirt_mesh = m
+		#skirt_rotation = r
+		#
+		## pixel & 0x000000FF000000 == flag     0x000000FF000000
+		#r = Level0GridMap.Rotation.DEG_0
+		#m = ""
+		##if 	MapGenerator.has_flag(pixel, wles | wlen | wlws | wlwn) || MapGenerator.has_flag(pixel, wlne | wlnw | wlse | wlsw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I1; r = rotation
+		##elif MapGenerator.has_flag(pixel, wles | wlen): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_270
+		##elif MapGenerator.has_flag(pixel, wlws | wlwn): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wlne | wlnw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wlse | wlsw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I2; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wlse | wlne): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wlsw | wlnw): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wlwn | wlen): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wlws | wles): m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I3; r = Level0GridMap.Rotation.DEG_270
+		##elif MapGenerator.has_flag(pixel, wlse):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wlsw):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wlne):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_0
+		##elif MapGenerator.has_flag(pixel, wlnw):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_180
+		##elif MapGenerator.has_flag(pixel, wlen):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wles):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_270
+		##elif MapGenerator.has_flag(pixel, wlwn):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I4; r = Level0GridMap.Rotation.DEG_90
+		##elif MapGenerator.has_flag(pixel, wlws):        m = Level0GridMap.MESH_NAME_WALLADDON_LINE_I5; r = Level0GridMap.Rotation.DEG_270
+		#line_mesh = m
+		#line_rotation = r
+		#
+		#if skirt_mesh != "":
+			#_grid_map.add_tile(skirt_mesh, addon_skirt_index, skirt_rotation)
+		#if line_mesh != "":
+			#_grid_map.add_tile(line_mesh, addon_line_index, line_rotation)
 	
 			#_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_SKIRT_I1, addon_skirt_index, rotation)
 			#_grid_map.add_tile(Level0GridMap.MESH_NAME_WALLADDON_LINE_I1, addon_line_index, rotation)

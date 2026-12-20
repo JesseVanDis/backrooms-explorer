@@ -17,14 +17,9 @@
 [ext_resource type="PackedScene" uid="uid://dinw8nso32txw" path="res://scenes/lvl_0/saves/tile_wall_t_lowend3.blend" id="10_vkwcl"]
 [ext_resource type="PackedScene" uid="uid://db58vndt4c0w6" path="res://scenes/lvl_0/saves/tile_walladdon_line_i1.blend" id="16_hfdnl"]
 [ext_resource type="PackedScene" uid="uid://cggjmev8aefq7" path="res://scenes/lvl_0/saves/tile_walladdon_line_i2.blend" id="17_ucj4g"]
-[ext_resource type="PackedScene" uid="uid://bk1yleaotfpw8" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i1.blend" id="18_5ypk2"]
 [ext_resource type="PackedScene" uid="uid://d4man8qkkap3u" path="res://scenes/lvl_0/saves/tile_walladdon_line_i3.blend" id="18_w67ff"]
 [ext_resource type="PackedScene" uid="uid://b5xw71fo03erm" path="res://scenes/lvl_0/saves/tile_walladdon_line_i4.blend" id="19_5shgq"]
-[ext_resource type="PackedScene" uid="uid://yhb61ka2x6gn" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i2.blend" id="19_7xvn4"]
 [ext_resource type="PackedScene" uid="uid://c6auhlhki25hn" path="res://scenes/lvl_0/saves/tile_walladdon_line_i5.blend" id="20_mf5x6"]
-[ext_resource type="PackedScene" uid="uid://w051w2ju3gdn" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i3.blend" id="22_mf5x6"]
-[ext_resource type="PackedScene" uid="uid://dy3vp8ih1s6s" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i4.blend" id="23_5lmgp"]
-[ext_resource type="PackedScene" uid="uid://2hjnrt7rsjfk" path="res://scenes/lvl_0/saves/tile_walladdon_skirt_i5.blend" id="25_5lmgp"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ndrcb"]
 resource_name = "_mat_lvl0_carpet"
@@ -97,26 +92,37 @@ shadow_mesh = SubResource("ArrayMesh_0mjdb")
 [node name="Tiles" type="Node3D" unique_id=1115577717]
 
 [node name="tile_wall_i" parent="." unique_id=1888733742 instance=ExtResource("1_c35ly")]
+visible = false
 
 [node name="tile_wall_x" parent="." unique_id=1776881023 instance=ExtResource("2_epl0w")]
+visible = false
 
 [node name="tile_wall_t" parent="." unique_id=646120184 instance=ExtResource("3_kmjxo")]
+visible = false
 
 [node name="tile_wall_l" parent="." unique_id=1140193508 instance=ExtResource("4_0fo6w")]
+visible = false
 
 [node name="tile_wall_e" parent="." unique_id=231170527 instance=ExtResource("5_0fo6w")]
+visible = false
 
 [node name="tile_lowwall_i" parent="." unique_id=1061858647 instance=ExtResource("2_31j6o")]
+visible = false
 
 [node name="tile_lowwall_e" parent="." unique_id=1211018535 instance=ExtResource("7_wgb7i")]
+visible = false
 
 [node name="tile_wall_t_lowend1" parent="." unique_id=1413623153 instance=ExtResource("8_4eqig")]
+visible = false
 
 [node name="tile_wall_t_lowend2" parent="." unique_id=2101516966 instance=ExtResource("9_vg4at")]
+visible = false
 
 [node name="tile_wall_t_lowend3" parent="." unique_id=2062314043 instance=ExtResource("10_vkwcl")]
+visible = false
 
 [node name="tile_floor" type="Node3D" parent="." unique_id=1915931623]
+visible = false
 
 [node name="tile_floor" type="MeshInstance3D" parent="tile_floor" unique_id=1827846723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
@@ -132,27 +138,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
 shape = SubResource("BoxShape3D_khlrb")
 
 [node name="tile_floor_hole" parent="." unique_id=1295151572 instance=ExtResource("4_f1fvm")]
+visible = false
 
 [node name="tile_ceiling" parent="." unique_id=1661391875 instance=ExtResource("5_f1fvm")]
+visible = false
 
 [node name="tile_ceiling_light" parent="." unique_id=240071742 instance=ExtResource("6_qqhiy")]
+visible = false
 
 [node name="tile_walladdon_line_i1" parent="." unique_id=2008665396 instance=ExtResource("16_hfdnl")]
+visible = false
 
 [node name="tile_walladdon_line_i2" parent="." unique_id=1119949867 instance=ExtResource("17_ucj4g")]
+visible = false
 
 [node name="tile_walladdon_line_i3" parent="." unique_id=424676804 instance=ExtResource("18_w67ff")]
+visible = false
 
 [node name="tile_walladdon_line_i4" parent="." unique_id=1872741606 instance=ExtResource("19_5shgq")]
+visible = false
 
 [node name="tile_walladdon_line_i5" parent="." unique_id=614942904 instance=ExtResource("20_mf5x6")]
-
-[node name="tile_walladdon_skirt_i1" parent="." unique_id=1381803788 instance=ExtResource("18_5ypk2")]
-
-[node name="tile_walladdon_skirt_i2" parent="." unique_id=1528093153 instance=ExtResource("19_7xvn4")]
-
-[node name="tile_walladdon_skirt_i3" parent="." unique_id=476971231 instance=ExtResource("22_mf5x6")]
-
-[node name="tile_walladdon_skirt_i4" parent="." unique_id=2086191586 instance=ExtResource("23_5lmgp")]
-
-[node name="tile_walladdon_skirt_i5" parent="." unique_id=2073914024 instance=ExtResource("25_5lmgp")]
+visible = false

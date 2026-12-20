@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://yhb61ka2x6gn"
-path="res://.godot/imported/tile_walladdon_skirt_i2.blend-8aebfb99a7157fdcde615a9becd44130.scn"
+uid="uid://dg0u8ecj63snr"
+path="res://.godot/imported/tile_walladdon_skirt_l2.blend-ef09193e0be33e828ad277e9ca6ea9d8.scn"
 
 [deps]
 
-source_file="res://scenes/lvl_0/saves/tile_walladdon_skirt_i2.blend"
-dest_files=["res://.godot/imported/tile_walladdon_skirt_i2.blend-8aebfb99a7157fdcde615a9becd44130.scn"]
+source_file="res://scenes/lvl_0/saves/tile_walladdon_skirt_l2.blend"
+dest_files=["res://.godot/imported/tile_walladdon_skirt_l2.blend-ef09193e0be33e828ad277e9ca6ea9d8.scn"]
 
 [params]
 
@@ -35,7 +35,7 @@ animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
-import_script/path="uid://d2otg06ec03pt"
+import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
