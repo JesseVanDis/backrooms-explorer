@@ -15,11 +15,22 @@
 [ext_resource type="PackedScene" uid="uid://gh8ubhpty1ki" path="res://scenes/lvl_0/saves/tile_wall_t_lowend1.blend" id="8_4eqig"]
 [ext_resource type="PackedScene" uid="uid://dib5kiwp1w765" path="res://scenes/lvl_0/saves/tile_wall_t_lowend2.blend" id="9_vg4at"]
 [ext_resource type="PackedScene" uid="uid://dinw8nso32txw" path="res://scenes/lvl_0/saves/tile_wall_t_lowend3.blend" id="10_vkwcl"]
-[ext_resource type="PackedScene" uid="uid://db58vndt4c0w6" path="res://scenes/lvl_0/saves/tile_walladdon_line_i1.blend" id="16_hfdnl"]
-[ext_resource type="PackedScene" uid="uid://cggjmev8aefq7" path="res://scenes/lvl_0/saves/tile_walladdon_line_i2.blend" id="17_ucj4g"]
-[ext_resource type="PackedScene" uid="uid://d4man8qkkap3u" path="res://scenes/lvl_0/saves/tile_walladdon_line_i3.blend" id="18_w67ff"]
-[ext_resource type="PackedScene" uid="uid://b5xw71fo03erm" path="res://scenes/lvl_0/saves/tile_walladdon_line_i4.blend" id="19_5shgq"]
-[ext_resource type="PackedScene" uid="uid://c6auhlhki25hn" path="res://scenes/lvl_0/saves/tile_walladdon_line_i5.blend" id="20_mf5x6"]
+[ext_resource type="PackedScene" uid="uid://cyhkks25k52nv" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-2.gltf" id="16_16l1j"]
+[ext_resource type="PackedScene" uid="uid://5ecm8jui22ri" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-3.gltf" id="17_mtxt8"]
+[ext_resource type="PackedScene" uid="uid://etj7dcxd3xme" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-4.gltf" id="18_x6v66"]
+[ext_resource type="PackedScene" uid="uid://dlu024tpr3d8n" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-5.gltf" id="19_bubdc"]
+[ext_resource type="PackedScene" uid="uid://d05fcxc34eo1k" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-6.gltf" id="20_80n5n"]
+[ext_resource type="PackedScene" uid="uid://cdnek0q1l8aa6" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-7.gltf" id="21_0ijit"]
+[ext_resource type="PackedScene" uid="uid://cy3tp1b45bhaa" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-8.gltf" id="22_ivq5d"]
+[ext_resource type="PackedScene" uid="uid://ddk00an6pph0o" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-9.gltf" id="23_tej0y"]
+[ext_resource type="PackedScene" uid="uid://bho7bh0fg8xrn" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l2.gltf" id="24_rp8tn"]
+[ext_resource type="PackedScene" uid="uid://dtunnjidf8i17" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l3.gltf" id="25_iicce"]
+[ext_resource type="PackedScene" uid="uid://g75d07pt704i" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l4.gltf" id="26_0iryp"]
+[ext_resource type="PackedScene" uid="uid://d3mcf0ylak4vo" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l5.gltf" id="27_0j1dw"]
+[ext_resource type="PackedScene" uid="uid://nht5jdqwjhyf" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l6.gltf" id="28_y841b"]
+[ext_resource type="PackedScene" uid="uid://c6v46bquojefn" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l7.gltf" id="29_ipfi3"]
+[ext_resource type="PackedScene" uid="uid://b3c0ylsoprys8" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l8.gltf" id="30_10suf"]
+[ext_resource type="PackedScene" uid="uid://ebyyoa801i1e" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_skirt_l9.gltf" id="31_7xxic"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ndrcb"]
 resource_name = "_mat_lvl0_carpet"
@@ -146,17 +157,34 @@ visible = false
 [node name="tile_ceiling_light" parent="." unique_id=240071742 instance=ExtResource("6_qqhiy")]
 visible = false
 
-[node name="tile_walladdon_line_i1" parent="." unique_id=2008665396 instance=ExtResource("16_hfdnl")]
-visible = false
+[node name="tile_walladdon_line_l-2" parent="." unique_id=1414020344 instance=ExtResource("16_16l1j")]
 
-[node name="tile_walladdon_line_i2" parent="." unique_id=1119949867 instance=ExtResource("17_ucj4g")]
-visible = false
+[node name="tile_walladdon_line_l-3" parent="." unique_id=675499437 instance=ExtResource("17_mtxt8")]
 
-[node name="tile_walladdon_line_i3" parent="." unique_id=424676804 instance=ExtResource("18_w67ff")]
-visible = false
+[node name="tile_walladdon_line_l-4" parent="." unique_id=1626686415 instance=ExtResource("18_x6v66")]
 
-[node name="tile_walladdon_line_i4" parent="." unique_id=1872741606 instance=ExtResource("19_5shgq")]
-visible = false
+[node name="tile_walladdon_line_l-5" parent="." unique_id=630777020 instance=ExtResource("19_bubdc")]
 
-[node name="tile_walladdon_line_i5" parent="." unique_id=614942904 instance=ExtResource("20_mf5x6")]
-visible = false
+[node name="tile_walladdon_line_l-6" parent="." unique_id=68469424 instance=ExtResource("20_80n5n")]
+
+[node name="tile_walladdon_line_l-7" parent="." unique_id=1975244081 instance=ExtResource("21_0ijit")]
+
+[node name="tile_walladdon_line_l-8" parent="." unique_id=2113497809 instance=ExtResource("22_ivq5d")]
+
+[node name="tile_walladdon_line_l-9" parent="." unique_id=11896348 instance=ExtResource("23_tej0y")]
+
+[node name="tile_walladdon_skirt_l2" parent="." unique_id=1991268814 instance=ExtResource("24_rp8tn")]
+
+[node name="tile_walladdon_skirt_l3" parent="." unique_id=1303503143 instance=ExtResource("25_iicce")]
+
+[node name="tile_walladdon_skirt_l4" parent="." unique_id=1438261552 instance=ExtResource("26_0iryp")]
+
+[node name="tile_walladdon_skirt_l5" parent="." unique_id=905747395 instance=ExtResource("27_0j1dw")]
+
+[node name="tile_walladdon_skirt_l6" parent="." unique_id=839519861 instance=ExtResource("28_y841b")]
+
+[node name="tile_walladdon_skirt_l7" parent="." unique_id=1318433305 instance=ExtResource("29_ipfi3")]
+
+[node name="tile_walladdon_skirt_l8" parent="." unique_id=214452541 instance=ExtResource("30_10suf")]
+
+[node name="tile_walladdon_skirt_l9" parent="." unique_id=1101981090 instance=ExtResource("31_7xxic")]

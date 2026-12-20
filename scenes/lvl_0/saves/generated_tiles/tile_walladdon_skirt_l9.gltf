@@ -15,7 +15,7 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"tile_walladdon_skirt_l2.001"
+			"name":"tile_walladdon_skirt_l9"
 		}
 	],
 	"materials":[
@@ -36,7 +36,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Cube.008",
+			"name":"tile_walladdon_skirt_l9",
 			"primitives":[
 				{
 					"attributes":{
@@ -115,7 +115,7 @@
 	"buffers":[
 		{
 			"byteLength":2900,
-			"uri":"tile_walladdon_skirt_l9_270deg_flipped.bin"
+			"uri":"tile_walladdon_skirt_l9.bin"
 		}
 	]
 }

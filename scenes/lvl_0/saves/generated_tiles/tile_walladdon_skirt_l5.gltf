@@ -15,7 +15,7 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"tile_walladdon_skirt_l2.001"
+			"name":"tile_walladdon_skirt_l5"
 		}
 	],
 	"materials":[
@@ -36,7 +36,7 @@
 	],
 	"meshes":[
 		{
-			"name":"Cube.005",
+			"name":"tile_walladdon_skirt_l5",
 			"primitives":[
 				{
 					"attributes":{
@@ -56,14 +56,14 @@
 			"componentType":5126,
 			"count":82,
 			"max":[
-				0.09773397445678711,
-				17.153018951416016,
-				0.14617608487606049
+				-0.09999953210353851,
+				14.353018760681152,
+				0.4999997913837433
 			],
 			"min":[
-				-0.4999997913837433,
-				16.700000762939453,
-				0.09999953955411911
+				-0.14617608487606049,
+				13.899999618530273,
+				-0.09773397445678711
 			],
 			"type":"VEC3"
 		},
@@ -115,7 +115,7 @@
 	"buffers":[
 		{
 			"byteLength":2900,
-			"uri":"tile_walladdon_skirt_l6_0deg_flipped.bin"
+			"uri":"tile_walladdon_skirt_l5.bin"
 		}
 	]
 }
