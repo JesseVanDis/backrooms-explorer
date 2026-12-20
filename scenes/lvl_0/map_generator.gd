@@ -1538,6 +1538,20 @@ class Context:
 #		tile = TileUtils.remove_biome(pixel)
 #		return tile | TileUtils.get_biome(previous_pass.pixel_c) as Pixel
 
+# Skirt flags share numeric values with the floor/arch flags in the Pixel enum, so looking a name up by value
+# (Pixel.keys()[Pixel.values().find(flag)]) returns the wrong name and silently drops those skirts from the map image.
+# An explicit flag -> name table avoids that ambiguity.
+const WALL_EDGE_FLAG_NAMES: Dictionary = {
+	Pixel.FLAG_WALL_SKIRT_FN_E: "FLAG_WALL_SKIRT_FN_E", Pixel.FLAG_WALL_SKIRT_FS_E: "FLAG_WALL_SKIRT_FS_E",
+	Pixel.FLAG_WALL_SKIRT_FN_W: "FLAG_WALL_SKIRT_FN_W", Pixel.FLAG_WALL_SKIRT_FS_W: "FLAG_WALL_SKIRT_FS_W",
+	Pixel.FLAG_WALL_SKIRT_FE_N: "FLAG_WALL_SKIRT_FE_N", Pixel.FLAG_WALL_SKIRT_FW_N: "FLAG_WALL_SKIRT_FW_N",
+	Pixel.FLAG_WALL_SKIRT_FE_S: "FLAG_WALL_SKIRT_FE_S", Pixel.FLAG_WALL_SKIRT_FW_S: "FLAG_WALL_SKIRT_FW_S",
+	Pixel.FLAG_WALL_LINE_FN_E: "FLAG_WALL_LINE_FN_E", Pixel.FLAG_WALL_LINE_FS_E: "FLAG_WALL_LINE_FS_E",
+	Pixel.FLAG_WALL_LINE_FN_W: "FLAG_WALL_LINE_FN_W", Pixel.FLAG_WALL_LINE_FS_W: "FLAG_WALL_LINE_FS_W",
+	Pixel.FLAG_WALL_LINE_FE_N: "FLAG_WALL_LINE_FE_N", Pixel.FLAG_WALL_LINE_FW_N: "FLAG_WALL_LINE_FW_N",
+	Pixel.FLAG_WALL_LINE_FE_S: "FLAG_WALL_LINE_FE_S", Pixel.FLAG_WALL_LINE_FW_S: "FLAG_WALL_LINE_FW_S",
+}
+
 func _flag_strings_contains(flags: Array[String], text: String) -> bool:
 	for flag_str: String in flags:
 		if flag_str.contains(text):
@@ -1598,17 +1612,6 @@ func generate_map_image(width: int, height: int, margin: int = 8) -> Image:
 				# Directions based on last 3 chars: N_E, S_E, N_W, S_W, E_N, W_N, E_S, W_S
 				# Also check for N, S, E, W if they were to be added
 				
-				var flags_to_check: Array[Pixel] = [
-					Pixel.FLAG_WALL_SKIRT_FN_E, Pixel.FLAG_WALL_SKIRT_FS_E,
-					Pixel.FLAG_WALL_SKIRT_FN_W, Pixel.FLAG_WALL_SKIRT_FS_W,
-					Pixel.FLAG_WALL_SKIRT_FE_N, Pixel.FLAG_WALL_SKIRT_FW_N,
-					Pixel.FLAG_WALL_SKIRT_FE_S, Pixel.FLAG_WALL_SKIRT_FW_S,
-					Pixel.FLAG_WALL_LINE_FN_E, Pixel.FLAG_WALL_LINE_FS_E,
-					Pixel.FLAG_WALL_LINE_FN_W, Pixel.FLAG_WALL_LINE_FS_W,
-					Pixel.FLAG_WALL_LINE_FE_N, Pixel.FLAG_WALL_LINE_FW_N,
-					Pixel.FLAG_WALL_LINE_FE_S, Pixel.FLAG_WALL_LINE_FW_S
-				]
-				
 				var flags_n_e: Array[String]
 				var flags_s_e: Array[String]
 				var flags_n_w: Array[String]
@@ -1618,9 +1621,9 @@ func generate_map_image(width: int, height: int, margin: int = 8) -> Image:
 				var flags_e_s: Array[String]
 				var flags_w_s: Array[String]
 
-				for flag: Pixel in flags_to_check: 
-					if has_flag(pixel, flag): 
-						var flag_name: String = Pixel.keys()[Pixel.values().find(flag)]
+				for flag: Pixel in WALL_EDGE_FLAG_NAMES:
+					if has_flag(pixel, flag):
+						var flag_name: String = WALL_EDGE_FLAG_NAMES[flag]
 						var suffix: String = flag_name.right(3)
 						match suffix:
 							"N_E": flags_n_e.append(flag_name)
