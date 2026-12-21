@@ -90,7 +90,11 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 	
 	# floor
 	if is_empty_tile && MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_FLOOR_HOLE):
-		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET_HOLE, floor_index)
+		var rotation: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_270
+		if MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_FLOOR_ROT_90 | MapGenerator.Pixel.FLAG_FLOOR_MIRROR):		rotation = Level0GridMap.Rotation.DEG_90
+		elif MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_FLOOR_ROT_90):											rotation = Level0GridMap.Rotation.DEG_180
+		elif MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_FLOOR_MIRROR):											rotation = Level0GridMap.Rotation.DEG_0
+		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET_HOLE, floor_index, rotation)
 	else:
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET, floor_index)
 	
@@ -186,21 +190,14 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_ARCH:
 		var mesh_name: String = Level0GridMap.MESH_NAME_ARCH_I
 		var rotation: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
-		if MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E):
-			rotation = Level0GridMap.Rotation.DEG_90
-		if MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_MIRROR):
-			rotation = Level0GridMap.Rotation.DEG_180
-		if MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E | MapGenerator.Pixel.FLAG_ARCH_MIRROR):
-			rotation = Level0GridMap.Rotation.DEG_270
+		if MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E | MapGenerator.Pixel.FLAG_ARCH_MIRROR):		rotation = Level0GridMap.Rotation.DEG_270
+		elif MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E):											rotation = Level0GridMap.Rotation.DEG_90
+		elif MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_ARCH_MIRROR):											rotation = Level0GridMap.Rotation.DEG_180
 			
-		if rotation == Level0GridMap.Rotation.DEG_0 && !wall_s:
-			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
-		if rotation == Level0GridMap.Rotation.DEG_180 && !wall_n:
-			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
-		if rotation == Level0GridMap.Rotation.DEG_90 && !wall_e:
-			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
-		if rotation == Level0GridMap.Rotation.DEG_270 && !wall_w:
-			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		if rotation == Level0GridMap.Rotation.DEG_0   && !wall_s:	mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		if rotation == Level0GridMap.Rotation.DEG_180 && !wall_n:	mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		if rotation == Level0GridMap.Rotation.DEG_90  && !wall_e:	mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		if rotation == Level0GridMap.Rotation.DEG_270 && !wall_w:	mesh_name = Level0GridMap.MESH_NAME_ARCH_E
 		
 		_grid_map.add_tile(mesh_name, Vector3i(tile_index.x, 0, tile_index.y), rotation)
 		
