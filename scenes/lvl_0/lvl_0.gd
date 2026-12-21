@@ -99,11 +99,14 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 	var ps: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y + 1), MapGenerator.Pixel.INVALID)
 	var pe: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x + 1, tile_index.y), MapGenerator.Pixel.INVALID)
 	var pw: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x - 1, tile_index.y), MapGenerator.Pixel.INVALID)
-	var wall_n: bool = (pn & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
-	var wall_e: bool = (pe & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
-	var wall_s: bool = (ps & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
-	var wall_w: bool = (pw & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+	var wall_n: bool = MapGenerator.is_wall(pn)
+	var wall_e: bool = MapGenerator.is_wall(pe)
+	var wall_s: bool = MapGenerator.is_wall(ps)
+	var wall_w: bool = MapGenerator.is_wall(pw)
 	
+	# if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_ARCH:
+
+
 	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
 		var has_top_gap: bool = MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_WALL_TOP_GAP)
 		var mesh_name: String = ""
@@ -187,7 +190,7 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 			rotation = Level0GridMap.Rotation.DEG_90
 		if MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_MIRROR):
 			rotation = Level0GridMap.Rotation.DEG_180
-		if MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E) && MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_MIRROR):
+		if MapGenerator.has_flags(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E | MapGenerator.Pixel.FLAG_ARCH_MIRROR):
 			rotation = Level0GridMap.Rotation.DEG_270
 			
 		if rotation == Level0GridMap.Rotation.DEG_0 && !wall_s:

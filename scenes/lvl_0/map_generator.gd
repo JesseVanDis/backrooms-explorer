@@ -943,9 +943,14 @@ static func _is_wall_at_offset(ctx: Context, offset_x: int, offset_y: int) -> bo
 static func with_flag(pixel: Pixel, flag: Pixel) -> Pixel:
 	return (pixel as int | flag as int) as Pixel
 
-static func has_flag(pixel: Pixel, flag: Pixel) -> bool:
+static func has_flags(pixel: Pixel, flag: Pixel) -> bool:
 	if pixel != Pixel.INVALID:
 		return pixel & flag == flag
+	return false
+
+static func has_flag(pixel: Pixel, flag: Pixel) -> bool:
+	if pixel != Pixel.INVALID:
+		return pixel & flag != 0
 	return false
 
 static func is_wall_arch(pixel: Pixel) -> bool:
