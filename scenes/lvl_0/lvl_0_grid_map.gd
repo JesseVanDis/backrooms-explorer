@@ -23,6 +23,8 @@ const MESH_NAME_WALL_T_LOWEND2          = "tile_wall_t_lowend2"
 const MESH_NAME_WALL_T_LOWEND3          = "tile_wall_t_lowend3"
 const MESH_NAME_WALLADDON_SKIRT_LX      = "tile_walladdon_skirt_l"
 const MESH_NAME_WALLADDON_LINE_LX       = "tile_walladdon_line_l"
+const MESH_NAME_ARCH_I                  = "tile_arch_i"
+const MESH_NAME_ARCH_E                  = "tile_arch_e"
 
 # Lights closer than this (metres) to the viewer always stay on, so the light right above you never pops off.
 var light_always_enabled_distance: float = 4.0
@@ -122,6 +124,7 @@ func _get_player() -> Player:
 # max_distance_aligned_width: how far (metres, along the axis) a corridor reaches.
 # max_distance_fov: how far away (metres, straight line) the cone check still counts a position as in view.
 func _is_in_player_view(pos: Vector3, tolerance: float = 0.5, forward_offset: float = -10.0, aligned_width: float = 10.0, max_distance_fov: float = 10.0, max_distance_aligned_width: float = 100.0) -> bool:
+	# return true
 	if _player_camera == null:
 		_player_camera = UtilsNode.find_camera_recursive(_get_player())
 	if _player_camera == null:

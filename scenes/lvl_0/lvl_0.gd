@@ -95,19 +95,17 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		_grid_map.add_tile(Level0GridMap.MESH_NAME_CARPET, floor_index)
 	
 	# walls
+	var pn: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y - 1), MapGenerator.Pixel.INVALID)
+	var ps: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y + 1), MapGenerator.Pixel.INVALID)
+	var pe: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x + 1, tile_index.y), MapGenerator.Pixel.INVALID)
+	var pw: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x - 1, tile_index.y), MapGenerator.Pixel.INVALID)
+	var wall_n: bool = (pn & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+	var wall_e: bool = (pe & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+	var wall_s: bool = (ps & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+	var wall_w: bool = (pw & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
+	
 	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
-		# var pc: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y), MapGenerator.Pixel.INVALID)
-		var pn: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y - 1), MapGenerator.Pixel.INVALID)
-		var ps: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x, tile_index.y + 1), MapGenerator.Pixel.INVALID)
-		var pe: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x + 1, tile_index.y), MapGenerator.Pixel.INVALID)
-		var pw: MapGenerator.Pixel = _map.get(Vector2i(tile_index.x - 1, tile_index.y), MapGenerator.Pixel.INVALID)
-		var wall_n: bool = (pn & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
-		var wall_e: bool = (pe & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
-		var wall_s: bool = (ps & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
-		var wall_w: bool = (pw & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL
-		
 		var has_top_gap: bool = MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_WALL_TOP_GAP)
-		
 		var mesh_name: String = ""
 		var rotation: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
 		
@@ -182,7 +180,26 @@ func _load_tile(tile_index: Vector2i, pixel: MapGenerator.Pixel, _section: MapGe
 		if mesh_name != "":
 			_grid_map.add_tile(mesh_name, _center_index, rotation)
 		
-	#if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_WALL:
+	if (pixel & MapGenerator.TILE_MASK) == MapGenerator.Pixel.TILE_ARCH:
+		var mesh_name: String = Level0GridMap.MESH_NAME_ARCH_I
+		var rotation: Level0GridMap.Rotation = Level0GridMap.Rotation.DEG_0
+		if MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E):
+			rotation = Level0GridMap.Rotation.DEG_90
+		if MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_MIRROR):
+			rotation = Level0GridMap.Rotation.DEG_180
+		if MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_ROT_TO_E) && MapGenerator.has_flag(pixel, MapGenerator.Pixel.FLAG_ARCH_MIRROR):
+			rotation = Level0GridMap.Rotation.DEG_270
+			
+		if rotation == Level0GridMap.Rotation.DEG_0 && !wall_s:
+			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		if rotation == Level0GridMap.Rotation.DEG_180 && !wall_n:
+			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		if rotation == Level0GridMap.Rotation.DEG_90 && !wall_e:
+			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		if rotation == Level0GridMap.Rotation.DEG_270 && !wall_w:
+			mesh_name = Level0GridMap.MESH_NAME_ARCH_E
+		
+		_grid_map.add_tile(mesh_name, Vector3i(tile_index.x, 0, tile_index.y), rotation)
 		
 
 # Returns the chunk that contains a tile, using floor so negative coordinates land in the right chunk.
