@@ -93,7 +93,6 @@ var player_flag_formatted: String:
 
 func _physics_process(_delta: float) -> void:
 	_try_init()
-	return
 	var player: Player = get_player()
 	
 	if !player.started:
