@@ -1,7 +1,7 @@
 # System: Interaction
 
 > **Status:** implemented
-> **Code:** `assets/scripts/trigger.gd`, `assets/scripts/door.gd`
+> **Code:** `assets/scripts/trigger.gd`, `assets/scripts/trigger_lite.gd`, `assets/scripts/door.gd`
 
 ## 1. Responsibility
 
@@ -20,6 +20,11 @@ today - see [5. Known gaps](#5-known-gaps).
 `assets/scripts/trigger.gd`, `extends Area3D`, `class_name Trigger`.
 
 Place it as an `Area3D` with a `CollisionShape3D` child and assign the script.
+
+`trigger.gd` only holds the editor-exposed settings. On first `_physics_process` after the player exists it creates a
+`TriggerLiteScript.TriggerLite` (`trigger_lite.gd`), copies the settings into it and forwards every physics tick to it.
+All condition checking, flag handling and sound/voice playback live in `TriggerLite`. The `Mode` and `Condition`
+enums are defined there (`TriggerLiteScript.TriggerLite.Mode` / `.Condition`).
 
 ### @export properties
 

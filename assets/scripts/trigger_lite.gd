@@ -1,194 +1,198 @@
-class TriggerLite:
-
-	enum Mode {
-		None,
-		PlayerVoice_Replace,
-		PlayerVoice_PushBack,
-		PlayerVoice_PushFront,
-	}
-
-	enum Condition {
-		OnEnter,
-		OnLeave,
-		WhileInside_PlayerLookAtNode,
-		WhileInside_PlayerLookAtNode_DirectLineOfSight,
-	}
+class_name TriggerLite
 
 
-	## If empty, it will use the player as default.
-	var trigger_object: Node3D = null
-	var mode: Mode = Mode.None
-	var sounds: Array[AudioStream] = []
-	var trigger_delay_ms: int = 0
+enum Mode {
+	None,
+	PlayerVoice_Replace,
+	PlayerVoice_PushBack,
+	PlayerVoice_PushFront,
+}
 
-	## If set, it will invoke player.set_flag("_[lvl_id]_trigger_[NAME]"), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
-	var player_flag: String
+enum Condition {
+	OnEnter,
+	OnLeave,
+	WhileInside_PlayerLookAtNode,
+	WhileInside_PlayerLookAtNode_DirectLineOfSight,
+}
 
-	var condition: Condition = Condition.OnEnter
-	var condition_arg_node: Node3D = null
 
-	var _has_triggered: bool = false
-	var _audio_player: AudioStreamPlayer3D = null
-	var _area: Area3D
-	var _name: String = ""
-	var _scene_tree: SceneTree = null
-	var _player: Player = null
-	var _is_target_inside: bool = false
-	var _was_target_ever_inside: bool = false
+## If empty, it will use the player as default.
+var trigger_object: Node3D = null
+var mode: Mode = Mode.None
+var sounds: Array[AudioStream] = []
+var trigger_delay_ms: int = 0
 
-	func _try_init() -> void:
-		if condition == Condition.WhileInside_PlayerLookAtNode && condition_arg_node == null:
-			push_error("condition Condition.PlayerLookAtNode requires a valid condition_arg_node in trigger '" + _name + "'")
-		if condition == Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight && condition_arg_node == null:
-			push_error("condition Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight requires a valid condition_arg_node in trigger '" + _name + "'")
+## If set, it will invoke player.set_flag("_[lvl_id]_trigger_[NAME]"), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
+var player_flag: String
+
+var condition: Condition = Condition.OnEnter
+var condition_arg_node: Node3D = null
+
+var _has_triggered: bool = false
+var _audio_player: AudioStreamPlayer3D = null
+var _area: Area3D
+var _name: String = ""
+var _scene_tree: SceneTree = null
+var _player: Player = null
+var _is_target_inside: bool = false
+var _was_target_ever_inside: bool = false
+var _is_validated: bool = false
+
+# Why: validation and signal connection must happen exactly once, otherwise the area signals get connected again every physics tick.
+func _init(scene_tree: SceneTree, player: Player, area: Area3D = null, a_name: String = "") -> void:
+	_player = player
+	_scene_tree = scene_tree
+	_area = area
+	_name = a_name
+	assert(_player != null)
+	if _name == "" && _area:
+		_name = String(_area.get_path()).split("/")[1]
+
+	if _area:
+		_area.body_entered.connect(_on_body_entered)
+		_area.body_exited.connect(_on_body_exited)
+
+# Why: the settings are assigned after construction, so they can only be validated once, on the first tick.
+func _validate() -> void:
+	_is_validated = true
+	if condition == Condition.WhileInside_PlayerLookAtNode && condition_arg_node == null:
+		push_error("condition Condition.PlayerLookAtNode requires a valid condition_arg_node in trigger '" + _name + "'")
+	if condition == Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight && condition_arg_node == null:
+		push_error("condition Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight requires a valid condition_arg_node in trigger '" + _name + "'")
+
+func destroy() -> void:
+	pass
+
+func _on_body_exited(body: Node3D) -> void:
+	var target_trigger: Node3D = trigger_object
+	if target_trigger == null:
+		target_trigger = _player
+	if body == target_trigger:
+		_is_target_inside = false
+
+func _on_body_entered(body: Node3D) -> void:
+	var target_trigger: Node3D = trigger_object
+	if target_trigger == null:
+		target_trigger = _player
+	if body == target_trigger:
+		_is_target_inside = true
+		_was_target_ever_inside = true
+
+var player_flag_formatted: String:
+	get():
+		if player_flag:
+			return "_" + _name + "_trigger_" + player_flag
+		return ""
+
+func physics_process(_delta: float) -> void:
+	if !_is_validated:
+		_validate()
+	if _player == null:
+		return
 	
-		if _area:
-			_area.body_entered.connect(_on_body_entered)
-			_area.body_exited.connect(_on_body_exited)	
-		
-
-	func _init(scene_tree: SceneTree, player: Player, area: Area3D = null, a_name: String = "") -> void:
-		_player = player
-		_scene_tree = scene_tree
-		_area = area
-		_name = a_name
-		assert(_player != null)
-		if _name == "" && _area:
-			_name = String(_area.get_path()).split("/")[1]
-		_try_init()
-
-	func destroy() -> void:
-		pass
-
-	func _on_body_exited(body: Node3D) -> void:
-		var target_trigger: Node3D = trigger_object
-		if target_trigger == null:
-			target_trigger = _player
-		if body == target_trigger:
-			_is_target_inside = false
-
-	func _on_body_entered(body: Node3D) -> void:
-		var target_trigger: Node3D = trigger_object
-		if target_trigger == null:
-			target_trigger = _player
-		if body == target_trigger:
-			_is_target_inside = true
-			_was_target_ever_inside = true
-
-	var player_flag_formatted: String:
-		get():
-			if player_flag:
-				return "_" + _name + "_trigger_" + player_flag
-			return ""
-
-	func physics_process(_delta: float) -> void:
-		_try_init()
-		if _player == null:
-			return
-		
-		if !_player.started:
-			return
-		
-		if _has_triggered:
-			return
-		
-		if !player_flag.is_empty():
-			if _player.is_flag_set(player_flag_formatted):
-				# was triggered elsewhere
-				_has_triggered = true
-				return
-		
-		var trigger: bool = false
-		
-		match condition:
-			Condition.OnEnter:
-				if _is_target_inside:
-					trigger = true
-			
-			Condition.OnLeave:
-				if _was_target_ever_inside && !_is_target_inside:
-					trigger = true
-			
-			Condition.WhileInside_PlayerLookAtNode:
-				if _is_target_inside:
-					var camera: Camera3D = UtilsNode.find_camera_recursive(_player)
-					var to_node: Vector3 = (condition_arg_node.global_position - camera.global_position).normalized()
-					var forward: Vector3 = -camera.global_basis.z
-					var dot: float = forward.dot(to_node)
-					if dot > 0.85: # Approximately 30 degrees
-						trigger = true
-			
-			Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight:
-				if _is_target_inside:
-					var camera: Camera3D = UtilsNode.find_camera_recursive(_player)
-					var to_node: Vector3 = (condition_arg_node.global_position - camera.global_position).normalized()
-					var forward: Vector3 = -camera.global_basis.z
-					var dot: float = forward.dot(to_node)
-					if dot > 0.85: # Approximately 30 degrees
-						# check if there is somethign blocking the view
-						var target_area: Area3D = condition_arg_node as Area3D
-						if target_area == null:
-							target_area = condition_arg_node.get_parent() as Area3D
-						if target_area == null:
-							push_error("WhileInside_PlayerLookAtNode_DirectLineOfSight does not work on a target who is not part of an Area3D")
-						else:
-							var from_pos: Vector3 = camera.global_position
-							var to_pos: Vector3 = condition_arg_node.global_position
-							# var query := PhysicsRayQueryParameters3D.create(camera.global_position, condition_arg_node.global_position)
-							
-							var space_state: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
-							# use global coordinates, not local to node
-							var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from_pos, to_pos)
-							query.collide_with_areas = true
-							var result: Dictionary = space_state.intersect_ray(query)
-							
-							# query.exclude = [get_player()]
-							#var result := camera.get_world_3d().direct_space_state.intersect_ray(query)
-							#print("cam pos: " + str(from_pos) + ", to pos: " + str(to_pos) + " raytrace empty: " + str(result.is_empty()))
-							var has_line_of_sight: bool = (
-								not result.is_empty()
-								and result["collider"] == target_area
-							)
-							if has_line_of_sight:
-								trigger = true	
-		
-		
-		if trigger:
+	if !_player.started:
+		return
+	
+	if _has_triggered:
+		return
+	
+	if !player_flag.is_empty():
+		if _player.is_flag_set(player_flag_formatted):
+			# was triggered elsewhere
 			_has_triggered = true
-			if _area:
-				print("Triggered '" + str(_area.get_path()) + "'")
-			if !player_flag.is_empty():
-				_player.set_flag(player_flag_formatted)
-			await _trigger()
-
-
-	func _trigger() -> void:
-		if trigger_delay_ms > 0:
-			await _scene_tree.create_timer(trigger_delay_ms / 1000.0).timeout
+			return
+	
+	var trigger: bool = false
+	
+	match condition:
+		Condition.OnEnter:
+			if _is_target_inside:
+				trigger = true
 		
-		match mode:
-			Mode.None:
-				if sounds.size() == 0:
-					pass
-				elif sounds.size() == 1:
-					if _audio_player == null:
-						_audio_player = AudioStreamPlayer3D.new()
-						if _area:
-							_area.add_child(_audio_player)
-						else:
-							_player.add_child(_audio_player)
-					var target_player: AudioStreamPlayer3D = _audio_player
-					_audio_player.stream = sounds.front()
-					target_player.play()
-				else:
-					push_error("Non-voice sound sequence not implemented yet.")
-			
-			Mode.PlayerVoice_Replace:
-				_player.replace_voice(sounds)
-			
-			Mode.PlayerVoice_PushBack:
-				_player.push_back_voice(sounds)
-					
-			Mode.PlayerVoice_PushFront:
-				_player.push_front_voice(sounds)
+		Condition.OnLeave:
+			if _was_target_ever_inside && !_is_target_inside:
+				trigger = true
+		
+		Condition.WhileInside_PlayerLookAtNode:
+			if _is_target_inside:
+				var camera: Camera3D = UtilsNode.find_camera_recursive(_player)
+				var to_node: Vector3 = (condition_arg_node.global_position - camera.global_position).normalized()
+				var forward: Vector3 = -camera.global_basis.z
+				var dot: float = forward.dot(to_node)
+				if dot > 0.85: # Approximately 30 degrees
+					trigger = true
+		
+		Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight:
+			if _is_target_inside:
+				var camera: Camera3D = UtilsNode.find_camera_recursive(_player)
+				var to_node: Vector3 = (condition_arg_node.global_position - camera.global_position).normalized()
+				var forward: Vector3 = -camera.global_basis.z
+				var dot: float = forward.dot(to_node)
+				if dot > 0.85: # Approximately 30 degrees
+					# check if there is somethign blocking the view
+					var target_area: Area3D = condition_arg_node as Area3D
+					if target_area == null:
+						target_area = condition_arg_node.get_parent() as Area3D
+					if target_area == null:
+						push_error("WhileInside_PlayerLookAtNode_DirectLineOfSight does not work on a target who is not part of an Area3D")
+					else:
+						var from_pos: Vector3 = camera.global_position
+						var to_pos: Vector3 = condition_arg_node.global_position
+						# var query := PhysicsRayQueryParameters3D.create(camera.global_position, condition_arg_node.global_position)
+						
+						var space_state: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
+						# use global coordinates, not local to node
+						var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from_pos, to_pos)
+						query.collide_with_areas = true
+						var result: Dictionary = space_state.intersect_ray(query)
+						
+						# query.exclude = [get_player()]
+						#var result := camera.get_world_3d().direct_space_state.intersect_ray(query)
+						#print("cam pos: " + str(from_pos) + ", to pos: " + str(to_pos) + " raytrace empty: " + str(result.is_empty()))
+						var has_line_of_sight: bool = (
+							not result.is_empty()
+							and result["collider"] == target_area
+						)
+						if has_line_of_sight:
+							trigger = true	
+	
+	
+	if trigger:
+		_has_triggered = true
+		if _area:
+			print("Triggered '" + str(_area.get_path()) + "'")
+		if !player_flag.is_empty():
+			_player.set_flag(player_flag_formatted)
+		await _trigger()
+
+
+func _trigger() -> void:
+	if trigger_delay_ms > 0:
+		await _scene_tree.create_timer(trigger_delay_ms / 1000.0).timeout
+	
+	match mode:
+		Mode.None:
+			if sounds.size() == 0:
+				pass
+			elif sounds.size() == 1:
+				if _audio_player == null:
+					_audio_player = AudioStreamPlayer3D.new()
+					if _area:
+						_area.add_child(_audio_player)
+					else:
+						_player.add_child(_audio_player)
+				var target_player: AudioStreamPlayer3D = _audio_player
+				_audio_player.stream = sounds.front()
+				target_player.play()
+			else:
+				push_error("Non-voice sound sequence not implemented yet.")
+		
+		Mode.PlayerVoice_Replace:
+			_player.replace_voice(sounds)
+		
+		Mode.PlayerVoice_PushBack:
+			_player.push_back_voice(sounds)
+				
+		Mode.PlayerVoice_PushFront:
+			_player.push_front_voice(sounds)
 		

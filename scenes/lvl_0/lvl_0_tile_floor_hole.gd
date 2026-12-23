@@ -1,7 +1,6 @@
 class_name TileFloorHole
 extends Level0GridMap.TileObject
 
-var _trigger: Trigger = null
 var _player: Player = null
 func _get_player() -> Player:
 	if not _player:
