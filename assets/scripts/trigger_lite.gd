@@ -39,7 +39,13 @@ var _was_target_ever_inside: bool = false
 var _is_validated: bool = false
 
 var has_triggered: bool:
-	get: return _has_triggered
+	get: 
+		if _has_triggered:
+			return true
+		if !_player_flag.is_empty():
+			if _level_root.player.is_flag_set(player_flag_formatted):
+				_has_triggered = true
+		return _has_triggered
 
 # Why: validation and signal connection must happen exactly once, otherwise the area signals get connected again every physics tick.
 func _init(sender_object: Node, player_flag: String = "", mode: Mode = Mode.None, area: Area3D = null, a_name: String = "") -> void:
@@ -98,14 +104,8 @@ func check_trigger_physics_process(_delta: float) -> bool:
 	if !_level_root.player.started:
 		return false
 	
-	if _has_triggered:
+	if has_triggered:
 		return false
-	
-	if !_player_flag.is_empty():
-		if _level_root.player.is_flag_set(player_flag_formatted):
-			# was triggered elsewhere
-			_has_triggered = true
-			return false
 	
 	var should_trigger: bool = false
 	
