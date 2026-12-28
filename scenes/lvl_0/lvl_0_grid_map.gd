@@ -41,12 +41,14 @@ var _objects: Dictionary = {} # [Vector3i, TileObject]
 class TileObject:
 	var source: Level0GridMap
 	var tile_index: Vector3i
+	var tile_global_pos: Vector3
 	var orientation: Rotation
 
 	func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Rotation) -> void:
 		source = a_source
 		tile_index = a_tile_index
 		orientation = a_orientation
+		tile_global_pos = source.to_global(source.map_to_local(tile_index)) # note: returns the center of the cell, not the corner.
 
 	# Frees the nodes this object added to the grid map; must be overridden by objects that own nodes.
 	func destroy() -> void:
@@ -55,6 +57,8 @@ class TileObject:
 	# Per-frame hook for objects that react to the player; most objects do nothing here.
 	func update(_dt: float) -> void:
 		pass
+	
+	
 
 enum Rotation {
 	DEG_0,

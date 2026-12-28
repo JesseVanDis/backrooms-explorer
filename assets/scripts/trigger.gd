@@ -22,9 +22,8 @@ var _trigger_lite: TriggerLite = null
 
 # Why: the player is only available once the level root is ready, so TriggerLite creation is deferred.
 func get_player() -> Player:
-	var level_root: LevelRoot = get_node("/root/root") as LevelRoot
+	var level_root: LevelRoot = LevelRoot.get_root(self)
 	if level_root == null:
-		push_error("Level root not found in trigger '" + str(get_path()) + "'")
 		return null
 	return level_root.player
 
@@ -32,16 +31,11 @@ func get_player() -> Player:
 func _try_init() -> void:
 	if _trigger_lite != null:
 		return # already initialized
-	var player: Player = get_player()
-	if player == null:
-		return
 
-	_trigger_lite = TriggerLite.new(get_tree(), player, self)
+	_trigger_lite = TriggerLite.new(self, player_flag, self)
 	_trigger_lite.trigger_object = trigger_object
 	_trigger_lite.mode = mode
 	_trigger_lite.sounds = sounds
-	_trigger_lite.trigger_delay_ms = trigger_delay_ms
-	_trigger_lite.player_flag = player_flag
 	_trigger_lite.condition = condition
 	_trigger_lite.condition_arg_node = condition_arg_node
 
@@ -57,4 +51,7 @@ func _physics_process(dt: float) -> void:
 	_try_init()
 	if _trigger_lite == null:
 		return
-	await _trigger_lite.physics_process(dt)
+	if _trigger_lite.check_trigger_physics_process(dt):
+		if trigger_delay_ms > 0:
+			await get_tree().create_timer(trigger_delay_ms / 1000.0).timeout
+		_trigger_lite.trigger()

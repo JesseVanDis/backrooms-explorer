@@ -4,11 +4,17 @@ extends Node
 var _player: Player = null
 var player: Player: 
 	get: return _player
-	
+
+static func get_root(node: Node) -> LevelRoot:
+	var level_root: LevelRoot = node.get_node("/root/root") as LevelRoot
+	if level_root == null:
+		push_error("Level root not found from object '" + str(node.get_path()) + "'")
+		return null
+	return level_root
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	print("RREADY!!!")
+	# print("RREADY!!!")
 	# Try to find the player in the scene tree via group
 	var tree: SceneTree = get_tree()
 	if _player == null:

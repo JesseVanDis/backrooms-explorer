@@ -20,10 +20,10 @@ enum Condition {
 var trigger_object: Node3D = null
 var mode: Mode = Mode.None
 var sounds: Array[AudioStream] = []
-var trigger_delay_ms: int = 0
+# var trigger_delay_ms: int = 0
 
 ## If set, it will invoke player.set_flag("_[lvl_id]_trigger_[NAME]"), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
-var player_flag: String
+var _player_flag: String
 
 var condition: Condition = Condition.OnEnter
 var condition_arg_node: Node3D = null
@@ -32,19 +32,23 @@ var _has_triggered: bool = false
 var _audio_player: AudioStreamPlayer3D = null
 var _area: Area3D
 var _name: String = ""
-var _scene_tree: SceneTree = null
-var _player: Player = null
+#var _scene_tree: SceneTree = null
+var _level_root: LevelRoot = null
 var _is_target_inside: bool = false
 var _was_target_ever_inside: bool = false
 var _is_validated: bool = false
 
+var has_triggered: bool:
+	get: return _has_triggered
+
 # Why: validation and signal connection must happen exactly once, otherwise the area signals get connected again every physics tick.
-func _init(scene_tree: SceneTree, player: Player, area: Area3D = null, a_name: String = "") -> void:
-	_player = player
-	_scene_tree = scene_tree
+func _init(sender_object: Node, player_flag: String = "", area: Area3D = null, a_name: String = "") -> void:
+	_level_root = LevelRoot.get_root(sender_object)
+	#_scene_tree = scene_tree
 	_area = area
+	_player_flag = player_flag
 	_name = a_name
-	assert(_player != null)
+	assert(_level_root != null)
 	if _name == "" && _area:
 		_name = String(_area.get_path()).split("/")[1]
 
@@ -66,14 +70,14 @@ func destroy() -> void:
 func _on_body_exited(body: Node3D) -> void:
 	var target_trigger: Node3D = trigger_object
 	if target_trigger == null:
-		target_trigger = _player
+		target_trigger = _level_root.player
 	if body == target_trigger:
 		_is_target_inside = false
 
 func _on_body_entered(body: Node3D) -> void:
 	var target_trigger: Node3D = trigger_object
 	if target_trigger == null:
-		target_trigger = _player
+		target_trigger = _level_root.player
 	if body == target_trigger:
 		_is_target_inside = true
 		_was_target_ever_inside = true
@@ -84,47 +88,47 @@ var player_flag_formatted: String:
 			return "_" + _name + "_trigger_" + player_flag
 		return ""
 
-func physics_process(_delta: float) -> void:
+func check_trigger_physics_process(_delta: float) -> bool:
 	if !_is_validated:
 		_validate()
-	if _player == null:
-		return
+	if _level_root.player == null:
+		return false
 	
-	if !_player.started:
-		return
+	if !_level_root.player.started:
+		return false
 	
 	if _has_triggered:
-		return
+		return false
 	
 	if !player_flag.is_empty():
-		if _player.is_flag_set(player_flag_formatted):
+		if _level_root.player.is_flag_set(player_flag_formatted):
 			# was triggered elsewhere
 			_has_triggered = true
-			return
+			return false
 	
-	var trigger: bool = false
+	var should_trigger: bool = false
 	
 	match condition:
 		Condition.OnEnter:
 			if _is_target_inside:
-				trigger = true
+				should_trigger = true
 		
 		Condition.OnLeave:
 			if _was_target_ever_inside && !_is_target_inside:
-				trigger = true
+				should_trigger = true
 		
 		Condition.WhileInside_PlayerLookAtNode:
 			if _is_target_inside:
-				var camera: Camera3D = UtilsNode.find_camera_recursive(_player)
+				var camera: Camera3D = UtilsNode.find_camera_recursive(_level_root.player)
 				var to_node: Vector3 = (condition_arg_node.global_position - camera.global_position).normalized()
 				var forward: Vector3 = -camera.global_basis.z
 				var dot: float = forward.dot(to_node)
 				if dot > 0.85: # Approximately 30 degrees
-					trigger = true
+					should_trigger = true
 		
 		Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight:
 			if _is_target_inside:
-				var camera: Camera3D = UtilsNode.find_camera_recursive(_player)
+				var camera: Camera3D = UtilsNode.find_camera_recursive(_level_root.player)
 				var to_node: Vector3 = (condition_arg_node.global_position - camera.global_position).normalized()
 				var forward: Vector3 = -camera.global_basis.z
 				var dot: float = forward.dot(to_node)
@@ -140,7 +144,7 @@ func physics_process(_delta: float) -> void:
 						var to_pos: Vector3 = condition_arg_node.global_position
 						# var query := PhysicsRayQueryParameters3D.create(camera.global_position, condition_arg_node.global_position)
 						
-						var space_state: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
+						var space_state: PhysicsDirectSpaceState3D = _level_root.player.get_world_3d().direct_space_state
 						# use global coordinates, not local to node
 						var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from_pos, to_pos)
 						query.collide_with_areas = true
@@ -154,22 +158,20 @@ func physics_process(_delta: float) -> void:
 							and result["collider"] == target_area
 						)
 						if has_line_of_sight:
-							trigger = true	
+							should_trigger = true	
 	
-	
-	if trigger:
-		_has_triggered = true
-		if _area:
-			print("Triggered '" + str(_area.get_path()) + "'")
-		if !player_flag.is_empty():
-			_player.set_flag(player_flag_formatted)
-		await _trigger()
+	return should_trigger
 
+func trigger() -> void:
+	_has_triggered = true
+	if _area:
+		print("Triggered '" + str(_area.get_path()) + "'")
+	if !player_flag.is_empty():
+		_level_root.player.set_flag(player_flag_formatted)
+	_trigger()
+	
 
 func _trigger() -> void:
-	if trigger_delay_ms > 0:
-		await _scene_tree.create_timer(trigger_delay_ms / 1000.0).timeout
-	
 	match mode:
 		Mode.None:
 			if sounds.size() == 0:
@@ -180,7 +182,7 @@ func _trigger() -> void:
 					if _area:
 						_area.add_child(_audio_player)
 					else:
-						_player.add_child(_audio_player)
+						_level_root.player.add_child(_audio_player)
 				var target_player: AudioStreamPlayer3D = _audio_player
 				_audio_player.stream = sounds.front()
 				target_player.play()
@@ -188,11 +190,11 @@ func _trigger() -> void:
 				push_error("Non-voice sound sequence not implemented yet.")
 		
 		Mode.PlayerVoice_Replace:
-			_player.replace_voice(sounds)
+			_level_root.player.replace_voice(sounds)
 		
 		Mode.PlayerVoice_PushBack:
-			_player.push_back_voice(sounds)
+			_level_root.player.push_back_voice(sounds)
 				
 		Mode.PlayerVoice_PushFront:
-			_player.push_front_voice(sounds)
+			_level_root.player.push_front_voice(sounds)
 		
