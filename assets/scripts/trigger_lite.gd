@@ -84,8 +84,8 @@ func _on_body_entered(body: Node3D) -> void:
 
 var player_flag_formatted: String:
 	get():
-		if player_flag:
-			return "_" + _name + "_trigger_" + player_flag
+		if _player_flag:
+			return "_" + _name + "_trigger_" + _player_flag
 		return ""
 
 func check_trigger_physics_process(_delta: float) -> bool:
@@ -100,7 +100,7 @@ func check_trigger_physics_process(_delta: float) -> bool:
 	if _has_triggered:
 		return false
 	
-	if !player_flag.is_empty():
+	if !_player_flag.is_empty():
 		if _level_root.player.is_flag_set(player_flag_formatted):
 			# was triggered elsewhere
 			_has_triggered = true
@@ -166,7 +166,7 @@ func trigger() -> void:
 	_has_triggered = true
 	if _area:
 		print("Triggered '" + str(_area.get_path()) + "'")
-	if !player_flag.is_empty():
+	if !_player_flag.is_empty():
 		_level_root.player.set_flag(player_flag_formatted)
 	_trigger()
 	
