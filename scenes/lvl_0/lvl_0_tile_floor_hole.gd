@@ -5,6 +5,15 @@ const _trigger_dist_1st: float = 5
 var _trigger_1st: TriggerLite = null
 
 var _player: Player = null
+var _lvl0: Lvl_0 = null
+
+func _get_lvl0() -> Lvl_0:
+	if not _lvl0:
+		var level_root: LevelRoot = LevelRoot.get_root(source)
+		if level_root is Lvl_0:
+			_lvl0 = level_root as Lvl_0
+	assert(_lvl0 != null)
+	return _lvl0
 
 func _get_player() -> Player:
 	if not _player:
@@ -15,7 +24,7 @@ func _get_player() -> Player:
 func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level0GridMap.Rotation) -> void:
 	super._init(a_source, a_tile_index, a_orientation)
 	_trigger_1st = TriggerLite.new(a_source, "lvl_0_floor_hole_1st")
-	
+	_trigger_1st.sounds = _get_lvl0().triggers_hole_1st_sounds
 
 # Nothing of its own to free yet; kept so the blinking light can release its nodes once it owns any.
 func destroy() -> void:

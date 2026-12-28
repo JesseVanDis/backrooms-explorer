@@ -28,6 +28,9 @@ var _pending_chunks: Dictionary = {} # [Vector2i, Promise]
 var _last_player_chunk: Vector2i = Vector2i.ZERO
 var _has_last_player_chunk: bool = false
 
+# level specific
+@export_group("Triggers")
+@export var triggers_hole_1st_sounds: Array[AudioStream] = []
 
 # Resolves the map before direct-start chunk loading so an invalid scene tree cannot leave startup retrying forever.
 func _ready() -> void:
