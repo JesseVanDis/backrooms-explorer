@@ -19,6 +19,7 @@ class_name Trigger
 @export var condition_arg_node: Node3D = null
 
 var _trigger_lite: TriggerLite = null
+var _is_trigger_pending: bool = false
 
 # Why: the player is only available once the level root is ready, so TriggerLite creation is deferred.
 func get_player() -> Player:
@@ -51,7 +52,11 @@ func _physics_process(dt: float) -> void:
 	_try_init()
 	if _trigger_lite == null:
 		return
+	if _is_trigger_pending:
+		return # a delayed trigger is already waiting; do not queue another one every tick
 	if _trigger_lite.check_trigger_physics_process(dt):
 		if trigger_delay_ms > 0:
+			_is_trigger_pending = true
 			await get_tree().create_timer(trigger_delay_ms / 1000.0).timeout
+			_is_trigger_pending = false
 		_trigger_lite.trigger()
