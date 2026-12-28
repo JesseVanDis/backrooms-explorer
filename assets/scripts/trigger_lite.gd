@@ -18,7 +18,6 @@ enum Condition {
 
 ## If empty, it will use the player as default.
 var trigger_object: Node3D = null
-var mode: Mode = Mode.None
 var sounds: Array[AudioStream] = []
 # var trigger_delay_ms: int = 0
 
@@ -31,6 +30,7 @@ var condition_arg_node: Node3D = null
 var _has_triggered: bool = false
 var _audio_player: AudioStreamPlayer3D = null
 var _area: Area3D
+var _mode: Mode = Mode.None
 var _name: String = ""
 #var _scene_tree: SceneTree = null
 var _level_root: LevelRoot = null
@@ -42,9 +42,10 @@ var has_triggered: bool:
 	get: return _has_triggered
 
 # Why: validation and signal connection must happen exactly once, otherwise the area signals get connected again every physics tick.
-func _init(sender_object: Node, player_flag: String = "", area: Area3D = null, a_name: String = "") -> void:
+func _init(sender_object: Node, player_flag: String = "", mode: Mode = Mode.None, area: Area3D = null, a_name: String = "") -> void:
 	_level_root = LevelRoot.get_root(sender_object)
 	#_scene_tree = scene_tree
+	_mode = mode
 	_area = area
 	_player_flag = player_flag
 	_name = a_name
@@ -172,7 +173,7 @@ func trigger() -> void:
 	
 
 func _trigger() -> void:
-	match mode:
+	match _mode:
 		Mode.None:
 			if sounds.size() == 0:
 				pass

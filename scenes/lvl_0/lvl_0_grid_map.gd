@@ -178,6 +178,7 @@ func _init_tile(mesh_name: String, cell_index: Vector3i, orientation: Rotation) 
 	
 	if mesh_name == MESH_NAME_CEILING_LIGHT:		obj = TileCeilingLight.new(self, cell_index, orientation)
 	if mesh_name == MESH_NAME_CEILING_LIGHT_BLINK:	obj = TileCeilingLightBlinking.new(self, cell_index, orientation)
+	if mesh_name == MESH_NAME_CARPET_HOLE:			obj = TileFloorHole.new(self, cell_index, orientation)
 	
 	if obj != null:
 		_objects[cell_index] = obj

@@ -23,7 +23,7 @@ func _get_player() -> Player:
 	
 func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level0GridMap.Rotation) -> void:
 	super._init(a_source, a_tile_index, a_orientation)
-	_trigger_1st = TriggerLite.new(a_source, "lvl_0_floor_hole_1st")
+	_trigger_1st = TriggerLite.new(a_source, "lvl_0_floor_hole_1st", TriggerLite.Mode.PlayerVoice_PushFront)
 	_trigger_1st.sounds = _get_lvl0().triggers_hole_1st_sounds
 
 # Nothing of its own to free yet; kept so the blinking light can release its nodes once it owns any.

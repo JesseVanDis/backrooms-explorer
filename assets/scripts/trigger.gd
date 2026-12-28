@@ -33,9 +33,8 @@ func _try_init() -> void:
 	if _trigger_lite != null:
 		return # already initialized
 
-	_trigger_lite = TriggerLite.new(self, player_flag, self)
+	_trigger_lite = TriggerLite.new(self, player_flag, mode, self)
 	_trigger_lite.trigger_object = trigger_object
-	_trigger_lite.mode = mode
 	_trigger_lite.sounds = sounds
 	_trigger_lite.condition = condition
 	_trigger_lite.condition_arg_node = condition_arg_node
