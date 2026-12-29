@@ -114,6 +114,8 @@ Nodes resolved by type instead of by path (renaming them is safe):
 
 Jumping is implemented (`velocity.y = JUMP_VELOCITY` plus a jump sound), but there is **no `jump` action registered in `project.godot`** - only `forward`, `backward`, `left` and `right` are defined there. Jump is therefore bound to Godot's built-in `ui_accept` (space/enter) rather than to a dedicated game action.
 
+Holding `Shift` enables the fast mode and no-gravity cheats (fast mode can also be set with `set_cheat_fast_mode()`). Fast mode multiplies movement velocity by `FAST_MODE_SPEED_MULTIPLIER` and `_update_playback_speed()` applies the same factor to the whole `AnimationTree` (by advancing it the extra time each physics frame) and to the voice player's `pitch_scale`, which also raises the voice's pitch. Subtitles follow automatically because they read the playback position. Normal playback speed is restored on release and while the freecam is flying.
+
 ## 5. Tuning constants
 
 Declared at the top of `player.gd`. Note that only `JUMP_VELOCITY` (and the sound arrays) are actual `const`; the others are `var` even though they are used as constants.
@@ -121,6 +123,7 @@ Declared at the top of `player.gd`. Note that only `JUMP_VELOCITY` (and the soun
 | constant | value | effect |
 |---|---|---|
 | `JUMP_VELOCITY` | `3.5` | Upward velocity set on jump. |
+| `FAST_MODE_SPEED_MULTIPLIER` | `10.0` | Factor applied to movement velocity, animation speed and voice playback speed in fast mode. |
 | `FREEFALL_ACTIVATION_DELAY` | `0.5` s | Continuous time off the floor before the built-in freefall animation activates. |
 | `CHARACTER_TURN_SPEED_DEGREES_PER_SECOND` | `450.0`°/s | Maximum speed for the character model to turn toward travel or return to view-facing. |
 | `PUSH_FORCE` | `0.5` | Magnitude of the central impulse applied to any `RigidBody3D` the player slides into, along `-collision.get_normal()`. |

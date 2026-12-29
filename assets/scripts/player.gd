@@ -1,4 +1,4 @@
-## [AI-DOC] First-person CharacterBody3D controller handling smooth movement-facing animation with bounded view-facing spine and camera compensation, speed- and direction-sensitive run, reverse-run and stumble, delayed freefall, gated camera offsets, head bob, push-target hand yaw, mouse look, audio, and Tab-controlled debug freecam
+## [AI-DOC] First-person CharacterBody3D controller handling smooth movement-facing animation with bounded view-facing spine and camera compensation, speed- and direction-sensitive run, reverse-run and stumble, delayed freefall, gated camera offsets, head bob, push-target hand yaw, mouse look, audio, fast mode cheat that also speeds up animations and voice, and Tab-controlled debug freecam
 ## spec: docs/ai/systems/player.md
 ## status: partial
 ## notes: resolves head-pitch, perspective-hands, camera, and spine modifiers separately; model facing turns gradually toward travel or opposite travel for the reverse-running gait while upper body, camera yaw, and hand aiming stay view-relative
@@ -12,6 +12,7 @@ const FREECAM_FLY_SPEED: float = 10.0
 const FREECAM_FAST_SPEED_MULTIPLIER: float = 3.0
 const FREECAM_MOUSE_SENSITIVITY: float = 0.003
 const DEBUG_PLAYER_CONTROL_ACTION: StringName = &"debug_player_control"
+const FAST_MODE_SPEED_MULTIPLIER: float = 10.0
 const FREEFALL_ACTIVATION_DELAY: float = 0.05
 const STUMBLE_SPEED_THRESHOLD: float = 1.0
 const CHARACTER_TURN_SPEED_DEGREES_PER_SECOND: float = 450.0
@@ -57,6 +58,7 @@ var _skeleton_modifier_perspective_hands: SkeletonModifier = null
 var _skeleton_modifier_cam: SkeletonModifier = null
 var _skeleton_modifier_spine: SkeletonModifier = null
 var _character_facing_pivot: Node3D = null
+var _animation_tree: AnimationTree = null
 
 #var active_voice_sequence: Array[AudioStream] = []:
 #	set(value):
@@ -162,7 +164,7 @@ func store_bool(key: String, value: bool, override: bool = true) -> bool:
 	if !override && _storage_bools.has(key):
 		return false
 	_storage_bools[key] = value
-	print("Player bool flag '" + key + "' set with '" + str(value) + "'")
+	# print("Player bool flag '" + key + "' set with '" + str(value) + "'")
 	return true
 
 # use for anything really. will be saved in player savegame as well.
@@ -170,7 +172,7 @@ func store_float(key: String, value: float, override: bool = true) -> bool:
 	if !override && _storage_floats.has(key):
 		return false
 	_storage_floats[key] = value
-	print("Player float '" + key + "' set with '" + str(value) + "'")
+	# print("Player float '" + key + "' set with '" + str(value) + "'")
 	return true
 
 # use for anything really. will be saved in player savegame as well.
@@ -178,7 +180,7 @@ func store_int(key: String, value: int, override: bool = true) -> bool:
 	if !override && _storage_ints.has(key):
 		return false
 	_storage_ints[key] = value
-	print("Player int '" + key + "' set with '" + str(value) + "'")
+	# print("Player int '" + key + "' set with '" + str(value) + "'")
 	return true
 
 func get_stored_bool(key: String, default_value: bool = false) -> bool:
@@ -214,6 +216,7 @@ func _ready() -> void:
 	_skeleton_modifier_spine = UtilsNode.find_node_with_name_recursive(self, "_skeleton_modifier_spine") as SkeletonModifier
 	_character_facing_pivot = UtilsNode.find_node_with_name_recursive(self, "_character_facing_pivot") as Node3D
 	_node_camera_pitch_pivot = UtilsNode.find_node_with_name_recursive(self, "_cam_pitch_pivot")
+	_animation_tree = UtilsNode.find_animation_tree_recursive(self)
 
 	_ingame_ui = _find_ingame_ui()
 	
@@ -251,6 +254,10 @@ func _ready() -> void:
 
 	if _character_facing_pivot == null:
 		push_error("_character_facing_pivot is null")
+		return
+
+	if _animation_tree == null:
+		push_error("_animation_tree is null")
 		return
 		
 		
@@ -423,9 +430,11 @@ func _process(real_delta: float) -> void:
 	_num_frames_since_ready = _num_frames_since_ready + 1
 
 # Preserves ordinary player physics while the Tab action is held in freecam, otherwise suspending the player during camera flight.
+# Playback speed is reset during camera flight, because Shift then speeds up the freecam instead of the player.
 func _physics_process(real_delta: float) -> void:
 	if _is_debug_cam_active and not Input.is_action_pressed(DEBUG_PLAYER_CONTROL_ACTION):
 		velocity = Vector3.ZERO
+		_update_playback_speed(1.0, real_delta)
 		return
 
 	var is_fast_mode: bool = _is_fast_mode()
@@ -433,6 +442,7 @@ func _physics_process(real_delta: float) -> void:
 	var delta: float = real_delta
 	if is_fast_mode:
 		delta = 0.1
+	_update_playback_speed(FAST_MODE_SPEED_MULTIPLIER if is_fast_mode else 1.0, real_delta)
 	_behaviour.update(delta)
 		
 	if not control_enabled:
@@ -471,7 +481,7 @@ func _physics_process(real_delta: float) -> void:
 		velocity.x = direction.x * _current_speed(Vector2(direction.x, direction.z))
 		velocity.z = direction.z * _current_speed(Vector2(direction.x, direction.z))
 		if is_fast_mode:
-			velocity *= 10.0
+			velocity *= FAST_MODE_SPEED_MULTIPLIER
 	else:
 		if is_fast_mode:
 			velocity.x = 0.0
@@ -793,6 +803,20 @@ func _is_gravity_disabled() -> bool:
 # Checks whether fast mode is currently enabled either via persistent cheat flag or holding the Shift key.
 func _is_fast_mode() -> bool:
 	return _cheat_fast_mode or Input.is_key_pressed(KEY_SHIFT)
+
+# Keeps animations and voice lines in step with the fast mode movement speed.
+# AnimationTree has no speed property, so the time missing from its own regular update is advanced here.
+func _update_playback_speed(speed_multiplier: float, real_delta: float) -> void:
+	if _audio_player_voice == null:
+		push_error("_audio_player_voice is null")
+		return
+	if _animation_tree == null:
+		push_error("_animation_tree is null")
+		return
+
+	_audio_player_voice.pitch_scale = speed_multiplier
+	if speed_multiplier > 1.0:
+		_animation_tree.advance(real_delta * (speed_multiplier - 1.0))
 
 # Enables or disables fast movement cheat mode for faster level traversal and testing.
 func set_cheat_fast_mode(enabled: bool) -> void:
