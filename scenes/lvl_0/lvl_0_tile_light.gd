@@ -9,6 +9,7 @@ var ceiling_light: OmniLight3D
 func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level0GridMap.Rotation) -> void:
 	super._init(a_source, a_tile_index, a_orientation)
 	ceiling_light = OmniLight3D.new()
+	ceiling_light.shadow_enabled = true
 	ceiling_light.position = source.map_to_local(tile_index) + Vector3(0.0, -LIGHT_OFFSET_BELOW_TILE, 0.0)
 	source.add_child(ceiling_light)
 
