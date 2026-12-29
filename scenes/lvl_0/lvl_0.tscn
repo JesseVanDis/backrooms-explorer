@@ -162,7 +162,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.271307, 8.628757, 0.3773205
 script = ExtResource("11_ns1bo")
 mode = 2
 sounds = Array[AudioStream]([ExtResource("16_spjc5"), ExtResource("13_n8t5v")])
-trigger_delay_ms = 10000
+trigger_delay_ms = 400000
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="_viewport_container/_viewport/trigger_sfx_small_walk" unique_id=1080582823]
 shape = SubResource("CylinderShape3D_ns1bo")

@@ -126,6 +126,10 @@ var _is_moving: bool = false
 # cheats
 var _cheat_gravity_disabled: bool = false
 var _cheat_fast_mode: bool = false
+var _game_speed_multiplier: float = 1.0
+# Lets other systems, such as delayed triggers, run their own timing in step with fast mode.
+var game_speed_multiplier: float:
+	get: return _game_speed_multiplier
 var _cheat_vars: Dictionary = {}
 
 # Debug freecam
@@ -804,8 +808,10 @@ func _is_fast_mode() -> bool:
 	return _cheat_fast_mode or Input.is_key_pressed(KEY_SHIFT)
 
 # Keeps animations, voice lines and the in-game time in step with the fast mode movement speed.
+# The multiplier is stored so other systems can follow it through game_speed_multiplier.
 # AnimationTree has no speed property, so the time missing from its own regular update is advanced here.
 func _update_playback_speed(speed_multiplier: float, real_delta: float) -> void:
+	_game_speed_multiplier = speed_multiplier
 	if _audio_player_voice == null:
 		push_error("_audio_player_voice is null")
 		return

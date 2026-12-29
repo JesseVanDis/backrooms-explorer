@@ -1,4 +1,3 @@
-## [AI-DOC] Area3D exposing trigger settings to the editor; the actual logic is delegated to a TriggerLite instance (trigger_lite.gd)
 ## spec: docs/ai/systems/interaction.md
 ## status: implemented
 
@@ -20,6 +19,7 @@ class_name Trigger
 
 var _trigger_lite: TriggerLite = null
 var _is_trigger_pending: bool = false
+var _remaining_delay_seconds: float = 0.0
 
 # Why: the player is only available once the level root is ready, so TriggerLite creation is deferred.
 func get_player() -> Player:
@@ -46,16 +46,28 @@ func _exit_tree() -> void:
 	_trigger_lite.destroy()
 	_trigger_lite = null
 
-# Why: forwards the physics tick so TriggerLite can evaluate its condition.
+# Why: the delay must fast-forward together with the player's fast mode, which a SceneTreeTimer cannot do.
+func _update_pending_trigger(dt: float) -> void:
+	var player: Player = get_player()
+	if player == null:
+		push_error("player is null while a delayed trigger is pending")
+		return
+	_remaining_delay_seconds -= dt * player.game_speed_multiplier
+	if _remaining_delay_seconds <= 0.0:
+		_is_trigger_pending = false
+		_trigger_lite.trigger()
+
+# Why: forwards the physics tick so TriggerLite can evaluate its condition, or counts down the delay once the condition was met.
 func _physics_process(dt: float) -> void:
 	_try_init()
 	if _trigger_lite == null:
 		return
 	if _is_trigger_pending:
+		_update_pending_trigger(dt)
 		return # a delayed trigger is already waiting; do not queue another one every tick
 	if _trigger_lite.check_trigger_physics_process(dt):
 		if trigger_delay_ms > 0:
+			_remaining_delay_seconds = trigger_delay_ms / 1000.0
 			_is_trigger_pending = true
-			await get_tree().create_timer(trigger_delay_ms / 1000.0).timeout
-			_is_trigger_pending = false
+			return
 		_trigger_lite.trigger()

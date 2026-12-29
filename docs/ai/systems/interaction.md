@@ -33,7 +33,7 @@ enums are defined there (`TriggerLiteScript.TriggerLite.Mode` / `.Condition`).
 | `trigger_object`    | `Node3D`             | `null`            | The body that must enter/leave the area. If empty, the player is used as default (resolved through `get_player()`). |
 | `mode`              | `Mode`               | `Mode.None`       | What happens when the trigger fires. See the Mode table. |
 | `sounds`            | `Array[AudioStream]` | `[]`              | The sound, or the voice sequence, used by `mode`. |
-| `trigger_delay_ms`  | `int`                | `0`               | Delay in milliseconds between the condition being met and the action running. |
+| `trigger_delay_ms`  | `int`                | `0`               | Delay in milliseconds of game time between the condition being met and the action running. |
 | `condition`         | `Condition`          | `Condition.OnEnter` | When the trigger fires. In the `Condition` export group. |
 | `condition_arg_node`| `Node3D`             | `null`            | Extra argument for the condition; required by `WhileInside_PlayerLookAtNode`. In the `Condition` export group. |
 
@@ -62,10 +62,11 @@ different body.
 - The condition is polled every frame in `_process`. Once it is met, `_has_triggered` is set to `true`
   and the trigger never fires again; there is no reset or `one_shot` toggle.
 - The trigger prints `Triggered '<node path>'` when it fires.
-- `trigger_delay_ms` is applied **inside** `_trigger()`, after `_has_triggered` was already set:
-  `await get_tree().create_timer(trigger_delay_ms / 1000.0).timeout`. So the delay postpones the action,
-  not the detection, and leaving the area during the delay does not cancel it. A value of `0` means no
-  await at all.
+- `trigger_delay_ms` is counted down in `trigger.gd::_physics_process()` once the condition is met, and
+  the action runs when it reaches zero. The delay postpones the action, not the detection, so leaving
+  the area during the delay does not cancel it. A value of `0` fires immediately.
+- The countdown is multiplied by `Player.game_speed_multiplier`, so it fast-forwards while fast mode
+  (`Shift`) is active and runs at normal speed during freecam flight.
 - `_ready()` creates its own `AudioStreamPlayer3D` child at runtime (used by `Mode.None`) and connects
   `body_entered` / `body_exited`.
 
