@@ -6,6 +6,7 @@
 [ext_resource type="Material" uid="uid://b8bfndt0egqw1" path="res://assets/materials/viewport_color_grading.tres" id="2_tl4y0"]
 [ext_resource type="MeshLibrary" uid="uid://bsu4j5qnswmt6" path="res://scenes/lvl_0/tiles_library.tres" id="3_0yo3g"]
 [ext_resource type="AudioStream" uid="uid://dmf0wv5g66kt4" path="res://scenes/lvl_0/fluorescent-light-buzz.mp3" id="3_smeuj"]
+[ext_resource type="AudioStream" uid="uid://t6vsorwykvvx" path="res://scenes/lvl_0/voice/gen/voice_holes_leave_1.ogg" id="3_xkndf"]
 [ext_resource type="Script" uid="uid://cbmadpgilqmos" path="res://scenes/lvl_0/lvl_0_grid_map.gd" id="4_xkndf"]
 [ext_resource type="PackedScene" uid="uid://3lboeybp8vsi" path="res://scenes/lvl_0/entry_tube.tscn" id="8_qmsdi"]
 [ext_resource type="PackedScene" uid="uid://giixkepmc5qq" path="res://assets/models/box.gltf" id="9_63adb"]
@@ -70,7 +71,8 @@ radius = 15.738
 
 [node name="root" type="Node" unique_id=1257298056]
 script = ExtResource("1_j6thp")
-triggers_hole_1st_sounds = Array[AudioStream]([ExtResource("2_0yo3g")])
+triggers_hole_1st_intro_sounds = Array[AudioStream]([ExtResource("2_0yo3g")])
+triggers_hole_1st_leave_sounds = Array[AudioStream]([ExtResource("3_xkndf")])
 metadata/_custom_type_script = "uid://b1gvbj53qy81o"
 
 [node name="_viewport_container" type="SubViewportContainer" parent="." unique_id=903414844]

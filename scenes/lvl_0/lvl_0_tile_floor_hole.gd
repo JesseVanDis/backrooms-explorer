@@ -1,8 +1,9 @@
 class_name TileFloorHole
 extends Level0GridMap.TileObject
 
-const _trigger_dist_1st: float = 5
-var _trigger_1st: TriggerLite = null
+const _trigger_1st_dist_intro: float = 5
+var _trigger_1st_intro: TriggerLite = null
+
 
 var _player: Player = null
 var _lvl0: Lvl_0 = null
@@ -23,8 +24,8 @@ func _get_player() -> Player:
 	
 func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level0GridMap.Rotation) -> void:
 	super._init(a_source, a_tile_index, a_orientation)
-	_trigger_1st = TriggerLite.new(a_source, "lvl_0_floor_hole_1st", TriggerLite.Mode.PlayerVoice_PushFront)
-	_trigger_1st.sounds = _get_lvl0().triggers_hole_1st_sounds
+	_trigger_1st_intro = TriggerLite.new(a_source, "lvl_0_floor_hole_1st", TriggerLite.Mode.PlayerVoice_PushFront)
+	_trigger_1st_intro.sounds = _get_lvl0().triggers_hole_1st_intro_sounds
 
 # Nothing of its own to free yet; kept so the blinking light can release its nodes once it owns any.
 func destroy() -> void:
@@ -35,8 +36,9 @@ func update(dt: float) -> void:
 	super.update(dt)
 	
 	var distance_to_tile_sq: float = _get_player().global_position.distance_squared_to(tile_global_pos)
-	if !_trigger_1st.has_triggered && distance_to_tile_sq < (_trigger_dist_1st * _trigger_dist_1st):
-		_trigger_1st.trigger()
+	if !_trigger_1st_intro.has_triggered && distance_to_tile_sq < (_trigger_1st_dist_intro * _trigger_1st_dist_intro):
+		print("TRIGGER!!!: " + str(distance_to_tile_sq))
+		_trigger_1st_intro.trigger()
 	
 	
 	
