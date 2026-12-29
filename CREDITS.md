@@ -66,7 +66,7 @@ This game uses the following third-party assets:
 ---
 
 ## voices
-* **Main character** https://elevenlabs.io/voices/oJEeOXECH9V31Oci9WHK
+* **Main character** https://elevenlabs.io/voices/oJEeOXECH9V31Oci9WHK (Rob - Tough & Calloused)
 
 Possible other characters:
 - [unknown yet] https://elevenlabs.io/voices/NMbn4FNN0acONjKLsueJ
