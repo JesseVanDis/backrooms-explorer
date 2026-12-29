@@ -1,7 +1,7 @@
 # System: Tooling
 
 > **Status:** implemented
-> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `assets/scripts/utils/static_analysis.gd`
+> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `assets/scripts/utils/static_analysis.gd`
 
 ## 1. Static checking
 
@@ -137,7 +137,32 @@ so the local ffmpeg build must have `libvorbis`. Output is suppressed; a failure
 > verify the changes. Do not write a separate verification script for it.
 
 Related: the `.srt` subtitle files stay in the `voice/` folder and are *not* touched by `parse.sh` -
-see [./ui_subtitles.md](./ui_subtitles.md).
+see [./ui_subtitles.md](./ui_subtitles.md). They can be generated with `tools/auto_subtitle.sh`, see below.
+
+### Automatic subtitles
+
+`tools/auto_subtitle.sh` creates a `<name>_sub_en.srt` next to every `voice_*.flac` that has none yet.
+Existing subtitles are never overwritten; delete an `.srt` to have it generated again.
+
+```bash
+tools/auto_subtitle.sh             # whole project
+tools/auto_subtitle.sh [FOLDER]    # only this folder
+```
+
+1. Warns that Claude (Sonnet) is used and may cost tokens, lists the files, and waits for enter.
+   Any other input cancels.
+2. Installs [Whisper](https://github.com/openai/whisper) in a python venv in
+   `/tmp/backrooms_auto_subtitle_<user id>/` when it is not there yet (about 4 GB including the model).
+   The folder is reused by later runs and can be removed at any time.
+3. Transcribes all files locally with Whisper, on the CPU. `/tmp` is often held in RAM, which is why
+   the much larger CUDA build of torch is not used. `WHISPER_MODEL` overrides the model (default `turbo`).
+4. Sends the transcripts, the existing subtitles (as style examples) and the `docs/SCRIPT.md` of the
+   scenes involved to Claude in one request, through the `claude` command line. Audio is not sent.
+5. Writes the `.srt` files and reports the tokens used.
+
+The script formats the `.srt` itself from structured output, because `PlayerSubtitles` skips cues that
+do not match its pattern. Requires `claude`, `ffmpeg`, `ffprobe`, `jq` and `python3` on `PATH`.
+Always check the result by ear: both the text and the timing can be wrong.
 
 ## 4. Building
 
