@@ -59,6 +59,27 @@ func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level
 func destroy() -> void:
 	super.destroy()
 
+# The outro needs the distance to the nearest of all holes, but a tile only knows its own distance. So every tile
+# reports its distance each frame, and the result of the previous frame is returned because only that one is complete.
+# Stored on the player, because that is what all hole tiles share.
+# Returns UtilsMath.FLOAT_MAX when the previous frame has no result, e.g. on the first frame.
+func _update_nearest_distance_to_a_hole(player: Player, distance_to_tile: float) -> float:
+	var frame_index_current: int = Engine.get_process_frames()
+	var frame_index: int = player.get_stored_int("lvl_0_floor_hole_frame", -1)
+	var nearest_distance: float = player.get_stored_float("lvl_0_floor_hole_nearest_distance", UtilsMath.FLOAT_MAX)
+
+	if frame_index_current == frame_index:
+		if distance_to_tile < nearest_distance:
+			player.store_float("lvl_0_floor_hole_nearest_distance", distance_to_tile)
+		return player.get_stored_float("lvl_0_floor_hole_nearest_distance_previous_frame", UtilsMath.FLOAT_MAX)
+
+	# First hole tile of this frame: the stored distance is now the finished result of the previous frame.
+	var nearest_distance_previous_frame: float = nearest_distance if frame_index_current == frame_index + 1 else UtilsMath.FLOAT_MAX
+	player.store_int("lvl_0_floor_hole_frame", frame_index_current)
+	player.store_float("lvl_0_floor_hole_nearest_distance", distance_to_tile)
+	player.store_float("lvl_0_floor_hole_nearest_distance_previous_frame", nearest_distance_previous_frame)
+	return nearest_distance_previous_frame
+
 # Checked every frame because the voice lines depend on the player's current distance and view direction.
 func update(dt: float) -> void:
 	super.update(dt)
@@ -66,6 +87,7 @@ func update(dt: float) -> void:
 	
 	# var distance_to_tile_sq: float = player.global_position.distance_squared_to(tile_global_pos)
 	var horizontal_distance_to_tile: float = UtilsMath.xz_distance(player.global_position, tile_global_pos)
+	
 	if !_trigger_1_intro.has_triggered && horizontal_distance_to_tile < _trigger_1_dist_intro:
 		# print("TRIGGER INTRO!!!: " + str(distance_to_tile_sq))
 		_trigger_1_intro.trigger()
@@ -76,17 +98,8 @@ func update(dt: float) -> void:
 			_trigger_3_inspect.trigger()
 	
 	if _trigger_1_intro.has_triggered && !_trigger_2_outro.has_triggered:
-		var frame_index_current: int = Engine.get_process_frames()
-		var frame_index: int        = player.get_stored_int("lvl_0_floor_hole_frame", -1)
-		var nearest_distance: float = player.get_stored_float("lvl_0_floor_hole_nearest_distance", UtilsMath.FLOAT_MAX)
-		if frame_index_current == frame_index:
-			if horizontal_distance_to_tile < nearest_distance:
-				player.store_float("lvl_0_floor_hole_nearest_distance", horizontal_distance_to_tile, true)
-		else:
-			# print("nearest hole: " + str(nearest_distance))
-			if nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > _trigger_2_dist_outro:
-				_trigger_2_outro.trigger()
-			player.store_int("lvl_0_floor_hole_frame", frame_index_current)
-			player.store_float("lvl_0_floor_hole_nearest_distance", horizontal_distance_to_tile, true)
+		var nearest_distance: float = _update_nearest_distance_to_a_hole(player, horizontal_distance_to_tile)
+		if nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > _trigger_2_dist_outro:
+			_trigger_2_outro.trigger()
 	
 	
