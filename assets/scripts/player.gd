@@ -1,4 +1,3 @@
-## [AI-DOC] First-person CharacterBody3D controller handling smooth movement-facing animation with bounded view-facing spine and camera compensation, speed- and direction-sensitive run, reverse-run and stumble, delayed freefall, gated camera offsets, head bob, push-target hand yaw, mouse look, audio, fast mode cheat that also speeds up animations and voice, and Tab-controlled debug freecam
 ## spec: docs/ai/systems/player.md
 ## status: partial
 ## notes: resolves head-pitch, perspective-hands, camera, and spine modifiers separately; model facing turns gradually toward travel or opposite travel for the reverse-running gait while upper body, camera yaw, and hand aiming stay view-relative
@@ -804,7 +803,7 @@ func _is_gravity_disabled() -> bool:
 func _is_fast_mode() -> bool:
 	return _cheat_fast_mode or Input.is_key_pressed(KEY_SHIFT)
 
-# Keeps animations and voice lines in step with the fast mode movement speed.
+# Keeps animations, voice lines and the in-game time in step with the fast mode movement speed.
 # AnimationTree has no speed property, so the time missing from its own regular update is advanced here.
 func _update_playback_speed(speed_multiplier: float, real_delta: float) -> void:
 	if _audio_player_voice == null:
@@ -817,6 +816,11 @@ func _update_playback_speed(speed_multiplier: float, real_delta: float) -> void:
 	_audio_player_voice.pitch_scale = speed_multiplier
 	if speed_multiplier > 1.0:
 		_animation_tree.advance(real_delta * (speed_multiplier - 1.0))
+
+	if _ingame_ui == null:
+		push_error("_ingame_ui is null")
+		return
+	_ingame_ui.advance_game_time(real_delta * speed_multiplier)
 
 # Enables or disables fast movement cheat mode for faster level traversal and testing.
 func set_cheat_fast_mode(enabled: bool) -> void:

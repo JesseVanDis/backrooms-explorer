@@ -6,14 +6,14 @@
 ## 1. Responsibility
 
 Everything drawn on top of the 3D world while playing: the **subtitle line** for the main
-character's voice-over and a live **FPS counter**.
+character's voice-over, a live **FPS counter** and the **in-game time**.
 
 - `IngameUI` (`scenes/menu_ui/menu_ui.gd`) is the UI layer. It is a `CanvasLayer` scene instanced
   inside a level, finds the `SubViewport` it is rendered into, and forwards subtitle calls.
 - `PlayerSubtitles` (`assets/scripts/player_subtitles.gd`) is the `Label` that parses an `.srt` file
   and shows the line matching the current playback position of the voice `AudioStreamPlayer3D`.
-- `IngameStats` (`scenes/menu_ui/stats.gd`) owns the shared performance display and updates the FPS
-  label independently of subtitle playback; it can be extended with further statistics later.
+- `IngameStats` (`scenes/menu_ui/stats.gd`) owns the shared statistics display and updates the FPS
+  and in-game time labels independently of subtitle playback; it can be extended with further statistics later.
 - `player.gd` drives subtitle playback: it finds the `IngameUI`, hands it the voice audio player,
   derives the `.srt` path from the audio stream's `resource_path` and calls `play_subtitles` /
   `stop_subtitles` as the voice queue advances.
@@ -44,7 +44,8 @@ Scene structure:
 | `_UI` | `CanvasLayer` | `menu_ui.gd` (`IngameUI`) | the root node of `menu_ui.tscn` |
 | `_UI/_subtitles` | `Label` | `player_subtitles.gd` (`PlayerSubtitles`) | anchored to the bottom of the screen (`anchor_top = 0.891`, `anchor_right = 1.0`, `anchor_bottom = 1.0`), horizontally and vertically centred, `LabelSettings` with `font_size = 20`, `outline_size = 6`, `outline_color = Color(0, 0, 0, 0.5058824)` |
 | `_UI/_stats` | `Control` | `stats.gd` (`IngameStats`) | full-screen controller, independent of subtitle playback |
-| `_UI/_stats/_frames_per_second` | `Label` | — | top-right, right-aligned with 12 px edge padding, shares the outlined subtitle `LabelSettings`; displays `Engine.get_frames_per_second()` |
+| `_UI/_stats/_frames_per_second` | `Label` | — | top-right below the in-game time, right-aligned with 12 px edge padding, shares the outlined subtitle `LabelSettings`; displays `Engine.get_frames_per_second()` |
+| `_UI/_stats/_game_time` | `Label` | — | top-right corner, directly above the FPS label with the same alignment and styling; displays the in-game time as `hh:mm:ss` |
 
 There is no crosshair, interaction prompt, or menu node in the scene.
 
@@ -55,6 +56,7 @@ Public API:
 | `func setup(audio_player: AudioStreamPlayer3D) -> void` | forwards to `PlayerSubtitles.setup`, binding the label to the voice player. Called once from `player.gd::_ready()` as `_ingame_ui.setup(_audio_player_voice)` |
 | `func play_subtitles(srt_path: String) -> void` | forwards to `PlayerSubtitles.play_subtitles` |
 | `func stop_subtitles() -> void` | forwards to `PlayerSubtitles.stop_subtitles` |
+| `func advance_game_time(game_delta: float) -> void` | forwards to `IngameStats.advance_game_time`. Called every physics frame from `player.gd::_update_playback_speed()` |
 
 Internals:
 
@@ -124,6 +126,12 @@ the top-right `_frames_per_second` label using `Engine.get_frames_per_second()`.
 separate from `IngameUI` and `PlayerSubtitles`, so future performance statistics can be added
 without changing subtitle behavior.
 
+It also shows the in-game time in the `_game_time` label as `hh:mm:ss`. The player advances it each
+physics frame through `advance_game_time()`, with the frame time multiplied by
+`FAST_MODE_SPEED_MULTIPLIER` while fast mode (`Shift`) is active; during freecam flight it runs at
+normal speed. The elapsed time is a `static` variable, so it continues across level transitions and
+only resets when the game restarts. It does not count while no level with a player is running.
+
 ## 5. Authoring subtitles
 
 **Where the files live.** Next to the lossless voice recordings, in the level's `voice/` folder:
@@ -166,11 +174,11 @@ what the character says and when.
 
 ## 6. Known gaps
 
-- **Minimal HUD.** The FPS counter is the only statistic displayed; there is no crosshair,
+- **Minimal HUD.** The FPS counter and in-game time are the only statistics displayed; there is no crosshair,
   interaction prompt, stamina, inventory or objective display. A Level 0 Game Over screen and a Red
   Room on-screen prompt are planned on top of this layer - see section 7.
 - **No menus today, but two overlays are now planned for Level 0.** There is no main menu or pause
-  menu; the in-game layer currently shows subtitles and the FPS counter alongside fade screens from
+  menu; the in-game layer currently shows subtitles, the FPS counter and the in-game time alongside fade screens from
   [./level_flow.md](./level_flow.md). See section 7 for the Holes Game Over screen and the Red Room
   restart prompt planned for this layer.
 - **No settings.** Subtitles cannot be turned off, resized or repositioned at runtime; the font

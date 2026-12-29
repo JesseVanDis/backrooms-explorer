@@ -1,4 +1,4 @@
-## [AI-DOC] In-game UI CanvasLayer that resolves the surrounding SubViewport and forwards subtitle setup, play and stop calls to the subtitles label
+## [AI-DOC] In-game UI CanvasLayer that resolves the surrounding SubViewport and forwards subtitle setup, play and stop calls to the subtitles label and in-game time to the stats display
 ## spec: docs/ai/systems/ui_subtitles.md
 ## status: partial
 
@@ -7,6 +7,7 @@ class_name IngameUI
 
 var _viewport: SubViewport
 var _subtitles: PlayerSubtitles
+@onready var _stats: IngameStats = $_stats
 
 func _get_subtitles() -> PlayerSubtitles:
 	if _subtitles == null:
@@ -30,6 +31,13 @@ func play_subtitles(srt_path: String) -> void:
 
 func stop_subtitles() -> void:
 	_get_subtitles().stop_subtitles()
+
+# Forwards elapsed game time to the stats display, so the player does not depend on the UI's internal nodes.
+func advance_game_time(game_delta: float) -> void:
+	if _stats == null:
+		push_error("_stats is null")
+		return
+	_stats.advance_game_time(game_delta)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:

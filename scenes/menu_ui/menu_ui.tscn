@@ -40,10 +40,23 @@ layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -140.0
+offset_top = 40.0
+offset_right = -12.0
+offset_bottom = 72.0
+text = "FPS: 0"
+label_settings = SubResource("LabelSettings_8uaq6")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="_game_time" type="Label" parent="_stats" unique_id=1336648285]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -140.0
 offset_top = 8.0
 offset_right = -12.0
 offset_bottom = 40.0
-text = "FPS: 0"
+text = "00:00:00"
 label_settings = SubResource("LabelSettings_8uaq6")
 horizontal_alignment = 2
 vertical_alignment = 1
