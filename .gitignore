@@ -5,3 +5,4 @@
 resources
 *.blend1
 */ignore
+gdextension/build/
