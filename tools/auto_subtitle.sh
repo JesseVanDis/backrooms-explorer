@@ -16,10 +16,10 @@ readonly VENV_READY_FILE="$VENV_FOLDER/.install_finished"
 
 readonly SYSTEM_PROMPT='You write English subtitles for the voice lines of a first person Backrooms game.
 
-You receive existing subtitles as style examples, the narration scripts of the scenes, and a JSON list of voice files. Each voice file has an id, its path, its duration in seconds, and the raw Whisper transcript with a [start, end, word] entry per word.
+You receive existing subtitles as style examples, and a JSON list of voice files. Each voice file has an id, its path, its duration in seconds, and the raw Whisper transcript with a [start, end, word] entry per word.
 
 Return the subtitle cues of every voice file, using its exact id.
-- Subtitle what is actually spoken. The transcript is the main source, but Whisper often mishears very short clips, screams and stretched words. Use the file name and the narration script to correct those. The script is a draft: the recording may differ from it, so do not add script lines that are not in the transcript.
+- Subtitle what is actually spoken. The transcript is the main source, but Whisper often mishears very short clips, screams and stretched words. Use the file name to correct those, but do not add words that are not in the transcript otherwise.
 - Remove obvious Whisper hallucinations (such as "Thank you for watching").
 - "mc" in a file name is the main character, "stanger" is the stranger in the hole. Never write speaker names in the text.
 - Match the style of the examples: natural punctuation, capitals and repeated letters for screams, one short sentence per cue.
@@ -84,7 +84,7 @@ find_files_without_subtitle() {
 ask_confirmation() {
     local answer
     echo "WARNING: this script uses Claude ($CLAUDE_MODEL) to write the subtitles. This may cost tokens!"
-    echo "The transcripts, existing subtitles and SCRIPT.md files are sent to Claude. The audio stays on this machine."
+    echo "The transcripts and existing subtitles are sent to Claude. The audio stays on this machine."
     if [ ! -f "$VENV_READY_FILE" ]; then
         echo "Whisper will first be installed in a temporary python venv: $WHISPER_FOLDER"
         echo "This downloads a few GB."
@@ -152,26 +152,20 @@ collect_transcripts() {
     done | jq -s -c '.' > "$work_folder/transcripts.json"
 }
 
-# Adds the existing subtitles and narration scripts, since those show the wanted style and the intended words.
+# Adds the existing subtitles, since those show the wanted style and the spelling of names.
+# SCRIPT.md is left out on purpose: the recordings differ from it, so it could put unspoken words in the subtitles.
 build_prompt() {
-    local voice_folder file
+    local file
     echo "# Existing subtitles (style examples)"
     find . -type f -name "voice_*$SUBTITLE_SUFFIX" -print0 | sort -z | while IFS= read -r -d '' file; do
         printf '\n## %s\n' "$file"
-        cat "$file"
-    done
-    printf '\n\n# Narration scripts\n'
-    printf '%s\0' "${flac_files[@]}" | xargs -0 dirname -z | sort -zu | while IFS= read -r -d '' voice_folder; do
-        file="$voice_folder/../docs/SCRIPT.md"
-        [ -f "$file" ] || continue
-        printf '\n## Script for %s\n' "$voice_folder"
         cat "$file"
     done
     printf '\n\n# Voice files to subtitle\n'
     cat "$work_folder/transcripts.json"
 }
 
-# One request for all files, so the examples and scripts are only paid for once.
+# One request for all files, so the examples are only paid for once.
 # Claude gets no tools and no project settings: it only has to return text, and this saves tokens.
 ask_claude() {
     local claude_status=0

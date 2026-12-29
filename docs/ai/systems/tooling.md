@@ -156,8 +156,9 @@ tools/auto_subtitle.sh [FOLDER]    # only this folder
    The folder is reused by later runs and can be removed at any time.
 3. Transcribes all files locally with Whisper, on the CPU. `/tmp` is often held in RAM, which is why
    the much larger CUDA build of torch is not used. `WHISPER_MODEL` overrides the model (default `turbo`).
-4. Sends the transcripts, the existing subtitles (as style examples) and the `docs/SCRIPT.md` of the
-   scenes involved to Claude in one request, through the `claude` command line. Audio is not sent.
+4. Sends the transcripts and the existing subtitles (as style examples) to Claude in one request,
+   through the `claude` command line. Audio is not sent. `SCRIPT.md` is left out on purpose, because
+   the recordings differ from it.
 5. Writes the `.srt` files and reports the tokens used.
 
 The script formats the `.srt` itself from structured output, because `PlayerSubtitles` skips cues that
