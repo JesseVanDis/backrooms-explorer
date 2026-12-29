@@ -50,6 +50,8 @@ ideas: while falling, you hear around you your own voice, echoing above: 'Holes?
 
 
 ## When seeing holes for the second time
+ - Teen from hole is voiced by an ai 'Posh Josh' from 'elevenlabs.io'. his calibration sentence is '[happy] hahaaa!' 
+
 | Happenings                                | Say                         |
 |-------------------------------------------|-----------------------------|
 | Player is aproaching holes                |                             |
