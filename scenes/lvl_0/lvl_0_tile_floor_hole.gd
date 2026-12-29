@@ -84,7 +84,7 @@ func update(dt: float) -> void:
 				player.store_float("lvl_0_floor_hole_nearest_distance", horizontal_distance_to_tile, true)
 		else:
 			# print("nearest hole: " + str(nearest_distance))
-			if nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > (_trigger_2_dist_outro * _trigger_2_dist_outro):
+			if nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > _trigger_2_dist_outro:
 				_trigger_2_outro.trigger()
 			player.store_int("lvl_0_floor_hole_frame", frame_index_current)
 			player.store_float("lvl_0_floor_hole_nearest_distance", horizontal_distance_to_tile, true)
