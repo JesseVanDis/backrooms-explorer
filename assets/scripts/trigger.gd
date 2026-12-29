@@ -11,7 +11,7 @@ class_name Trigger
 @export var sounds: Array[AudioStream] = []
 @export var trigger_delay_ms: int = 0
 
-## If set, it will invoke player.set_flag("_[lvl_id]_trigger_[NAME]"), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
+## If set, it will invoke player.store_bool("_[lvl_id]_trigger_[NAME]", true), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
 @export var player_flag: String
 
 @export_group("Condition")

@@ -21,7 +21,7 @@ var trigger_object: Node3D = null
 var sounds: Array[AudioStream] = []
 # var trigger_delay_ms: int = 0
 
-## If set, it will invoke player.set_flag("_[lvl_id]_trigger_[NAME]"), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
+## If set, it will invoke player.store_bool("_[lvl_id]_trigger_[NAME]", true), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
 var _player_flag: String
 
 var condition: Condition = Condition.OnEnter
@@ -43,7 +43,7 @@ var has_triggered: bool:
 		if _has_triggered:
 			return true
 		if !_player_flag.is_empty():
-			if _level_root.player.is_flag_set(player_flag_formatted):
+			if _level_root.player.get_stored_bool(player_flag_formatted):
 				_has_triggered = true
 		return _has_triggered
 
@@ -168,7 +168,7 @@ func trigger() -> void:
 	if _area:
 		print("Triggered '" + str(_area.get_path()) + "'")
 	if !_player_flag.is_empty():
-		_level_root.player.set_flag(player_flag_formatted)
+		_level_root.player.store_bool(player_flag_formatted, true)
 	_trigger()
 	
 

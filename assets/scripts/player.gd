@@ -101,7 +101,10 @@ var _freefall_air_time: float = 0.0
 	#get:        return _behaviour.active_behaviourable
 	#set(value): _behaviour.active_behaviourable = value
 
-var _flags: Dictionary = {} # [String, bool]
+var _storage_floats: Dictionary = {} # [String, Float]
+var _storage_ints: Dictionary = {} # [String, Int]
+var _storage_bools: Dictionary = {} # [String, Bool]
+
 var _started: bool = false
 var started: bool: 
 	get: return _started
@@ -154,17 +157,50 @@ func deactivate_behaviour(unique_name: String) -> void:
 func get_behaviour_status(unique_name: String) -> PlayerBehaviour.BehaviourStatus:
 	return _behaviour.get_behaviour_status(unique_name)
 
-# returns false if it already was triggered
 # use for anything really. will be saved in player savegame as well.
-func set_flag(id: String) -> bool:
-	if _flags.has(id):
+func store_bool(key: String, value: bool, override: bool = true) -> bool:
+	if !override && _storage_bools.has(key):
 		return false
-	_flags[id] = true
-	print("Player flag '" + id + "' set")
+	_storage_bools[key] = value
+	print("Player bool flag '" + key + "' set with '" + str(value) + "'")
 	return true
 
-func is_flag_set(id: String) -> bool:
-	return _flags.has(id)
+# use for anything really. will be saved in player savegame as well.
+func store_float(key: String, value: float, override: bool = true) -> bool:
+	if !override && _storage_floats.has(key):
+		return false
+	_storage_floats[key] = value
+	print("Player float '" + key + "' set with '" + str(value) + "'")
+	return true
+
+# use for anything really. will be saved in player savegame as well.
+func store_int(key: String, value: int, override: bool = true) -> bool:
+	if !override && _storage_ints.has(key):
+		return false
+	_storage_ints[key] = value
+	print("Player int '" + key + "' set with '" + str(value) + "'")
+	return true
+
+func get_stored_bool(key: String, default_value: bool = false) -> bool:
+	return _storage_bools.get(key, default_value)
+
+func get_stored_float(key: String, default_value: float = 0.0) -> float:
+	return _storage_floats.get(key, default_value)
+
+func get_stored_int(key: String, default_value: int = 0) -> int:
+	return _storage_ints.get(key, default_value)
+
+# returns false if it already was triggered
+## use for anything really. will be saved in player savegame as well.
+#func set_flag(id: String) -> bool:
+	#if _flags.has(id):
+		#return false
+	#_flags[id] = true
+	#print("Player flag '" + id + "' set")
+	#return true
+#
+#func is_flag_set(id: String) -> bool:
+	#return _flags.has(id)
 
 # Resolves model-facing and camera-bone dependencies before configuring camera framing and default behaviours.
 func _ready() -> void:
