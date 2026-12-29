@@ -40,6 +40,6 @@
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_hello2.flac:1798565199
 ./scenes/lvl_0/voice/voice_holes_convo1_stanger_join6.flac:1798565217
 ./scenes/lvl_0/voice/voice_holes_convo1_stanger_join7.flac:1798565225
-./scenes/lvl_0/voice/voice_holes_convo1_stanger_join8.flac:1798565233
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_what3.flac:1798565251
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_nope.flac:1798565267
+./scenes/lvl_0/voice/voice_holes_convo1_stanger_join8.flac:1798573491

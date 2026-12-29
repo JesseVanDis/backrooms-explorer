@@ -33,6 +33,7 @@ var _has_last_player_chunk: bool = false
 @export var triggers_hole_1st_intro_sounds: Array[AudioStream] = []
 @export var triggers_hole_1st_leave_sounds: Array[AudioStream] = []
 @export var triggers_hole_1st_inspect_sounds: Array[AudioStream] = []
+@export var triggers_hole_2nd_inspect_sounds: Array[AudioStream] = []
 
 
 # Resolves the map before direct-start chunk loading so an invalid scene tree cannot leave startup retrying forever.

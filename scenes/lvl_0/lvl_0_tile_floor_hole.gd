@@ -16,6 +16,9 @@ const _trigger_3_min_angle_deg_inspect: float = -40
 const _trigger_3_lookat_max_angle_deviation: float = 30
 var _trigger_3_inspect: TriggerLite = null
 
+const _trigger_4_dist_stranger: float = 5
+var _trigger_4_stranger: TriggerLite = null
+
 
 var _lvl0: Lvl_0 = null
 
@@ -50,10 +53,12 @@ func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level
 	super._init(a_source, a_tile_index, a_orientation)
 	_trigger_1_intro = TriggerLite.new(a_source, "lvl_0_floor_hole_trigger_1", TriggerLite.Mode.PlayerVoice_PushFront)
 	_trigger_1_intro.sounds = _get_lvl0().triggers_hole_1st_intro_sounds
-	_trigger_2_outro = TriggerLite.new(a_source, "lvl_0_floor_hole_trigger_2", TriggerLite.Mode.PlayerVoice_PushFront)
+	_trigger_2_outro = TriggerLite.new(a_source, "lvl_0_floor_hole_trigger_2", TriggerLite.Mode.PlayerVoice_PushBack)
 	_trigger_2_outro.sounds = _get_lvl0().triggers_hole_1st_leave_sounds
 	_trigger_3_inspect = TriggerLite.new(a_source, "lvl_0_floor_hole_trigger_3", TriggerLite.Mode.PlayerVoice_PushFront)
 	_trigger_3_inspect.sounds = _get_lvl0().triggers_hole_1st_inspect_sounds
+	_trigger_4_stranger = TriggerLite.new(a_source, "lvl_0_floor_hole_trigger_4", TriggerLite.Mode.PlayerVoice_PushBack)
+	_trigger_4_stranger.sounds = _get_lvl0().triggers_hole_2nd_inspect_sounds
 
 # Nothing of its own to free yet; kept so the blinking light can release its nodes once it owns any.
 func destroy() -> void:
@@ -102,4 +107,7 @@ func update(dt: float) -> void:
 		if nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > _trigger_2_dist_outro:
 			_trigger_2_outro.trigger()
 	
+	if _trigger_2_outro.has_triggered && !_trigger_4_stranger.has_triggered && horizontal_distance_to_tile < _trigger_4_dist_stranger:
+		_trigger_4_stranger.trigger()
+		
 	
