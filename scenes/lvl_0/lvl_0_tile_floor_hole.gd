@@ -40,15 +40,23 @@ func destroy() -> void:
 func update(dt: float) -> void:
 	super.update(dt)
 	
-	
 	var distance_to_tile_sq: float = _get_player().global_position.distance_squared_to(tile_global_pos)
 	if !_trigger_1_intro.has_triggered && distance_to_tile_sq < (_trigger_1_dist_intro * _trigger_1_dist_intro):
-		print("TRIGGER INTRO!!!: " + str(distance_to_tile_sq))
+		# print("TRIGGER INTRO!!!: " + str(distance_to_tile_sq))
 		_trigger_1_intro.trigger()
 	
-	if _trigger_1_intro.has_triggered && !_trigger_2_outro.has_triggered && distance_to_tile_sq > (_trigger_2_dist_outro * _trigger_2_dist_outro):
-		print("TRIGGER OUTRO!!!: " + str(distance_to_tile_sq))
-		_trigger_2_outro.trigger()
-	
+	if _trigger_1_intro.has_triggered && !_trigger_2_outro.has_triggered:
+		var frame_index_current: int = Engine.get_process_frames()
+		var frame_index: int        = _get_player().get_stored_int("lvl_0_floor_hole_frame", -1)
+		var nearest_distance: float = _get_player().get_stored_float("lvl_0_floor_hole_nearest_distance_sq", UtilsMath.FLOAT_MAX)
+		if frame_index_current == frame_index:
+			if distance_to_tile_sq < nearest_distance:
+				_get_player().store_float("lvl_0_floor_hole_nearest_distance_sq", distance_to_tile_sq, true)
+		else:
+			# print("nearest hole: " + str(nearest_distance))
+			if nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > (_trigger_2_dist_outro * _trigger_2_dist_outro):
+				_trigger_2_outro.trigger()
+			_get_player().store_int("lvl_0_floor_hole_frame", frame_index_current)
+			_get_player().store_float("lvl_0_floor_hole_nearest_distance_sq", distance_to_tile_sq, true)
 	
 	

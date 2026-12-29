@@ -6,6 +6,7 @@ extends Node
 
 class_name UtilsMath
 
+const FLOAT_MAX: float = 3.402823466e38  # could be higher since godot sees a double as float.
 
 static func mix(a: float, b: float, weight: float) -> float:
 	return a * (1.0 - weight) + b * weight
