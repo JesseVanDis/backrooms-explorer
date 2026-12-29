@@ -3,16 +3,25 @@ shader_type spatial;
 uniform vec3 base_color : source_color = vec3(0.38, 0.33, 0.19);
 uniform float color_fade: hint_range(-2.0, 8.0) = 0.6;
 uniform vec3 skew = vec3(3.0, 0.4, -1.73);
+// Fur height at height_full_distance and beyond.
 uniform float height: hint_range(0.001, 1.0) = 0.03;
+// Fur height at the global origin.
+// Horizontal distance from the global origin (in meters) at which the fur reaches its full height.
 uniform float min_height: hint_range(-1.0, 1.0) = 0.3;
 uniform float uv_rotation : hint_range(-3.14159, 3.14159) = 0.0;
+
+const float height_at_origin_multiplier = 0.1;
 
 varying float height_perc;
 varying vec2 rotated_uv;
 
+// Scales the fur height by world position, so the carpet is short around the global origin and grows
+// linearly the further away you get. World space keeps the height continuous across tile borders.
 void vertex() {
 	height_perc = VERTEX.y;
-	VERTEX.y = VERTEX.y * height;
+	vec3 world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float distance_perc = clamp(length(world_position.xz) * 0.1, 0.0, 1.0);
+	VERTEX.y = VERTEX.y * mix(min_height * height_at_origin_multiplier, height, distance_perc);
 
 	float c = cos(uv_rotation);
 	float s = sin(uv_rotation);

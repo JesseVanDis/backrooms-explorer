@@ -148,6 +148,9 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 	
 	match pass_index:
 		0:
+			if ctx.x == -2 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == -2 && ctx.y == -2: return Pixel.TILE_CEILING_LIGHT
+			if ctx.x == 2 && ctx.y == -2: return Pixel.TILE_CEILING_LIGHT
 			# if ctx.x == 5 && ctx.y == 4: return Pixel.TILE_CEILING_LIGHT_BLINKING
 			if ctx.x == 2 && ctx.y == 2: return Pixel.TILE_CEILING_LIGHT
 			if ctx.x == 10 && ctx.y == 10: return Pixel.TILE_CEILING_LIGHT
