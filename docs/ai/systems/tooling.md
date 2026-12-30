@@ -1,7 +1,7 @@
 # System: Tooling
 
 > **Status:** implemented
-> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `tools/auto_subtitle/`, `tools/text-to-speech.sh`, `tools/text-to-speech/`, `assets/scripts/utils/static_analysis.gd`
+> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `tools/auto_subtitle/`, `tools/text-to-speech.sh`, `tools/text-to-speech/`, `tools/docker_gpu.sh`, `assets/scripts/utils/static_analysis.gd`
 
 ## 1. Static checking
 
@@ -149,18 +149,22 @@ tools/auto_subtitle.sh             # whole project
 tools/auto_subtitle.sh [FOLDER]    # only this folder
 ```
 
-1. Installs [Whisper](https://github.com/openai/whisper) in a python venv in
-   `/tmp/backrooms_auto_subtitle_<user id>/` when it is not there yet, or when the versions in
-   `tools/auto_subtitle/requirements.txt` changed (a few GB including the model). The folder is reused by
-   later runs and can be removed at any time. All versions are fixed, for python 3.13.
-2. Transcribes the files locally with Whisper, on the CPU. `/tmp` is often held in RAM, which is why
-   the much larger CUDA build of torch is not used. `WHISPER_MODEL` overrides the model (default `turbo`).
+1. Builds the docker image `backrooms-auto-subtitle` from `tools/auto_subtitle/Dockerfile`, with
+   [Whisper](https://github.com/openai/whisper). The container only gets the folders that need a subtitle.
+2. Transcribes the files with Whisper. It uses the NVIDIA GPU when that is usable, and otherwise the CPU,
+   which is much slower. When the GPU fails halfway, for example because its memory is full, it continues on
+   the CPU. `WHISPER_MODEL` overrides the model (default `turbo`).
 3. Takes the text from `<name>.flac.gen.conf` when `tools/text-to-speech.sh` made the sound, and only the
    timing from Whisper. For other recordings the text is what Whisper heard.
 4. Starts a new cue after each sentence, at a silence, and when a cue gets too long, and writes the `.srt`.
 
-Everything runs on this machine. Requires `ffmpeg` and `python3` on `PATH`. Always check the result by ear:
-the timing can be wrong, and Whisper often mishears screams, stretched words and very short clips.
+Everything runs on this machine, and only `docker` has to be installed. The base image and all python packages
+(`tools/auto_subtitle/requirements.txt`) are pinned, and Whisper checks the checksum of its model. The Debian
+packages (`ffmpeg`, `gcc`, `libc6-dev`) are not pinned. Remove everything with `docker rmi backrooms-auto-subtitle` and
+`docker volume rm backrooms-auto-subtitle-models`.
+
+Always check the result by ear: the timing can be wrong, and Whisper can mishear screams, stretched words and
+very short clips.
 
 ### Text to speech
 
@@ -206,7 +210,8 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
 - **Fixed versions.** The base image (digest), all python packages (`tools/text-to-speech/requirements.txt`)
   and the models (`MODEL_REVISIONS` in `synthesize.py`) are pinned, so a rebuild behaves the same. Only the
   Debian package `sox` is not. A `TTS_MODEL` without a pinned version gives a warning.
-- **GPU.** The script passes the NVIDIA devices and driver libraries to the container itself, so the
+- **GPU.** `tools/docker_gpu.sh`, which `auto_subtitle.sh` also uses, passes the NVIDIA devices and driver
+  libraries to the container itself, so the
   NVIDIA container toolkit is not needed. Without an NVIDIA GPU it runs on the CPU, which is much slower.
 - **Environment.** `TTS_MODEL` selects another Base model (default `Qwen/Qwen3-TTS-12Hz-1.7B-Base`, the
   `0.6B` one needs less memory).

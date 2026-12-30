@@ -1,6 +1,6 @@
 """Writes an .srt file for every given voice file, with the word timings of Whisper.
 
-Runs in the python venv that is made by tools/auto_subtitle.sh.
+Runs inside the docker container that is started by tools/auto_subtitle.sh.
 spec: docs/ai/systems/tooling.md
 """
 
@@ -11,6 +11,8 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+import numpy as np
+import torch
 import whisper
 
 # A silence of this many seconds starts a new cue, even in the middle of a sentence.
@@ -84,32 +86,64 @@ def format_subtitle(cues: list[Word]) -> str:
     )
 
 
-# Whisper sees each word with the space before it, and gives words without a duration when unsure.
-def listen(model: whisper.Whisper, voice_file: Path) -> tuple[list[Word], float]:
-    audio = whisper.load_audio(str(voice_file))
-    result = model.transcribe(audio, language="en", word_timestamps=True, fp16=False)
-    words = [
-        Word(float(word["start"]), float(word["end"]), word["word"].strip())
-        for segment in result["segments"]
-        for word in segment["words"]
-        if word["word"].strip()
-    ]
-    return words, len(audio) / whisper.audio.SAMPLE_RATE
+# Uses the GPU when possible. Games and other programs can use up its memory, also halfway, so it
+# switches to the CPU for the rest of the files when the GPU fails in any way.
+class Listener:
+    def __init__(self, model_name: str) -> None:
+        self.model_name = model_name
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
+        if self.device == "cpu":
+            print("No usable NVIDIA GPU, running on the CPU. This is a lot slower.")
+        try:
+            self.load_model()
+        except Exception as error:
+            self.switch_to_cpu(error)
+
+    def load_model(self) -> None:
+        print(f"Loading Whisper ({self.model_name}) on the {'GPU' if self.device == 'cuda' else 'CPU'} (downloaded on the first run) ...", flush=True)
+        self.model = whisper.load_model(self.model_name, device=self.device)
+
+    # An error on the CPU has another cause, so that one is not hidden.
+    def switch_to_cpu(self, error: Exception) -> None:
+        if self.device == "cpu":
+            raise error
+        print(f"Warning: the GPU failed, continuing on the CPU: {(str(error) or repr(error)).splitlines()[0]}", file=sys.stderr)
+        self.device = "cpu"
+        self.load_model()
+
+    # Returns the words with their timing, and the duration of the file.
+    def listen(self, voice_file: Path) -> tuple[list[Word], float]:
+        audio = whisper.load_audio(str(voice_file))
+        try:
+            result = self.transcribe(audio)
+        except Exception as error:
+            self.switch_to_cpu(error)
+            result = self.transcribe(audio)
+        words = [
+            Word(float(word["start"]), float(word["end"]), word["word"].strip())
+            for segment in result["segments"]
+            for word in segment["words"]
+            if word["word"].strip()
+        ]
+        return words, len(audio) / whisper.audio.SAMPLE_RATE
+
+    # The smaller fp16 numbers are faster on a GPU, but do not work on a CPU.
+    def transcribe(self, audio: np.ndarray) -> dict:
+        return self.model.transcribe(audio, language="en", word_timestamps=True, fp16=self.device == "cuda")
 
 
 # Returns an exit code, so the caller knows when a file did not get a subtitle.
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True)
-    parser.add_argument("--model-folder", required=True)
     parser.add_argument("--suffix", required=True)
     parser.add_argument("voice_files", type=Path, nargs="+")
     arguments = parser.parse_args()
 
-    model = whisper.load_model(arguments.model, device="cpu", download_root=arguments.model_folder)
+    listener = Listener(arguments.model)
     written = 0
     for voice_file in arguments.voice_files:
-        words, duration = listen(model, voice_file)
+        words, duration = listener.listen(voice_file)
         known_text = read_known_text(voice_file)
         if known_text:
             words = apply_known_text(known_text, words, duration)
