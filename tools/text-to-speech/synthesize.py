@@ -22,6 +22,9 @@ MODEL_REVISIONS = {
     "Qwen/Qwen3-TTS-12Hz-0.6B-Base": "5d83992436eae1d760afd27aff78a71d676296fc",
 }
 
+# This seed marks a sound that was edited by hand, which must never be replaced.
+PROTECTED_SEED = -1
+
 # Used for the file name of a line that has no Filename.
 WORDS_IN_NAME = 3
 
@@ -155,11 +158,18 @@ def name_part(text: str) -> str:
     return re.sub(r"[\W_]+", "_", text.lower().replace("'", "").replace("\u2019", "")).strip("_")
 
 
-# Follows the names of the other recordings, such as voice_holes_convo1_mc_hello1. Lines can start with
-# the same words, so a number is added when another line of the same lines.md already uses the name.
-def output_name(prefixes: list[str], actor: str, text: str, file_name: str, used_names: set[str]) -> str:
+# Follows the names of the other recordings, such as voice_holes_convo1_mc_hello1.
+def base_name_of(row: Row, file_prefix: str) -> str:
+    text = clean_text(row.cells["text"])
+    file_name = clean_text(row.cells.get("filename", ""))
     description = name_part(file_name.removesuffix(".flac")) or "_".join(name_part(text).split("_")[:WORDS_IN_NAME])
-    base_name = "_".join(part for part in [*map(name_part, prefixes), name_part(actor), description] if part)
+    parts = [name_part(file_prefix), name_part(row.subtitle), name_part(clean_text(row.cells["actor"])), description]
+    return "_".join(part for part in parts if part)
+
+
+# Lines can start with the same words, so a number is added when another line of the same lines.md
+# already uses the name.
+def output_name(base_name: str, used_names: set[str]) -> str:
     name = base_name
     number = 2
     while name in used_names:
@@ -214,8 +224,8 @@ def write_generated_config(job: Job, model_name: str, duration: float) -> None:
 
 # Points out sounds of lines that were changed or removed. These are not deleted, as it could be a take
 # that is still wanted.
-def report_unused_files(lines_files: list[Path], jobs: list[Job]) -> None:
-    used = {generated_config_file(job.output_file) for job in jobs}
+def report_unused_files(lines_files: list[Path], used_files: list[Path]) -> None:
+    used = {generated_config_file(file) for file in used_files}
     for lines_file in lines_files:
         for config_file in sorted(lines_file.parent.glob("*.gen.conf")):
             if config_file not in used:
@@ -223,17 +233,34 @@ def report_unused_files(lines_files: list[Path], jobs: list[Job]) -> None:
                 print(f"Note: {config_file.parent / name} does not belong to a line in {lines_file.name} anymore.")
 
 
-# Checks a whole lines.md up front, because loading the model first takes a while.
-def read_jobs(lines_file: Path, base_file: Path) -> list[Job]:
+# Checks a whole lines.md up front, because loading the model first takes a while. Also returns the files
+# of the protected lines, which do not get a job and are therefore never written.
+def read_jobs(lines_file: Path, base_file: Path) -> tuple[list[Job], list[Path]]:
     settings = read_settings(base_file) | read_settings(lines_file)
     actors = read_actors(base_file) | read_actors(lines_file)
     temperature = to_number(settings.get("default_temperature", "0.9"), float, f"default_temperature of {lines_file}")
     top_p = to_number(settings.get("default_top_p", "1.0"), float, f"default_top_p of {lines_file}")
 
-    jobs: list[Job] = []
-    used_names: set[str] = set()
-    seen: set[tuple[str, str, str, str, int]] = set()
+    file_prefix = settings.get("file_prefix", "")
+
+    rows: list[tuple[Row, int]] = []
     for row in read_section(lines_file, "Lines", ["Actor", "Text"]):
+        seed = row.cells.get("seed") or settings.get("default_seed", "1")
+        rows.append((row, int(to_number(seed, int, f"{lines_file}:{row.line_number}: the seed"))))
+
+    # Collected before the other lines get a name, so none of those can get the name of a protected file.
+    protected_names = {base_name_of(row, file_prefix) for row, seed in rows if seed == PROTECTED_SEED}
+    protected_files = [lines_file.parent / f"{name}.flac" for name in sorted(protected_names)]
+    for file in protected_files:
+        if not file.exists():
+            print(f"Warning: {file} does not exist, and is not created because its seed is {PROTECTED_SEED}.")
+
+    jobs: list[Job] = []
+    used_names: set[str] = set(protected_names)
+    seen: set[tuple[str, str, str, str, int]] = set()
+    for row, seed in rows:
+        if seed == PROTECTED_SEED:
+            continue
         place = f"{lines_file}:{row.line_number}"
         actor = clean_text(row.cells["actor"])
         text = clean_text(row.cells["text"])
@@ -247,16 +274,18 @@ def read_jobs(lines_file: Path, base_file: Path) -> list[Job]:
         voice = actors[actor_key(actor)]
         if not Path(voice.reference_audio).is_file():
             fail(f"{place}: the ReferenceAudio of '{actor}' does not exist in the project: {voice.reference_audio}")
-        seed = int(to_number(row.cells.get("seed") or settings.get("default_seed", "1"), int, f"{place}: the seed"))
         # A line that is in the same table twice only has to be made once.
         file_name = clean_text(row.cells.get("filename", ""))
         line_key = (row.subtitle, file_name, actor_key(actor), text, seed)
         if line_key in seen:
             continue
         seen.add(line_key)
-        prefixes = [settings.get("file_prefix", ""), row.subtitle]
+        base_name = base_name_of(row, file_prefix)
+        # Numbering these would be a guess about which of the two files was edited.
+        if base_name in protected_names:
+            fail(f"{place}: gets the same name as a line with seed {PROTECTED_SEED}: {base_name}.flac. Give one of them another Filename.")
         jobs.append(Job(
-            output_file=lines_file.parent / output_name(prefixes, actor, text, file_name, used_names),
+            output_file=lines_file.parent / output_name(base_name, used_names),
             actor=actor,
             text=text,
             seed=seed,
@@ -265,9 +294,9 @@ def read_jobs(lines_file: Path, base_file: Path) -> list[Job]:
             temperature=temperature,
             top_p=top_p,
         ))
-    if not jobs:
+    if not rows:
         print(f"Warning: {lines_file} has no lines below a '## Lines' header.")
-    return jobs
+    return jobs, protected_files
 
 
 # A short line sometimes makes the model babble on without end, so the length is limited to far
@@ -358,10 +387,15 @@ def main() -> None:
     parser.add_argument("lines_files", type=Path, nargs="+")
     arguments = parser.parse_args()
 
-    jobs = [job for lines_file in arguments.lines_files for job in read_jobs(lines_file, arguments.base)]
+    jobs: list[Job] = []
+    protected_files: list[Path] = []
+    for lines_file in arguments.lines_files:
+        new_jobs, new_protected_files = read_jobs(lines_file, arguments.base)
+        jobs += new_jobs
+        protected_files += new_protected_files
     changed_jobs = [job for job in jobs if not is_up_to_date(job)]
-    report_unused_files(arguments.lines_files, jobs)
-    print(f"{len(jobs)} line(s) found, {len(changed_jobs)} to create.")
+    report_unused_files(arguments.lines_files, [job.output_file for job in jobs] + protected_files)
+    print(f"{len(jobs) + len(protected_files)} line(s) found, {len(changed_jobs)} to create, {len(protected_files)} protected by seed {PROTECTED_SEED}.")
     if changed_jobs:
         synthesize(changed_jobs, arguments.model)
 

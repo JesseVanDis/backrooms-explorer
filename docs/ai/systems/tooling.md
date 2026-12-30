@@ -201,6 +201,9 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   from the `.conf`. The old sound is then overwritten. After changing another setting or a reference,
   delete the sound to make it again. A change that also changes the name gives a new file; the old one is reported,
   not removed.
+- **Protecting edited sounds.** A line with seed `-1` is never created or replaced, also when its text changed
+  or its `.conf` is missing. Its file is found by name, so give it a `Filename` to keep the name the same when
+  the text changes. The tool stops when another line would get the same name.
 - **Use in the game.** Copy the sound to a `voice/` folder and run `tools/parse.sh`.
 - **Docker.** The image `backrooms-text-to-speech` is built from `tools/text-to-speech/Dockerfile`, and
   the models are kept in the volume `backrooms-text-to-speech-models`. The project is mounted read only,

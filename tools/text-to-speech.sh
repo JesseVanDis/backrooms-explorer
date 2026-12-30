@@ -34,6 +34,7 @@ show_help() {
     echo ""
     echo "The text and seed are saved in a <name>.flac.gen.conf next to each sound. The sound is only created"
     echo "again when one of those changes. After changing another setting, delete the sound to create it again."
+    echo "A line with seed -1 is never created or replaced, to protect a sound that was edited by hand."
     echo ""
     echo "Environment:"
     echo "  TTS_MODEL     Qwen3-TTS Base model (default: Qwen/Qwen3-TTS-12Hz-1.7B-Base)."
