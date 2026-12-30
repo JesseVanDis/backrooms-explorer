@@ -26,7 +26,7 @@ Legend: `done` · `partial` · `stub` · `missing`
 | [Level transitions](systems/level_flow.md)  | partial | Works, but the transition scene path is hardcoded                     |
 | [Map generation](systems/map_generation.md) | partial | Initial chunks preload under the authored Map node; angle-bucketed visibility candidates build once on a shared worker; most biomes are not implemented |
 | [Utils](systems/utils.md)                   | done    | Math, node lookup, screen fades. `NodePool` exists but is unused      |
-| [Tooling](systems/tooling.md)               | done    | Static check, asset parsing and automatic subtitles work              |
+| [Tooling](systems/tooling.md)               | done    | Static check, asset parsing, automatic subtitles and text to speech work |
 
 ## 2. Scenes
 

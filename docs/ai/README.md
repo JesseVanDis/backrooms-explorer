@@ -73,7 +73,7 @@ Cross-level code lives in `assets/scripts/`. One spec per system:
 | [Map generation](systems/map_generation.md)       | `scenes/lvl_0/map_generator.gd`, `lvl_0.gd`                           |
 | [UI & subtitles](systems/ui_subtitles.md)         | `assets/scripts/player_subtitles.gd`, `scenes/menu_ui/menu_ui.gd`, `scenes/menu_ui/stats.gd` |
 | [Utils](systems/utils.md)                         | `assets/scripts/utils/*.gd`                                           |
-| [Tooling](systems/tooling.md)                     | `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`   |
+| [Tooling](systems/tooling.md)                     | `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `tools/text-to-speech.sh` |
 | [Save and checkpoint](systems/save_system.md)     | none yet - planned, see the spec                                      |
 | [NPC bot](systems/npc_bot.md)                     | none yet - planned, see the spec                                      |
 

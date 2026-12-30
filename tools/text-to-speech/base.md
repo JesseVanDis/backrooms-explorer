@@ -3,12 +3,13 @@ Sections 'Settings', 'Actors', and 'Lines' is actually read by text-to-speech.sh
 
 
 ## Settings
-| Setting             | Value |
-|---------------------|-------|
+| Setting             | Value   |
+|---------------------|---------|
 | language            | English |
-| default_temperature | 0.9   |
-| default_top_p       | 1.0   |
-| default_seed        | 1     |
+| default_temperature | 0.9     |
+| default_top_p       | 1.0     |
+| default_seed        | 1       |
+| file_prefix         | voice_  |
 
 
 ## Actors

@@ -1,7 +1,7 @@
 # System: Tooling
 
 > **Status:** implemented
-> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `assets/scripts/utils/static_analysis.gd`
+> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `tools/text-to-speech.sh`, `tools/text-to-speech/`, `assets/scripts/utils/static_analysis.gd`
 
 ## 1. Static checking
 
@@ -164,6 +164,52 @@ tools/auto_subtitle.sh [FOLDER]    # only this folder
 The script formats the `.srt` itself from structured output, because `PlayerSubtitles` skips cues that
 do not match its pattern. Requires `claude`, `ffmpeg`, `ffprobe`, `jq` and `python3` on `PATH`.
 Always check the result by ear: both the text and the timing can be wrong.
+
+### Text to speech
+
+`tools/text-to-speech.sh` speaks the lines of every `lines.md` with
+[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), in a cloned voice per actor. It runs locally.
+
+```bash
+tools/text-to-speech.sh             # every lines.md in the project
+tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
+```
+
+- **Sections.** The tables below these headers are read, and columns are found by their name. All other
+  text is ignored.
+
+  | Header        | Columns                                      | `base.md` | `lines.md`                       |
+  |---------------|----------------------------------------------|-----------|----------------------------------|
+  | `## Settings` | `Setting`, `Value`                           | defaults  | optional, overrides per setting  |
+  | `## Actors`   | `Actor`, `ReferenceAudio`, `Reference_Text`  | defaults  | optional, overrides per actor    |
+  | `## Lines`    | `Actor`, `Text`, optional `Filename`, `Seed` | ignored   | the lines to speak               |
+
+- **Settings.** `tools/text-to-speech/base.md` holds the defaults: `language`, `default_temperature`,
+  `default_top_p`, `default_seed` and `file_prefix`. An empty value does not override. An empty `Seed` uses `default_seed`.
+- **Actors.** `ReferenceAudio` is relative to the project root, ideally 3 seconds or more of only that
+  voice. `Reference_Text` is exactly what is said in it. An overriding row replaces both. The emotion of
+  the recording carries over to the result.
+- **Text.** Markdown markup and `[tags]` are removed, because a cloned Qwen voice has no instruction control.
+- **Output.** `<file_prefix>_<### title>_<actor>_<Filename>.flac` next to the `lines.md`, for example
+  `voice_holes_convo1_mc_hello1.flac`. Without a `Filename`, the first 3 words of the text are used. The
+  `###` title is the last one above the table, inside `## Lines`, and is optional. Names are made lower
+  case with underscores, and `_2`, `_3` ... is added when two lines would get the same name.
+  `<name>.flac.gen.conf` next to it records the text, seed and all other
+  settings that were used.
+- **Creating again.** A sound is made when it or its `.conf` is missing, or when the text or seed differs
+  from the `.conf`. The old sound is then overwritten. After changing another setting or a reference,
+  delete the sound to make it again. A change that also changes the name gives a new file; the old one is reported,
+  not removed.
+- **Use in the game.** Copy the sound to a `voice/` folder and run `tools/parse.sh`.
+- **Docker.** The image `backrooms-text-to-speech` is built from `tools/text-to-speech/Dockerfile`, and
+  the models are kept in the volume `backrooms-text-to-speech-models`. The project is mounted read only,
+  except for the folders with a `lines.md`.
+  Remove everything with `docker rmi backrooms-text-to-speech` and
+  `docker volume rm backrooms-text-to-speech-models`.
+- **GPU.** The script passes the NVIDIA devices and driver libraries to the container itself, so the
+  NVIDIA container toolkit is not needed. Without an NVIDIA GPU it runs on the CPU, which is much slower.
+- **Environment.** `TTS_MODEL` selects another Base model (default `Qwen/Qwen3-TTS-12Hz-1.7B-Base`, the
+  `0.6B` one needs less memory).
 
 ## 4. Building
 
