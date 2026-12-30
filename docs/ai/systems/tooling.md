@@ -1,7 +1,7 @@
 # System: Tooling
 
 > **Status:** implemented
-> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `tools/text-to-speech.sh`, `tools/text-to-speech/`, `assets/scripts/utils/static_analysis.gd`
+> **Code:** `tools/parse.sh`, `tools/static_check.sh`, `tools/auto_subtitle.sh`, `tools/auto_subtitle/`, `tools/text-to-speech.sh`, `tools/text-to-speech/`, `assets/scripts/utils/static_analysis.gd`
 
 ## 1. Static checking
 
@@ -149,21 +149,18 @@ tools/auto_subtitle.sh             # whole project
 tools/auto_subtitle.sh [FOLDER]    # only this folder
 ```
 
-1. Warns that Claude (Sonnet) is used and may cost tokens, lists the files, and waits for enter.
-   Any other input cancels.
-2. Installs [Whisper](https://github.com/openai/whisper) in a python venv in
-   `/tmp/backrooms_auto_subtitle_<user id>/` when it is not there yet (about 4 GB including the model).
-   The folder is reused by later runs and can be removed at any time.
-3. Transcribes all files locally with Whisper, on the CPU. `/tmp` is often held in RAM, which is why
+1. Installs [Whisper](https://github.com/openai/whisper) in a python venv in
+   `/tmp/backrooms_auto_subtitle_<user id>/` when it is not there yet, or when the versions in
+   `tools/auto_subtitle/requirements.txt` changed (a few GB including the model). The folder is reused by
+   later runs and can be removed at any time. All versions are fixed, for python 3.13.
+2. Transcribes the files locally with Whisper, on the CPU. `/tmp` is often held in RAM, which is why
    the much larger CUDA build of torch is not used. `WHISPER_MODEL` overrides the model (default `turbo`).
-4. Sends the transcripts and the existing subtitles (as style examples) to Claude in one request,
-   through the `claude` command line. Audio is not sent. `SCRIPT.md` is left out on purpose, because
-   the recordings differ from it.
-5. Writes the `.srt` files and reports the tokens used.
+3. Takes the text from `<name>.flac.gen.conf` when `tools/text-to-speech.sh` made the sound, and only the
+   timing from Whisper. For other recordings the text is what Whisper heard.
+4. Starts a new cue after each sentence, at a silence, and when a cue gets too long, and writes the `.srt`.
 
-The script formats the `.srt` itself from structured output, because `PlayerSubtitles` skips cues that
-do not match its pattern. Requires `claude`, `ffmpeg`, `ffprobe`, `jq` and `python3` on `PATH`.
-Always check the result by ear: both the text and the timing can be wrong.
+Everything runs on this machine. Requires `ffmpeg` and `python3` on `PATH`. Always check the result by ear:
+the timing can be wrong, and Whisper often mishears screams, stretched words and very short clips.
 
 ### Text to speech
 
