@@ -65,3 +65,4 @@ godot --path . --export-release "Windows Desktop" ./build/debug/windows/backgroo
   - Only do this for new code you generate. do not apply it on code that is not relevant to your task. 
   - a comment `# no push_error(...) intended` will also indicate that in that place a push_error is not intended.
 - Do not implement any tests, unless explicitly asked to do so.
+- When using new libraries, always make sure you apply a specific version to it, so it will not break or change in the future.
