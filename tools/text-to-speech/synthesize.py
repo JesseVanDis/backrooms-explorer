@@ -6,6 +6,8 @@ spec: docs/ai/systems/tooling.md
 
 import argparse
 import configparser
+import contextlib
+import io
 import re
 import sys
 from datetime import datetime
@@ -13,6 +15,12 @@ from pathlib import Path
 from typing import NamedTuple, NoReturn
 
 KNOWN_SETTINGS = {"language", "default_temperature", "default_top_p", "default_seed", "file_prefix"}
+
+# The exact version of each model, because a new upload would change how all voices sound.
+MODEL_REVISIONS = {
+    "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
+    "Qwen/Qwen3-TTS-12Hz-0.6B-Base": "5d83992436eae1d760afd27aff78a71d676296fc",
+}
 
 # Used for the file name of a line that has no Filename.
 WORDS_IN_NAME = 3
@@ -268,18 +276,39 @@ def maximum_tokens(text: str) -> int:
     return min(2048, int((10 + len(text) * 0.3) * TOKENS_PER_SECOND))
 
 
+# The package prints a warning about flash-attn when it is imported, but that is only about its 25Hz
+# tokenizer, which is not used here. Everything else it prints is still shown.
+def import_qwen_model() -> type:
+    output = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(output):
+            from qwen_tts import Qwen3TTSModel
+    finally:
+        other_output = re.sub(r"\*+\nWarning: flash-attn is not installed\..*\n\*+", "", output.getvalue()).strip()
+        if other_output:
+            print(other_output)
+    return Qwen3TTSModel
+
+
 # The heavy imports are in here, so mistakes in the .md files are reported immediately.
 def synthesize(jobs: list[Job], model_name: str) -> None:
     import soundfile
     import torch
-    from qwen_tts import Qwen3TTSModel
+    from huggingface_hub import snapshot_download
+
+    qwen_model = import_qwen_model()
 
     has_gpu = torch.cuda.is_available()
     if not has_gpu:
         print("Warning: no usable NVIDIA GPU, running on the CPU. This is a lot slower.")
     print(f"Loading {model_name} (downloaded on the first run) ...")
-    model = Qwen3TTSModel.from_pretrained(
-        model_name,
+    if model_name not in MODEL_REVISIONS:
+        print(f"Warning: {model_name} has no fixed version in synthesize.py, using the latest one.")
+    # Downloaded separately, so the fixed version applies to every part of the model. An exact version
+    # that was downloaded before is used without internet.
+    model_folder = snapshot_download(model_name, revision=MODEL_REVISIONS.get(model_name))
+    model = qwen_model.from_pretrained(
+        model_folder,
         device_map="cuda:0" if has_gpu else "cpu",
         dtype=torch.bfloat16 if has_gpu else torch.float32,
         attn_implementation="sdpa",

@@ -206,6 +206,9 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   except for the folders with a `lines.md`.
   Remove everything with `docker rmi backrooms-text-to-speech` and
   `docker volume rm backrooms-text-to-speech-models`.
+- **Fixed versions.** The base image (digest), all python packages (`tools/text-to-speech/requirements.txt`)
+  and the models (`MODEL_REVISIONS` in `synthesize.py`) are pinned, so a rebuild behaves the same. Only the
+  Debian package `sox` is not. A `TTS_MODEL` without a pinned version gives a warning.
 - **GPU.** The script passes the NVIDIA devices and driver libraries to the container itself, so the
   NVIDIA container toolkit is not needed. Without an NVIDIA GPU it runs on the CPU, which is much slower.
 - **Environment.** `TTS_MODEL` selects another Base model (default `Qwen/Qwen3-TTS-12Hz-1.7B-Base`, the
