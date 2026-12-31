@@ -1,0 +1,323 @@
+1
+00:00:00,000 --> 00:00:02,260
+Something strange happened at work today.
+
+2
+00:00:02,600 --> 00:00:03,240
+Oh yeah.
+
+3
+00:00:03,520 --> 00:00:04,200
+What happened?
+
+4
+00:00:04,480 --> 00:00:07,640
+We had a meeting this morning, and nobody seemed to know why we were
+
+5
+00:00:07,640 --> 00:00:07,880
+there.
+
+6
+00:00:08,100 --> 00:00:09,400
+Oh, I hate those meetings.
+
+7
+00:00:09,640 --> 00:00:12,760
+Yeah, our manager called everyone into the conference room.
+
+8
+00:00:12,860 --> 00:00:15,720
+Then he spent 20 minutes looking for a document he couldn't find.
+
+9
+00:00:16,040 --> 00:00:19,180
+That reminds me of something that happened at my office last week.
+
+10
+00:00:19,380 --> 00:00:20,000
+What happened?
+
+11
+00:00:20,220 --> 00:00:22,640
+We had to prepare a presentation for the afternoon.
+
+12
+00:00:22,860 --> 00:00:25,280
+My colleague said he had already finished everything.
+
+13
+00:00:25,540 --> 00:00:26,320
+Let me guess.
+
+14
+00:00:26,460 --> 00:00:27,740
+He hadn't finished anything.
+
+15
+00:00:27,740 --> 00:00:28,600
+Exactly.
+
+16
+00:00:28,980 --> 00:00:30,980
+He had only made the first two slides.
+
+17
+00:00:31,320 --> 00:00:33,140
+That's pretty much what happened today.
+
+18
+00:00:33,380 --> 00:00:36,480
+It's always the same people who say they've got everything under
+
+19
+00:00:36,480 --> 00:00:36,900
+control.
+
+20
+00:00:37,120 --> 00:00:40,620
+Anyway, after a while our manager finally found the document.
+
+21
+00:00:40,880 --> 00:00:42,040
+Was it the right document?
+
+22
+00:00:42,440 --> 00:00:42,880
+No.
+
+23
+00:00:43,140 --> 00:00:45,100
+It was an old version from last year.
+
+24
+00:00:45,360 --> 00:00:46,440
+Oh, that's even worse.
+
+25
+00:00:46,760 --> 00:00:48,660
+He didn't seem to notice it first.
+
+26
+00:00:48,920 --> 00:00:50,040
+Nobody said anything.
+
+27
+00:00:50,460 --> 00:00:52,560
+One of the guys eventually pointed it out.
+
+28
+00:00:52,680 --> 00:00:54,320
+I bet that was an awkward moment.
+
+29
+00:00:54,540 --> 00:00:55,200
+It was.
+
+30
+00:00:55,420 --> 00:00:57,600
+Everyone just sat there looking at the screen.
+
+31
+00:00:57,600 --> 00:00:59,800
+We had something similar at my old job.
+
+32
+00:01:00,000 --> 00:01:00,820
+What happened there?
+
+33
+00:01:01,040 --> 00:01:03,600
+Our supervisor sent an email to the whole department.
+
+34
+00:01:03,940 --> 00:01:05,280
+It had the wrong attachment.
+
+35
+00:01:05,620 --> 00:01:07,620
+And nobody noticed until later.
+
+36
+00:01:07,840 --> 00:01:08,660
+What was attached?
+
+37
+00:01:08,960 --> 00:01:09,840
+A shopping list.
+
+38
+00:01:09,960 --> 00:01:10,760
+A shopping list?
+
+39
+00:01:10,840 --> 00:01:11,080
+Yes.
+
+40
+00:01:11,300 --> 00:01:13,820
+I think she had been doing her groceries at the same time.
+
+41
+00:01:14,080 --> 00:01:14,860
+That's brilliant.
+
+42
+00:01:15,160 --> 00:01:18,220
+It had things like bread, eggs, and washing powder on it.
+
+43
+00:01:18,360 --> 00:01:20,060
+Did anyone reply to the email?
+
+44
+00:01:20,340 --> 00:01:23,500
+One person replied asking if we were all supposed to bring something.
+
+45
+00:01:23,500 --> 00:01:25,440
+At least someone had a sense of humor.
+
+46
+00:01:25,680 --> 00:01:27,500
+She was quite embarrassed about it, though.
+
+47
+00:01:27,640 --> 00:01:29,100
+I suppose these things happen.
+
+48
+00:01:29,420 --> 00:01:29,880
+They do.
+
+49
+00:01:30,580 --> 00:01:33,180
+Anyway, did you get everything finished at work?
+
+50
+00:01:33,340 --> 00:01:34,080
+Not really.
+
+51
+00:01:34,620 --> 00:01:36,780
+We had to move the rest of the meeting to tomorrow.
+
+52
+00:01:37,120 --> 00:01:38,680
+So you have to do it all again?
+
+53
+00:01:39,220 --> 00:01:39,700
+Unfortunately.
+
+54
+00:01:40,220 --> 00:01:42,240
+Well, at least you don't have to think about it tonight.
+
+55
+00:01:42,580 --> 00:01:43,380
+That's true.
+
+56
+00:01:43,380 --> 00:01:46,120
+I'm not opening my laptop again until tomorrow.
+
+57
+00:01:46,560 --> 00:01:46,920
+Good.
+
+58
+00:01:47,340 --> 00:01:49,860
+You spend enough time looking at that thing during the day.
+
+59
+00:01:49,860 --> 00:01:52,800
+I know my eyes are tired of looking at spreadsheets.
+
+60
+00:01:52,860 --> 00:01:55,000
+You should take a proper break tomorrow at lunchtime.
+
+61
+00:01:55,100 --> 00:01:57,840
+I might go outside for a walk if the weather is decent.
+
+62
+00:01:58,120 --> 00:01:59,020
+That would be nice.
+
+63
+00:01:59,240 --> 00:02:01,360
+I went for a walk during my lunch break today.
+
+64
+00:02:01,740 --> 00:02:02,620
+Where did you go?
+
+65
+00:02:02,920 --> 00:02:04,600
+Just around the park near the office.
+
+66
+00:02:05,040 --> 00:02:05,820
+Was it busy?
+
+67
+00:02:06,040 --> 00:02:07,280
+Quite busy, actually.
+
+68
+00:02:07,980 --> 00:02:10,100
+There were loads of people walking their dogs.
+
+69
+00:02:10,260 --> 00:02:11,900
+I haven't been to that park in ages.
+
+70
+00:02:12,260 --> 00:02:14,060
+We should go there together this weekend.
+
+71
+00:02:14,300 --> 00:02:14,620
+Yeah.
+
+72
+00:02:14,900 --> 00:02:16,420
+We could take a coffee with us.
+
+73
+00:02:16,660 --> 00:02:17,340
+Sounds good.
+
+74
+00:02:17,540 --> 00:02:18,800
+We haven't done that for a while.
+
+75
+00:02:18,800 --> 00:02:20,760
+Maybe we can go on Saturday morning.
+
+76
+00:02:20,980 --> 00:02:22,680
+Let's see what the weather is like first.
+
+77
+00:02:22,920 --> 00:02:23,480
+Fair enough.
+
+78
+00:02:23,720 --> 00:02:25,680
+I don't fancy walking around in the rain.
+
+79
+00:02:26,000 --> 00:02:26,760
+Neither do I.
+
+80
+00:02:26,960 --> 00:02:29,240
+We can always stay home and have a lazy morning.
+
+81
+00:02:29,580 --> 00:02:31,320
+That sounds just as good to me.

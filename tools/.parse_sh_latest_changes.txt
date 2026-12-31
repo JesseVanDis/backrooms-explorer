@@ -22,7 +22,6 @@
 ./scenes/lvl_0/voice/voice_holes_inspect_1.flac:1792784596
 ./scenes/lvl_0/voice/holes_leave_1.flac:1792784606
 ./scenes/lvl_0/voice/voice_holes_leave_1.flac:1792784606
-./scenes/lvl_0/voice/voice_holes_more.flac:1798564779
 ./scenes/lvl_0/voice/voice_holes_convo1_stanger_hello1.flac:1798564954
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_what1.flac:1798564976
 ./scenes/lvl_0/voice/voice_holes_convo1_stanger_hello2.flac:1798564990
@@ -46,3 +45,5 @@
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_ok_nope.flac:1798574494
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_lets_move.flac:1798575015
 ./scenes/lvl_0/voice/voice_holes_convo1_hole_talk.flac:1798728677
+./scenes/lvl_0/voice/voice_holes_more.flac:1798741489
+./scenes/lvl_0/voice/voice_pulling_me_towards_it.flac:1798741521
