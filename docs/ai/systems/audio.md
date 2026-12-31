@@ -186,6 +186,8 @@ scenes/<scene>/voice/gen/       README.txt + generated *.ogg (+ *.ogg.import)
   but not `RaytracedAudioPlayer3D`, because the floor would block the rays and muffle the voice. The
   trigger is stored in `Lvl_0.hole_stranger_background`, so it keeps playing when the hole it started in is unloaded. Range, attenuation and extra reverb are set on
   `Lvl_0` with the `triggers_hole_2nd_inspect_bg_range`, `..._bg_attenuation_*` and `..._bg_reverb_*` exports.
+  Its subtitles (`voice_holes_convo1_hole_talk_sub_en.srt`) are **intentionally not shown** in the game, this is
+  not a bug: do not add subtitle support for this sound.
 
 ## 7. Known gaps
 
