@@ -27,6 +27,10 @@ var _loaded_chunks: Dictionary = {} # [Vector2i, bool]
 var _pending_chunks: Dictionary = {} # [Vector2i, Promise]
 var _last_player_chunk: Vector2i = Vector2i.ZERO
 var _has_last_player_chunk: bool = false
+# The stranger's voice, shared by all hole tiles because it follows the nearest hole. Null until a hole tile starts it.
+var hole_stranger_background: TriggerLite = null
+# Where the stranger's voice started, to limit how far it can follow the player.
+var hole_stranger_background_start_position: Vector3 = Vector3.ZERO
 
 # level specific
 @export_group("Triggers 1st hole encounter")
@@ -38,6 +42,8 @@ var _has_last_player_chunk: bool = false
 @export var triggers_hole_2nd_inspect_bg_sounds: AudioStream = null
 ## Distance (metres) past which the background sound can not be heard at all. 0 = no limit.
 @export_range(0.0, 200.0, 0.1, "or_greater", "suffix:m") var triggers_hole_2nd_inspect_bg_range: float = 0.0
+## How far (metres) the background sound can move away from the hole it started in, while it follows the nearest hole. 0 = stays in the first hole.
+@export_range(0.0, 200.0, 0.1, "or_greater", "suffix:m") var triggers_hole_2nd_inspect_bg_max_move_distance: float = 40.0
 ## How the background sound gets quieter over distance.
 @export var triggers_hole_2nd_inspect_bg_attenuation_model: AudioStreamPlayer3D.AttenuationModel = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 ## Higher = the background sound stays loud over a larger distance. Not used when the attenuation model is disabled.

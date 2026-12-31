@@ -50,7 +50,7 @@ enums are defined there (`TriggerLiteScript.TriggerLite.Mode` / `.Condition`).
 
 | Variable         | Type         | Default       | Meaning |
 |------------------|--------------|---------------|---------|
-| `sound_position` | `Vector3`    | `Vector3.INF` | Global position the sound comes from. Its audio player becomes a child of the `sender_object`. `Vector3.INF` means not set: the sound comes from the area, or from the player if there is no area. |
+| `sound_position` | `Vector3`    | `Vector3.INF` | Global position the sound comes from. Its audio player becomes a child of the `sender_object`. `Vector3.INF` means not set: the sound comes from the area, or from the player if there is no area. Changing it while the sound plays moves the sound. |
 | `sound_bus`      | `StringName` | `&"Master"`   | Audio bus the sound plays on. |
 | `sound_max_distance` | `float` | `0.0` | Distance in metres past which the sound can not be heard. `0.0` means no limit. |
 | `sound_attenuation_model` | `AudioStreamPlayer3D.AttenuationModel` | `ATTENUATION_INVERSE_DISTANCE` | How the sound gets quieter over distance. |
@@ -58,7 +58,7 @@ enums are defined there (`TriggerLiteScript.TriggerLite.Mode` / `.Condition`).
 | `sound_reverb_amount` | `float` | `0.0` | Loudness (0.0 - 1.0) of an extra reverb. Above `0.0` the sound gets its own bus at runtime, which sends to `sound_bus` and is removed when the audio player leaves the tree. |
 | `sound_reverb_room_size` | `float` | `0.8` | Size (0.0 - 1.0) of the space the extra reverb imitates. |
 
-`TriggerLite.destroy()` frees the audio player, which also stops the sound.
+`TriggerLite.is_sound_playing` tells whether the `Mode.None` sound is still playing. `TriggerLite.destroy()` frees the audio player, which also stops the sound.
 
 ### Condition
 

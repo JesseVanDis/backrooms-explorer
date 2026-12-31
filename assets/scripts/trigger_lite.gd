@@ -25,7 +25,12 @@ var trigger_object: Node3D = null
 var sounds: Array[AudioStream] = []
 # var trigger_delay_ms: int = 0
 ## Global position the sound comes from, only used by Mode.None. If not set (Vector3.INF), it comes from the area, or from the player if there is no area.
-var sound_position: Vector3 = Vector3.INF
+## Can be changed while the sound is playing, to move it.
+var sound_position: Vector3 = Vector3.INF:
+	set(value):
+		sound_position = value
+		if value.is_finite() && is_instance_valid(_audio_player): # no push_error(...) intended, it only exists once a sound was played
+			_audio_player.global_position = value
 ## Audio bus of the sound, only used by Mode.None. The player voice has its own bus.
 var sound_bus: StringName = &"Master"
 ## Distance (metres) past which the sound can not be heard at all, only used by Mode.None. 0 = no limit.
@@ -57,6 +62,11 @@ var _sender_object: Node = null
 var _is_target_inside: bool = false
 var _was_target_ever_inside: bool = false
 var _is_validated: bool = false
+
+## Only for Mode.None; the player voice has its own queue. Lets the owner stop updating sound_position once the sound ended.
+var is_sound_playing: bool:
+	get:
+		return is_instance_valid(_audio_player) && _audio_player.playing
 
 var has_triggered: bool:
 	get: 

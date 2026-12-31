@@ -1,4 +1,4 @@
-## [AI-DOC] Floor hole tile that plays the main character's first-time voice lines when approaching, looking down into, and leaving the holes, plus the stranger's voice coming from inside a hole
+## [AI-DOC] Floor hole tile that plays the main character's first-time voice lines when approaching, looking down into, and leaving the holes, plus the stranger's voice coming from inside the nearest hole
 ## spec: docs/ai/systems/map_generation.md
 ## status: partial
 
@@ -20,7 +20,6 @@ const _trigger_4_dist_stranger: float = 5
 var _trigger_4_stranger: TriggerLite = null
 # How far (metres) below the floor surface the stranger's voice comes from.
 const _stranger_voice_depth: float = 3.0
-var _trigger_4_stranger_background: TriggerLite = null
 
 
 var _lvl0: Lvl_0 = null
@@ -62,24 +61,53 @@ func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level
 	_trigger_3_inspect.sounds = _get_lvl0().triggers_hole_1st_inspect_sounds
 	_trigger_4_stranger = TriggerLite.new(a_source, "lvl_0_floor_hole_trigger_4", TriggerLite.Mode.PlayerVoice_PushBack)
 	_trigger_4_stranger.sounds = _get_lvl0().triggers_hole_2nd_inspect_sounds
-	# No player flag of its own, because it only fires together with trigger 4, which is already stored.
-	_trigger_4_stranger_background = TriggerLite.new(a_source, "", TriggerLite.Mode.None, null, "lvl_0_floor_hole_trigger_4_background")
-	_trigger_4_stranger_background.sounds = [_get_lvl0().triggers_hole_2nd_inspect_bg_sounds]
-	# tile_global_pos is at the bottom of the floor cell, the surface the player walks on is at the top of it.
-	_trigger_4_stranger_background.sound_position = tile_global_pos + Vector3.UP * (source.cell_size.y - _stranger_voice_depth)
-	_trigger_4_stranger_background.sound_bus = SoundController.RAYTRACED_REVERB_BUS_NAME
-	_trigger_4_stranger_background.sound_max_distance = _get_lvl0().triggers_hole_2nd_inspect_bg_range
-	_trigger_4_stranger_background.sound_attenuation_model = _get_lvl0().triggers_hole_2nd_inspect_bg_attenuation_model
-	_trigger_4_stranger_background.sound_unit_size = _get_lvl0().triggers_hole_2nd_inspect_bg_attenuation_unit_size
-	_trigger_4_stranger_background.sound_reverb_amount = _get_lvl0().triggers_hole_2nd_inspect_bg_reverb_amount
-	_trigger_4_stranger_background.sound_reverb_room_size = _get_lvl0().triggers_hole_2nd_inspect_bg_reverb_room_size
 
-# The stranger's voice can still be playing when this tile is unloaded, and its audio player would outlive the tile.
+# The background sound is not freed here, because it follows the nearest hole and so must survive this tile being unloaded.
 func destroy() -> void:
 	super.destroy()
-	_trigger_4_stranger_background.destroy()
 
-# The outro needs the distance to the nearest of all holes, but a tile only knows its own distance. So every tile
+# Where the stranger's voice comes from in the hole at the given tile.
+# The tile position is at the bottom of the floor cell, the surface the player walks on is at the top of it.
+func _get_stranger_voice_position(hole_tile_index: Vector3i) -> Vector3:
+	return source.to_global(source.map_to_local(hole_tile_index)) + Vector3.UP * (source.cell_size.y - _stranger_voice_depth)
+
+# Stored on the level instead of on this tile, because the sound moves on to other holes while this tile can be unloaded.
+# No player flag of its own, because it only fires together with trigger 4, which is already stored.
+func _start_stranger_background() -> void:
+	var lvl0: Lvl_0 = _get_lvl0()
+	var background: TriggerLite = TriggerLite.new(source, "", TriggerLite.Mode.None, null, "lvl_0_floor_hole_trigger_4_background")
+	background.sounds = [lvl0.triggers_hole_2nd_inspect_bg_sounds]
+	background.sound_position = _get_stranger_voice_position(tile_index)
+	background.sound_bus = SoundController.RAYTRACED_REVERB_BUS_NAME
+	background.sound_max_distance = lvl0.triggers_hole_2nd_inspect_bg_range
+	background.sound_attenuation_model = lvl0.triggers_hole_2nd_inspect_bg_attenuation_model
+	background.sound_unit_size = lvl0.triggers_hole_2nd_inspect_bg_attenuation_unit_size
+	background.sound_reverb_amount = lvl0.triggers_hole_2nd_inspect_bg_reverb_amount
+	background.sound_reverb_room_size = lvl0.triggers_hole_2nd_inspect_bg_reverb_room_size
+	lvl0.hole_stranger_background = background
+	lvl0.hole_stranger_background_start_position = background.sound_position
+	background.trigger()
+
+# The stranger must not follow the player through the whole level. A hole that is too far away is ignored instead of
+# clamping the position, so the voice always stays inside a real hole.
+func _move_stranger_background(new_position: Vector3) -> void:
+	var lvl0: Lvl_0 = _get_lvl0()
+	if new_position.distance_to(lvl0.hole_stranger_background_start_position) <= lvl0.triggers_hole_2nd_inspect_bg_max_move_distance:
+		lvl0.hole_stranger_background.sound_position = new_position
+
+# Only while the sound plays the nearest hole still matters after trigger 4, so the tiles can stop tracking it afterwards.
+func _is_stranger_background_playing() -> bool:
+	var background: TriggerLite = _get_lvl0().hole_stranger_background
+	return background != null && background.is_sound_playing # no push_error(...) intended, it only exists once trigger 4 fired
+
+# The distance and the tile must always be stored together, otherwise the sound would move to a hole that is not the nearest.
+func _store_as_nearest_hole(player: Player, distance_to_tile: float) -> void:
+	player.store_float("lvl_0_floor_hole_nearest_distance", distance_to_tile)
+	player.store_int("lvl_0_floor_hole_nearest_x", tile_index.x)
+	player.store_int("lvl_0_floor_hole_nearest_z", tile_index.z)
+
+# The outro needs the distance to the nearest of all holes, and the stranger's voice needs to know which hole that is,
+# but a tile only knows its own distance. So every tile
 # reports its distance each frame, and the result of the previous frame is returned because only that one is complete.
 # Stored on the player, because that is what all hole tiles share.
 # Returns UtilsMath.FLOAT_MAX when the previous frame has no result, e.g. on the first frame.
@@ -90,13 +118,18 @@ func _update_nearest_distance_to_a_hole(player: Player, distance_to_tile: float)
 
 	if frame_index_current == frame_index:
 		if distance_to_tile < nearest_distance:
-			player.store_float("lvl_0_floor_hole_nearest_distance", distance_to_tile)
+			_store_as_nearest_hole(player, distance_to_tile)
 		return player.get_stored_float("lvl_0_floor_hole_nearest_distance_previous_frame", UtilsMath.FLOAT_MAX)
 
 	# First hole tile of this frame: the stored distance is now the finished result of the previous frame.
-	var nearest_distance_previous_frame: float = nearest_distance if frame_index_current == frame_index + 1 else UtilsMath.FLOAT_MAX
+	var nearest_distance_previous_frame: float = UtilsMath.FLOAT_MAX
+	if frame_index_current == frame_index + 1:
+		nearest_distance_previous_frame = nearest_distance
+		if _is_stranger_background_playing():
+			var nearest_tile_index: Vector3i = Vector3i(player.get_stored_int("lvl_0_floor_hole_nearest_x"), tile_index.y, player.get_stored_int("lvl_0_floor_hole_nearest_z"))
+			_move_stranger_background(_get_stranger_voice_position(nearest_tile_index))
 	player.store_int("lvl_0_floor_hole_frame", frame_index_current)
-	player.store_float("lvl_0_floor_hole_nearest_distance", distance_to_tile)
+	_store_as_nearest_hole(player, distance_to_tile)
 	player.store_float("lvl_0_floor_hole_nearest_distance_previous_frame", nearest_distance_previous_frame)
 	return nearest_distance_previous_frame
 
@@ -118,13 +151,14 @@ func update(dt: float) -> void:
 		if horizontal_distance_to_tile < _trigger_3_dist_inspect && _is_player_looking_into_hole():
 			_trigger_3_inspect.trigger()
 	
-	if _trigger_1_intro.has_triggered && !_trigger_2_outro.has_triggered:
+	# Tracked until the stranger's voice has ended, because that voice comes from the nearest hole.
+	if _trigger_1_intro.has_triggered && (!_trigger_4_stranger.has_triggered || _is_stranger_background_playing()):
 		var nearest_distance: float = _update_nearest_distance_to_a_hole(player, horizontal_distance_to_tile)
-		if nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > _trigger_2_dist_outro:
+		if !_trigger_2_outro.has_triggered && nearest_distance != UtilsMath.FLOAT_MAX && nearest_distance > _trigger_2_dist_outro:
 			_trigger_2_outro.trigger()
 	
 	if _trigger_2_outro.has_triggered && !_trigger_4_stranger.has_triggered && horizontal_distance_to_tile < _trigger_4_dist_stranger:
 		_trigger_4_stranger.trigger()
-		_trigger_4_stranger_background.trigger()
+		_start_stranger_background()
 		
 	

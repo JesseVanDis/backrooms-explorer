@@ -180,9 +180,11 @@ scenes/<scene>/voice/gen/       README.txt + generated *.ogg (+ *.ogg.import)
 
 - Voice from inside a hole in `lvl_0`: `TileFloorHole` (`scenes/lvl_0/lvl_0_tile_floor_hole.gd`) plays
   `Lvl_0.triggers_hole_2nd_inspect_bg_sounds` once, together with `lvl_0_floor_hole_trigger_4`, through a
-  `TriggerLite` with a `sound_position` 3 m below the floor of the hole that triggered it. It uses the `RaytracedReverb` bus
-  but not `RaytracedAudioPlayer3D`, because the floor would block the rays and muffle the voice. The player
-  is freed when the tile is unloaded. Range, attenuation and extra reverb are set on
+  `TriggerLite` with a `sound_position` 3 m below the floor. The sound follows the hole nearest to the player (horizontal
+  distance), and jumps to another hole when that one becomes the nearest. Holes further than
+  `Lvl_0.triggers_hole_2nd_inspect_bg_max_move_distance` (40 m) from the hole it started in are ignored, so it then stays in the last allowed hole. It uses the `RaytracedReverb` bus
+  but not `RaytracedAudioPlayer3D`, because the floor would block the rays and muffle the voice. The
+  trigger is stored in `Lvl_0.hole_stranger_background`, so it keeps playing when the hole it started in is unloaded. Range, attenuation and extra reverb are set on
   `Lvl_0` with the `triggers_hole_2nd_inspect_bg_range`, `..._bg_attenuation_*` and `..._bg_reverb_*` exports.
 
 ## 7. Known gaps
