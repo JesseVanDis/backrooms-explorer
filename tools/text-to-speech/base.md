@@ -1,6 +1,7 @@
 ## General
 Sections 'Settings', 'Actors', and 'Lines' is actually read by text-to-speech.sh. Please do not change the headers for the table format. only add, remove or change existing rows
-
+ - to generate a good reference voice, try this transcription:
+   - ```What next? What did you rave about? What people do rave about.... Well, brother, now I must not lose time. To work. Why, it’s all about a house-painter.... We are getting him out of a mess! Though indeed there’s nothing to fear now. The matter is absolutely self-evident. We only put on steam.```
 
 ## Settings
 | Setting             | Value   |
@@ -25,7 +26,7 @@ Sections 'Settings', 'Actors', and 'Lines' is actually read by text-to-speech.sh
 
 
 ## Actors
-| Actor | ReferenceAudio                          | Reference_Text                                                                                                                                                                                                                     | Speed |
-|-------|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------|
-| MC    | tools/text-to-speech/reference_mc.mp3   | ah... finally home again after a long day of work. Time to unpack some more moving boxes!  wh. heh? Pitch black down there. It looks weird. Like the ceiling light is not penetrating at all. easy enough to go around this though | 1.2   |
+| Actor | ReferenceAudio                          | Reference_Text | Speed |
+|-------|-----------------------------------------|----------------|-------|
+| MC    | tools/text-to-speech/reference_mc.wav   |                | 1.0   |
 

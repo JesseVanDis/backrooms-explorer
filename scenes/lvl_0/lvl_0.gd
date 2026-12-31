@@ -29,11 +29,13 @@ var _last_player_chunk: Vector2i = Vector2i.ZERO
 var _has_last_player_chunk: bool = false
 
 # level specific
-@export_group("Triggers")
+@export_group("Triggers 1st hole encounter")
 @export var triggers_hole_1st_intro_sounds: Array[AudioStream] = []
 @export var triggers_hole_1st_leave_sounds: Array[AudioStream] = []
 @export var triggers_hole_1st_inspect_sounds: Array[AudioStream] = []
+@export_group("Triggers 2nd hole encounter")
 @export var triggers_hole_2nd_inspect_sounds: Array[AudioStream] = []
+@export var triggers_hole_2nd_inspect_bg_sounds: AudioStream = null
 
 
 # Resolves the map before direct-start chunk loading so an invalid scene tree cannot leave startup retrying forever.

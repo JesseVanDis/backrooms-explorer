@@ -45,3 +45,4 @@
 ./scenes/lvl_0/voice/voice_holes_convo1_stanger_join8.flac:1798573491
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_ok_nope.flac:1798574494
 ./scenes/lvl_0/voice/voice_holes_convo1_mc_lets_move.flac:1798575015
+./scenes/lvl_0/voice/voice_holes_convo1_hole_talk.flac:1798728677

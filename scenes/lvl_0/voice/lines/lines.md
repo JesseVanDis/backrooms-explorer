@@ -24,12 +24,14 @@
 ## Lines
 
 ### holes_into2
-| Actor      | Filename       | Text                                                          | Seed |
-|------------|----------------|---------------------------------------------------------------|------|
-| MC         | holes_intro_2  | More of those holes... its... pulling me slightly towards it its... pulling me slightly towards it |      |
-| MC         | holes_intro_2  | its... pulling me slightly towards it                         |      |
-| MC         | holes_intro_2  | [pause 3s]                                                    |      |
-| MC         | holes_intro_2  | voices?                                                       |      |
+| Actor      | Filename       | Text                                  | Seed |
+|------------|----------------|---------------------------------------|------|
+| MC         | holes_intro_2  | More of those holes...                |     |
+| MC         | holes_intro_2  | its... pulling me slightly towards it |     |
+| MC         | holes_intro_2  | [pause 3s]                            |     |
+| MC         | holes_intro_2  | voices?                               |     |
+| MC         | holes_intro_2  | [yells] What is going on?             |     |
+| MC         | holes_intro_2  | [yells] Who are you?                  |     |
 
 ### holes_convo1
 
