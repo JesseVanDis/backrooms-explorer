@@ -9,9 +9,14 @@
 
 
 ## Actors
-| Actor          | ReferenceAudio           | Reference_Text                                            |
-|----------------|--------------------------|-----------------------------------------------------------|
-| Teen from hole | scenes/lvl_0/voice/voice_holes_convo1_stanger_join3.flac | Join! Jump!  |
+| Actor          | ReferenceAudio                                           | Reference_Text |
+|----------------|----------------------------------------------------------|----------------|
+| Teen from hole | scenes/lvl_0/voice/voice_holes_convo1_stanger_join3.flac | Join! Jump!    |
+| hole woman     | scenes/lvl_0/voice/reference_hole_woman.wav              |                |
+| hole man       | scenes/lvl_0/voice/reference_hole_man.wav                |                |
+
+
+
 
 
 
@@ -19,10 +24,14 @@
 ## Lines
 ### holes_convo1
 
-| Actor          | Filename      | Text                                       | Seed |
-|----------------|---------------|--------------------------------------------|------|
-| MC             | Hello_yell    | [yells] Hello? How are you!!!.... hello!!! |      |
-| MC             | Hello_whisper | [whispers]Is anybody there?                |      |
-| Teen from hole | Join1         | Come on, join me down here!                |      |      
-
+| Actor      | Filename     | Text                                                | Seed |
+|------------|--------------|-----------------------------------------------------|------|
+| MC         |              | More of those holes...                              |      |
+| MC         |              | [surprised] its... pulling me slightly towards it   |      |
+| hole woman | hole_line_1  | Did you put the washing machine on?                 |      |
+| hole man   | hole_line_2  | Yeah, about half an hour ago.                       |      |      
+| hole woman | hole_line_3  | Oh, okay. I thought I heard it earlier.             |      |
+| hole man   | hole_line_4  | That was probably the dishwasher.                   |      |
+| hole woman | hole_line_5  | Right. Do we have any clean tea towels?             |      |
+| hole man   | hole_line_6  | There's one hanging on the oven.                    |      |
 
