@@ -201,6 +201,10 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   for all aliases of both.
   A line can have several; its parts are spoken separately and joined. A line with an unknown emotion is not created, its
   existing sound is kept, and the error is shown in red at the end (exit code 1). All other lines are still created.
+- **Pauses.** `[pause 3s]` or `[pause 500ms]` adds a silence of up to 60 seconds, which `Speed` does not change. Inside a text
+  the emotion before it continues after it. A row with only a pause, with the same `Filename` as the rows around it, is used
+  instead of `line_pause` at that place and does not need an actor. A pause that is written wrong is reported like
+  an unknown emotion.
 - **Emotion model.** A Base model clones but ignores instructions, so lines with an emotion are spoken by
   `Qwen3-TTS-12Hz-1.7B-CustomVoice`, with the voice vector that the 1.7B Base model takes from the `ReferenceAudio`.
   This is not an official feature of `qwen-tts`: `generate_with_emotion` uses its internal functions, so check it when
@@ -215,12 +219,15 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   `<name>.flac.gen.conf` next to it records the complete text in `[generated]` (used by `auto_subtitle.sh`), and all
   settings of each line in `[line_1]`, `[line_2]` ...
 - **Joining lines.** Rows with the same `Filename` below the same `###` title become one sound, in the order of the
-  table, with `line_pause` seconds of silence between them (0 to 30, default 0.3). The model often adds some silence of its own
+  table, with `line_pause` seconds of silence between them (-5 to 30, default 0.3). With a negative value a line starts
+  before the one above it has ended, but never before that one starts. If the voices together get too loud, the whole sound is made softer. The model often adds some silence of its own
   at the start or end of a line, so the real pause can be longer. Changing `line_pause` makes the joined sounds again. Each row keeps its own
   actor, speed, seed and emotions. Changing one row makes the whole sound again, and a row with an unknown emotion
   skips the whole sound. Rows without a `Filename` are never joined.
-- **Creating again.** A sound is made when it or its `.conf` is missing, or when an actor, text, seed, speed, emotion or
-  description of the emotion differs from the `.conf`. The old sound is then overwritten. After changing another setting or a reference,
+- **Creating again.** A sound is made when it or its `.conf` is missing, or when an actor, the content of its
+  `ReferenceAudio` (`reference_audio_md5`), text, seed, speed, emotion or
+  description of the emotion differs from the `.conf`. The old sound is then overwritten. A `.conf` without an md5, from before it was saved, does not notice a
+  replaced recording. After changing another setting or a `Reference_Text`,
   delete the sound to make it again. A change that also changes the name gives a new file; the old one is reported,
   not removed.
 - **Protecting edited sounds.** A sound with seed `-1` on any of its lines is never created or replaced, also when its text changed

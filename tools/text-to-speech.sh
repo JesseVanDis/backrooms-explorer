@@ -33,18 +33,21 @@ show_help() {
     echo ""
     echo "Rows with the same Filename below the same ### title are joined in one sound, in the order of the"
     echo "table. The actors can be different, such as in a conversation. The line_pause setting is the silence"
-    echo "between them in seconds."
+    echo "between them in seconds. With a negative value the lines overlap."
     echo ""
     echo "An [emotion] in the text, such as '[Whisper] Is anybody there?', applies to the text after it. Its"
     echo "description is in the 'Emotions' table, where 'Yell, Yells' gives an emotion one or more aliases."
     echo "Lines with an unknown emotion are not created."
+    echo ""
+    echo "[pause 3s] or [pause 500ms] in the text adds a silence. In a row with only a pause it is used"
+    echo "instead of the line_pause, and that row does not need an actor."
     echo ""
     echo "An actor can have a Speed, such as 1.15 to speak 15% faster. The pitch stays the same."
     echo ""
     echo "The settings, emotions and actors come from $BASE_FILE. The 'Settings', 'Emotions'"
     echo "and 'Actors' in a lines.md add to or override those, for that file only."
     echo ""
-    echo "The actors, texts, seeds, speeds and emotions are saved in a <name>.flac.gen.conf next to each sound. The sound is only created"
+    echo "The actors, recordings (as md5), texts, seeds, speeds and emotions are saved in a <name>.flac.gen.conf next to each sound. The sound is only created"
     echo "again when one of those changes. After changing another setting, delete the sound to create it again."
     echo "A sound with seed -1 on any of its lines is never created or replaced, to protect a sound that was edited by hand."
     echo ""
@@ -88,7 +91,12 @@ printf '  %s\n' "${lines_files[@]}"
 command -v docker >/dev/null 2>&1 || fail "docker is not found on the machine. Please install it to continue."
 docker info >/dev/null 2>&1 || fail "docker is not running, or you are not allowed to use it."
 
-echo "Preparing the docker image (the first time downloads several GB) ..."
+# The build also runs when the image exists, to include changes of the script. That only takes a moment.
+if docker image inspect "$IMAGE" >/dev/null 2>&1; then
+    echo "Checking the docker image (already downloaded) ..."
+else
+    echo "Creating the docker image. This downloads several GB, but is only needed once ..."
+fi
 docker build --tag "$IMAGE" "$DOCKER_FOLDER" || fail "Could not build the docker image."
 
 docker_arguments=(

@@ -7,7 +7,9 @@ spec: docs/ai/systems/tooling.md
 import argparse
 import configparser
 import contextlib
+import functools
 import gc
+import hashlib
 import io
 import re
 import subprocess
@@ -40,8 +42,13 @@ MAXIMUM_SPEED = 2.0
 
 # Seconds of silence between the lines that are joined in one sound, when there is no line_pause setting.
 DEFAULT_LINE_PAUSE = "0.3"
-# A longer pause is most likely a typing mistake, such as milliseconds instead of seconds.
+# Anything outside of this range is most likely a typing mistake, such as milliseconds instead of seconds.
+# With a negative pause, a line starts before the line above it has ended.
+MINIMUM_LINE_PAUSE = -5.0
 MAXIMUM_LINE_PAUSE = 30.0
+
+# The longest [pause 3s] in a text. Longer is most likely a typing mistake too.
+MAXIMUM_PAUSE_TAG = 60.0
 
 # Used for the file name of a line that has no Filename.
 WORDS_IN_NAME = 3
@@ -73,12 +80,18 @@ class Segment(NamedTuple):
     text: str
 
 
+# A silence that is written in the text as [pause 3s].
+class Pause(NamedTuple):
+    seconds: float
+
+
 class Line(NamedTuple):
     actor: str
     text: str
-    segments: tuple[Segment, ...]
+    segments: tuple[Segment | Pause, ...]
     seed: int
     voice: Voice
+    reference_audio_md5: str
     language: str
     temperature: float
     top_p: float
@@ -222,15 +235,28 @@ def describe_emotions(emotions: dict[str, Emotion]) -> str:
     return ", ".join(f"{emotion.name} ({', '.join(names)})" if names else emotion.name for emotion, names in aliases.items()) or "none"
 
 
+# Reads 'pause 3s', 'pause 0.5s' and 'pause 500ms'. Nothing for all other tags, which are emotions.
+def to_pause(tag: str) -> Pause | None:
+    match = re.fullmatch(r"pause\s*(\d+(?:\.\d+)?)\s*(ms|s)?", actor_key(tag))
+    if not match:
+        return None
+    seconds = float(match[1]) / (1000 if match[2] == "ms" else 1)
+    return Pause(seconds) if seconds <= MAXIMUM_PAUSE_TAG else None
+
+
 # An instruction applies to everything the model says at once, so a line is split at every [emotion] and
-# the parts are spoken separately. Also returns the names that are not in an 'Emotions' table.
-def split_emotions(text: str, emotions: dict[str, Emotion]) -> tuple[tuple[Segment, ...], list[str]]:
-    segments: list[Segment] = []
+# the parts are spoken separately. A [pause 3s] splits it too, but the emotion continues after it. Also
+# returns the names that are not in an 'Emotions' table and are not a correct pause.
+def split_emotions(text: str, emotions: dict[str, Emotion]) -> tuple[tuple[Segment | Pause, ...], list[str]]:
+    segments: list[Segment | Pause] = []
     unknown_names: list[str] = []
     emotion: Emotion | None = None
     # The parts are alternately a text and the name of the emotion of the text after it.
     for index, part in enumerate(re.split(r"\[([^\]]*)\]", text)):
-        if index % 2 == 1:
+        pause = to_pause(part) if index % 2 == 1 else None
+        if pause:
+            segments.append(pause)
+        elif index % 2 == 1:
             emotion = emotions.get(actor_key(part))
             if emotion is None:
                 unknown_names.append(part)
@@ -258,8 +284,8 @@ def to_speed(value: str, description: str) -> float:
 # Checked up front, because a wrong pause would otherwise only fail after all lines are spoken.
 def to_line_pause(value: str, description: str) -> float:
     line_pause = float(to_number(value, float, description))
-    if not 0.0 <= line_pause <= MAXIMUM_LINE_PAUSE:
-        fail(f"{description} should be from 0 to {MAXIMUM_LINE_PAUSE:g} seconds, but is '{value}'.")
+    if not MINIMUM_LINE_PAUSE <= line_pause <= MAXIMUM_LINE_PAUSE:
+        fail(f"{description} should be from {MINIMUM_LINE_PAUSE:g} to {MAXIMUM_LINE_PAUSE:g} seconds, but is '{value}'.")
     return line_pause
 
 
@@ -299,19 +325,37 @@ def generated_config_file(output_file: Path) -> Path:
     return output_file.with_name(f"{output_file.name}.gen.conf")
 
 
-# The text including its emotions, to notice in the .conf file that only an emotion was changed.
+# Skips the pauses, because the model only has to speak the other parts. Empty for a line with only a pause.
+def spoken_segments(line: Line) -> list[Segment]:
+    return [part for part in line.segments if isinstance(part, Segment)]
+
+
+# The text including its emotions and pauses, to notice in the .conf file that only one of those was changed.
 def emotion_text(line: Line) -> str:
-    return " ".join(f"[{part.emotion.name}] {part.text}" if part.emotion else part.text for part in line.segments)
+    parts: list[str] = []
+    for part in line.segments:
+        if isinstance(part, Pause):
+            parts.append(f"[pause {part.seconds:g}s]")
+        else:
+            parts.append(f"[{part.emotion.name}] {part.text}" if part.emotion else part.text)
+    return " ".join(parts)
 
 
 # The descriptions are remembered too, because improving one should make its lines again.
 def emotion_instructions(line: Line) -> str:
-    return " | ".join(part.emotion.description for part in line.segments if part.emotion)
+    return " | ".join(part.emotion.description for part in spoken_segments(line) if part.emotion)
 
 
 # Decides which model speaks the line. One model speaks the whole line, so the voice stays the same in it.
 def has_emotion(line: Line) -> bool:
-    return any(part.emotion for part in line.segments)
+    return any(part.emotion for part in spoken_segments(line))
+
+
+# Shows whether a recording was replaced by another one with the same name. Remembered while the script
+# runs, because many lines use the same recording.
+@functools.lru_cache(maxsize=None)
+def md5_of_file(file: Path) -> str:
+    return hashlib.md5(file.read_bytes(), usedforsecurity=False).hexdigest()
 
 
 # Everything that makes a sound again when it is changed. Written to and compared with the .conf file by
@@ -323,6 +367,7 @@ def compared_settings(line: Line) -> dict[str, str]:
         "seed": str(line.seed),
         "speed": str(line.voice.speed),
         "emotion_instructions": emotion_instructions(line),
+        "reference_audio_md5": line.reference_audio_md5,
     }
 
 
@@ -344,7 +389,8 @@ def is_up_to_date(sound: Sound) -> bool:
     # Also notices that a line was added, removed or moved.
     expected_sections = ["generated"] + [f"line_{number}" for number in range(1, len(sound.lines) + 1)]
     return config.sections() == expected_sections and all(
-        config.get(section, name, fallback=None) == value
+        # Sounds from before the md5 was saved are kept, as it is unknown which recording these were made from.
+        config.get(section, name, fallback=value if name == "reference_audio_md5" else None) == value
         for section, line in zip(expected_sections[1:], sound.lines)
         for name, value in compared_settings(line).items()
     )
@@ -355,7 +401,7 @@ def is_up_to_date(sound: Sound) -> bool:
 def write_generated_config(sound: Sound, model_name: str, duration: float) -> None:
     config = configparser.ConfigParser(interpolation=None)
     config["generated"] = {
-        "text": " ".join(line.text for line in sound.lines),
+        "text": " ".join(line.text for line in sound.lines if line.text),
         "line_pause": str(sound.line_pause),
         "duration_seconds": f"{duration:.2f}",
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -370,7 +416,7 @@ def write_generated_config(sound: Sound, model_name: str, duration: float) -> No
             "model": f"{EMOTION_MODEL} with the voice from {model_name}" if has_emotion(line) else model_name,
         }
     with generated_config_file(sound.output_file).open("w", encoding="utf-8") as file:
-        file.write("# Written by tools/text-to-speech.sh. The sound is made again when an actor, text, seed, speed, emotion or line_pause changes.\n")
+        file.write("# Written by tools/text-to-speech.sh. The sound is made again when an actor, recording, text, seed, speed, emotion or line_pause changes.\n")
         config.write(file)
 
 
@@ -418,7 +464,7 @@ def read_sounds(lines_file: Path, base_file: Path) -> tuple[list[Sound], list[Pa
     errors: list[str] = []
     # Includes every Filename, so a line without one is never mixed into the sound of another line.
     used_names = protected_names | {base_name_of(row, file_prefix) for row, _ in rows if chosen_name_of(row)}
-    seen: set[tuple[str, str, tuple[Segment, ...], int]] = set()
+    seen: set[tuple[str, str, tuple[Segment | Pause, ...], int]] = set()
     for row, seed in rows:
         base_name = base_name_of(row, file_prefix)
         # One protected line protects the whole file, because an edited file can not be made again in parts.
@@ -428,13 +474,15 @@ def read_sounds(lines_file: Path, base_file: Path) -> tuple[list[Sound], list[Pa
         actor = clean_text(row.cells["actor"])
         text = clean_text(row.cells["text"])
         segments, unknown_names = split_emotions(row.cells["text"], emotions)
-        if not text:
+        if not segments and not unknown_names:
             print(f"Warning: {place}: no text to speak, skipping it.")
             continue
-        if actor_key(actor) not in actors:
+        # A row with only a pause does not need an actor.
+        if text and actor_key(actor) not in actors:
             fail(f"{place}: actor '{actor}' has no ReferenceAudio in the Actors of {base_file.name} or {lines_file.name}.")
-        voice = actors[actor_key(actor)]
-        if not Path(voice.reference_audio).is_file():
+        # Without a voice when nothing is spoken, so changing that actor does not make the sound again.
+        voice = actors[actor_key(actor)] if text else Voice("", "", 1.0)
+        if text and not Path(voice.reference_audio).is_file():
             fail(f"{place}: the ReferenceAudio of '{actor}' does not exist in the project: {voice.reference_audio}")
         # Numbering these would be a guess about which of the two files was edited.
         if base_name in protected_names:
@@ -453,14 +501,18 @@ def read_sounds(lines_file: Path, base_file: Path) -> tuple[list[Sound], list[Pa
         if unknown_names:
             skipped_files.append(output_file)
             for name in unknown_names:
+                if actor_key(name).startswith("pause"):
+                    errors.append(f"{place}: [{name}] is not a correct pause, so {output_file.name} is not created. Write it as [pause 3s] or [pause 500ms], up to {MAXIMUM_PAUSE_TAG:g} seconds.")
+                    continue
                 errors.append(f"{place}: emotion [{name}] does not exist, so {output_file.name} is not created. Known emotions: {describe_emotions(emotions)}.")
             continue
         lines_of_file.setdefault(output_file, []).append(Line(
-            actor=actor,
+            actor=actor if text else "",
             text=text,
             segments=segments,
             seed=seed,
             voice=voice,
+            reference_audio_md5=md5_of_file(Path(voice.reference_audio)) if text else "",
             language=settings.get("language", "Auto"),
             temperature=temperature,
             top_p=top_p,
@@ -468,7 +520,14 @@ def read_sounds(lines_file: Path, base_file: Path) -> tuple[list[Sound], list[Pa
     if not rows:
         print(f"Warning: {lines_file} has no lines below a '## Lines' header.")
     # A sound with one wrong line is skipped completely, as it would otherwise miss a part.
-    sounds = [Sound(file, tuple(lines), line_pause) for file, lines in lines_of_file.items() if file not in skipped_files]
+    sounds: list[Sound] = []
+    for file, lines in lines_of_file.items():
+        if file in skipped_files:
+            continue
+        if not any(line.text for line in lines):
+            print(f"Warning: {file} would only have a pause, skipping it. Give the pause the same Filename as the lines around it.")
+            continue
+        sounds.append(Sound(file, tuple(lines), line_pause))
     return sounds, protected_files, list(dict.fromkeys(skipped_files)), errors
 
 
@@ -492,13 +551,30 @@ def import_qwen_model() -> type:
     return Qwen3TTSModel
 
 
+# Only looks at the two big files, as this is only used to show whether a download is going to happen.
+def is_downloaded(model_name: str) -> bool:
+    from huggingface_hub import try_to_load_from_cache
+
+    return all(
+        isinstance(try_to_load_from_cache(model_name, file, revision=MODEL_REVISIONS.get(model_name)), str)
+        for file in ("model.safetensors", "speech_tokenizer/model.safetensors")
+    )
+
+
 # Shared by the Base model and the model for emotions, so both are pinned and loaded the same way.
 def load_model(qwen_model: type, model_name: str) -> object:
     import torch
     from huggingface_hub import snapshot_download
+    from huggingface_hub.utils import disable_progress_bars, enable_progress_bars
 
     has_gpu = torch.cuda.is_available()
-    print(f"Loading {model_name} (downloaded on the first run) ...")
+    # The progress bar also appears when there is nothing to download, which looks like a new download.
+    if is_downloaded(model_name):
+        disable_progress_bars()
+        print(f"Loading {model_name} (already downloaded) ...")
+    else:
+        enable_progress_bars()
+        print(f"Downloading {model_name}, several GB. This is only needed once ...")
     if model_name not in MODEL_REVISIONS:
         print(f"Warning: {model_name} has no fixed version in synthesize.py, using the latest one.")
     # Downloaded separately, so the fixed version applies to every part of the model. An exact version
@@ -557,19 +633,62 @@ def change_speed(wave: object, sample_rate: int, speed: float) -> object:
     return numpy.frombuffer(result.stdout, dtype=numpy.float32)
 
 
-# Joins the lines of a sound, with a short silence so the actors do not interrupt each other. Writes the
-# sound and its .conf file in an order that never leaves a wrong combination behind.
-def save_sound(sound: Sound, waves: list[object], sample_rate: int, model_name: str) -> None:
+# Joins the lines of a sound, each with its own pause before it. A negative pause lets the actors interrupt
+# each other, so the lines are added together at their own position instead of being placed after each other.
+def join_waves(waves: list[object], pauses: list[float], end_pause: float, sample_rate: int) -> object:
     import numpy
+
+    starts: list[int] = []
+    previous_start = 0
+    previous_end = 0
+    for wave, pause in zip(waves, pauses):
+        # Never before the start of the line above it, because short lines would then change order.
+        previous_start = max(previous_start, previous_end + round(pause * sample_rate))
+        previous_end = previous_start + len(wave)
+        starts.append(previous_start)
+    length = max(start + len(wave) for start, wave in zip(starts, waves)) + round(end_pause * sample_rate)
+    joined = numpy.zeros(length, dtype=numpy.float32)
+    for start, wave in zip(starts, waves):
+        joined[start:start + len(wave)] += wave
+    # Two voices at once can be louder than a sound file allows, which would be heard as crackling.
+    return joined / max(1.0, float(numpy.abs(joined).max()))
+
+
+# Gives the pause before each spoken line, and the one after the last line. A row with only a [pause 3s]
+# replaces the line_pause, so the silence is exactly as long as what is written there.
+def pauses_of(sound: Sound) -> tuple[list[float], float]:
+    pauses: list[float] = []
+    written_pause: float | None = None
+    for line in sound.lines:
+        if line.text:
+            line_pause = sound.line_pause if pauses else 0.0
+            pauses.append(line_pause if written_pause is None else written_pause)
+            written_pause = None
+        else:
+            written_pause = (written_pause or 0.0) + sum(part.seconds for part in line.segments)
+    return pauses, written_pause or 0.0
+
+
+# Joins the parts of one line. The speed only changes the spoken parts, so a pause keeps its length.
+def make_line_wave(line: Line, spoken_waves: list[object], sample_rate: int) -> object:
+    import numpy
+
+    remaining_waves = iter(spoken_waves)
+    parts: list[object] = []
+    for part in line.segments:
+        if isinstance(part, Pause):
+            parts.append(numpy.zeros(round(part.seconds * sample_rate), dtype=numpy.float32))
+        else:
+            parts.append(change_speed(next(remaining_waves), sample_rate, line.voice.speed))
+    return numpy.concatenate(parts)
+
+
+# Writes the sound and its .conf file in an order that never leaves a wrong combination behind.
+def save_sound(sound: Sound, waves: list[object], sample_rate: int, model_name: str) -> None:
     import soundfile
 
-    silence = numpy.zeros(int(sound.line_pause * sample_rate), dtype=numpy.float32)
-    parts: list[object] = []
-    for line, wave in zip(sound.lines, waves):
-        if parts:
-            parts.append(silence)
-        parts.append(change_speed(wave, sample_rate, line.voice.speed))
-    complete_wave = numpy.concatenate(parts)
+    pauses, end_pause = pauses_of(sound)
+    complete_wave = join_waves(waves, pauses, end_pause, sample_rate)
     # Renamed when complete, because a half written file would count as finished on the next run.
     partial_file = sound.output_file.with_suffix(".partial")
     soundfile.write(partial_file, complete_wave, sample_rate, format="FLAC")
@@ -589,12 +708,11 @@ def warn_if_cut_off(wave: object, sample_rate: int, token_limit: int) -> None:
 
 # The heavy imports are in here, so mistakes in the .md files are reported immediately.
 def synthesize(sounds: list[Sound], model_name: str) -> None:
-    import numpy
     import torch
 
     # All lines of one model are spoken after each other, because loading a model takes long. The lines of
     # one sound can need both models, so its waves are kept until the last one is there.
-    places = [(sound, index) for sound in sounds for index in range(len(sound.lines))]
+    places = [(sound, index) for sound in sounds for index, line in enumerate(sound.lines) if line.text]
     plain_places = [(sound, index) for sound, index in places if not has_emotion(sound.lines[index])]
     emotion_places = [(sound, index) for sound, index in places if has_emotion(sound.lines[index])]
     waves_of_file: dict[Path, dict[int, object]] = {sound.output_file: {} for sound in sounds}
@@ -603,8 +721,8 @@ def synthesize(sounds: list[Sound], model_name: str) -> None:
     def add_wave(sound: Sound, index: int, wave: object, sample_rate: int) -> None:
         waves = waves_of_file[sound.output_file]
         waves[index] = wave
-        if len(waves) == len(sound.lines):
-            save_sound(sound, [waves[number] for number in range(len(sound.lines))], sample_rate, model_name)
+        if len(waves) == sum(1 for line in sound.lines if line.text):
+            save_sound(sound, [waves[number] for number in sorted(waves)], sample_rate, model_name)
             waves.clear()
 
     # The voice of a 0.6B model has another size, which the 1.7B model for emotions can not use.
@@ -628,20 +746,23 @@ def synthesize(sounds: list[Sound], model_name: str) -> None:
 
     for number, (sound, index) in enumerate(plain_places, start=1):
         line = sound.lines[index]
-        print(f"[{number}/{len(places)}] {line.actor}: {line.text}")
+        print(f"[{number}/{len(places)}] {line.actor}: {emotion_text(line)}")
         # Set per line, so a line does not depend on the lines before it.
         torch.manual_seed(line.seed)
-        token_limit = maximum_tokens(line.text)
-        waves, sample_rate = model.generate_voice_clone(
-            text=line.text,
-            language=line.language,
-            voice_clone_prompt=prompts[line.voice],
-            max_new_tokens=token_limit,
-            temperature=line.temperature,
-            top_p=line.top_p,
-        )
-        warn_if_cut_off(waves[0], sample_rate, token_limit)
-        add_wave(sound, index, waves[0], sample_rate)
+        parts: list[object] = []
+        for segment in spoken_segments(line):
+            token_limit = maximum_tokens(segment.text)
+            waves, sample_rate = model.generate_voice_clone(
+                text=segment.text,
+                language=line.language,
+                voice_clone_prompt=prompts[line.voice],
+                max_new_tokens=token_limit,
+                temperature=line.temperature,
+                top_p=line.top_p,
+            )
+            warn_if_cut_off(waves[0], sample_rate, token_limit)
+            parts.append(waves[0])
+        add_wave(sound, index, make_line_wave(line, parts, sample_rate), sample_rate)
 
     if not emotion_places:
         return
@@ -654,15 +775,15 @@ def synthesize(sounds: list[Sound], model_name: str) -> None:
         line = sound.lines[index]
         print(f"[{number}/{len(places)}] {line.actor}: {emotion_text(line)}")
         torch.manual_seed(line.seed)
-        parts: list[object] = []
-        for segment in line.segments:
+        parts = []
+        for segment in spoken_segments(line):
             token_limit = maximum_tokens(segment.text)
             wave, sample_rate = generate_with_emotion(
                 model, segment, prompts[line.voice][0].ref_spk_embedding, line, token_limit
             )
             warn_if_cut_off(wave, sample_rate, token_limit)
             parts.append(wave)
-        add_wave(sound, index, numpy.concatenate(parts), sample_rate)
+        add_wave(sound, index, make_line_wave(line, parts, sample_rate), sample_rate)
 
 
 # Shown last and in red, because between the other output it is easy to miss. The color is left out when

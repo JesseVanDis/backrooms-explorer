@@ -10,7 +10,7 @@ Sections 'Settings', 'Actors', and 'Lines' is actually read by text-to-speech.sh
 | default_top_p       | 1.0     |
 | default_seed        | 1       |
 | file_prefix         | voice_  |
-| line_pause          | 0.0     |
+| line_pause          | -0.2    |
 
 
 ## Emotions
