@@ -183,14 +183,16 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   |---------------|----------------------------------------------|-----------|----------------------------------|
   | `## Settings` | `Setting`, `Value`                           | defaults  | optional, overrides per setting  |
   | `## Emotions` | `Emotion`, `Description`                     | defaults  | optional, adds or overrides      |
-  | `## Actors`   | `Actor`, `ReferenceAudio`, `Reference_Text`  | defaults  | optional, overrides per actor    |
+  | `## Actors`   | `Actor`, `ReferenceAudio`, `Reference_Text`, optional `Speed` | defaults  | optional, overrides per actor    |
   | `## Lines`    | `Actor`, `Text`, optional `Filename`, `Seed` | ignored   | the lines to speak               |
 
 - **Settings.** `tools/text-to-speech/base.md` holds the defaults: `language`, `default_temperature`,
   `default_top_p`, `default_seed` and `file_prefix`. An empty value does not override. An empty `Seed` uses `default_seed`.
 - **Actors.** `ReferenceAudio` is relative to the project root, ideally 3 seconds or more of only that
-  voice. `Reference_Text` is exactly what is said in it. An overriding row replaces both. The emotion of
+  voice. `Reference_Text` is exactly what is said in it. An overriding row replaces everything, including the speed. The emotion of
   the recording carries over to the result, mostly for lines without an `[emotion]`.
+- **Speed.** An actor with `Speed` `1.15` speaks 15% faster, and `0.9` slower. Empty is `1`, and 0.5 to 2 is
+  allowed. `sox` changes the finished sound without changing the pitch, so it also works with an `[emotion]`.
 - **Text.** Markdown markup is removed.
 - **Emotions.** `[Whisper] Is anybody there?` speaks the text after the tag with the description of `Whisper` as
   the instruction. Capitals do not matter. Aliases are separated by commas in the `Emotion` column, such as
@@ -212,7 +214,7 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   case with underscores, and `_2`, `_3` ... is added when two lines would get the same name.
   `<name>.flac.gen.conf` next to it records the text, seed and all other
   settings that were used.
-- **Creating again.** A sound is made when it or its `.conf` is missing, or when the text, seed, emotion or
+- **Creating again.** A sound is made when it or its `.conf` is missing, or when the text, seed, speed, emotion or
   description of the emotion differs from the `.conf`. The old sound is then overwritten. After changing another setting or a reference,
   delete the sound to make it again. A change that also changes the name gives a new file; the old one is reported,
   not removed.

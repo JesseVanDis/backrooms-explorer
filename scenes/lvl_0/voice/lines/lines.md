@@ -9,11 +9,11 @@
 
 
 ## Actors
-| Actor          | ReferenceAudio                                           | Reference_Text |
-|----------------|----------------------------------------------------------|----------------|
-| Teen from hole | scenes/lvl_0/voice/voice_holes_convo1_stanger_join3.flac | Join! Jump!    |
-| hole woman     | scenes/lvl_0/voice/reference_hole_woman.wav              |                |
-| hole man       | scenes/lvl_0/voice/reference_hole_man.wav                |                |
+| Actor          | ReferenceAudio                                           | Reference_Text | Speed |
+|----------------|----------------------------------------------------------|----------------|-------|
+| Teen from hole | scenes/lvl_0/voice/voice_holes_convo1_stanger_join3.flac | Join! Jump!    |       |
+| hole woman     | scenes/lvl_0/voice/reference_hole_woman.wav              |                | 1.0   |
+| hole man       | scenes/lvl_0/voice/reference_hole_man.wav                |                | 1.2   |
 
 
 

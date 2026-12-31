@@ -10,6 +10,7 @@ import contextlib
 import gc
 import io
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -33,6 +34,10 @@ EXIT_CODE_UNKNOWN_EMOTION = 3
 # This seed marks a sound that was edited by hand, which must never be replaced.
 PROTECTED_SEED = -1
 
+# Outside of this range a voice does not sound natural anymore, so it is most likely a typing mistake.
+MINIMUM_SPEED = 0.5
+MAXIMUM_SPEED = 2.0
+
 # Used for the file name of a line that has no Filename.
 WORDS_IN_NAME = 3
 
@@ -49,6 +54,7 @@ class Row(NamedTuple):
 class Voice(NamedTuple):
     reference_audio: str
     reference_text: str
+    speed: float
 
 
 class Emotion(NamedTuple):
@@ -156,10 +162,15 @@ def read_settings(markdown_file: Path) -> dict[str, str]:
 
 
 # Rows without a recording are left out, so these do not override the actor of base.md. The recording
-# and its text always come from the same row, because the text has to match what is said in it.
+# and its text always come from the same row, because the text has to match what is said in it. The speed
+# comes from that row too, because it depends on how fast the recording is.
 def read_actors(markdown_file: Path) -> dict[str, Voice]:
     return {
-        actor_key(row.cells["actor"]): Voice(row.cells["referenceaudio"].strip("`"), row.cells["referencetext"])
+        actor_key(row.cells["actor"]): Voice(
+            row.cells["referenceaudio"].strip("`"),
+            row.cells["referencetext"],
+            to_speed(row.cells.get("speed", ""), f"{markdown_file}:{row.line_number}: the speed"),
+        )
         for row in read_section(markdown_file, "Actors", ["Actor", "ReferenceAudio", "Reference_Text"])
         if row.cells["referenceaudio"]
     }
@@ -225,6 +236,14 @@ def to_number(value: str, number_type: type, description: str) -> int | float:
         fail(f"{description} should be a number, but is '{value}'.")
 
 
+# The Speed column is optional, so an actor without a speed keeps the speed of the model.
+def to_speed(value: str, description: str) -> float:
+    speed = float(to_number(value or "1", float, description))
+    if not MINIMUM_SPEED <= speed <= MAXIMUM_SPEED:
+        fail(f"{description} should be from {MINIMUM_SPEED} to {MAXIMUM_SPEED}, where 1 is normal, but is '{value}'.")
+    return speed
+
+
 # Makes a part of a file name safe, and joins the parts the same with or without a '_' at the end.
 def name_part(text: str) -> str:
     return re.sub(r"[\W_]+", "_", text.lower().replace("'", "").replace("\u2019", "")).strip("_")
@@ -288,12 +307,13 @@ def is_up_to_date(job: Job) -> bool:
     return (
         config.get("generated", "text", fallback=None) == job.text
         and config.get("generated", "seed", fallback=None) == str(job.seed)
+        and config.get("generated", "speed", fallback="1.0") == str(job.voice.speed)
         and config.get("generated", "emotion_text", fallback="") == emotion_text(job)
         and config.get("generated", "emotion_instructions", fallback="") == emotion_instructions(job)
     )
 
 
-# Only the text, seed and emotions are compared later. The rest is there to be able to make the same sound again.
+# Only the text, seed, speed and emotions are compared later. The rest is there to be able to make the same sound again.
 def write_generated_config(job: Job, model_name: str, duration: float) -> None:
     config = configparser.ConfigParser(interpolation=None)
     config["generated"] = {
@@ -303,6 +323,7 @@ def write_generated_config(job: Job, model_name: str, duration: float) -> None:
         "language": job.language,
         "temperature": str(job.temperature),
         "top_p": str(job.top_p),
+        "speed": str(job.voice.speed),
         "reference_audio": job.voice.reference_audio,
         "reference_text": job.voice.reference_text,
         "model": model_name,
@@ -313,7 +334,7 @@ def write_generated_config(job: Job, model_name: str, duration: float) -> None:
         config["generated"]["emotion_text"] = emotion_text(job)
         config["generated"]["emotion_instructions"] = emotion_instructions(job)
     with generated_config_file(job.output_file).open("w", encoding="utf-8") as file:
-        file.write("# Written by tools/text-to-speech.sh. The sound is made again when the text, seed or emotion changes.\n")
+        file.write("# Written by tools/text-to-speech.sh. The sound is made again when the text, seed, speed or emotion changes.\n")
         config.write(file)
 
 
@@ -471,10 +492,30 @@ def generate_with_emotion(model: object, segment: Segment, speaker: object, job:
     return waves[0], sample_rate
 
 
+# The model has no reliable setting for speed, so the finished sound is changed instead. sox keeps the pitch
+# the same, where playing it faster would also make the voice higher.
+def change_speed(wave: object, sample_rate: int, speed: float) -> object:
+    import numpy
+
+    if speed == 1.0:
+        return wave
+    sound_format = ["-t", "f32", "-r", str(sample_rate), "-c", "1"]
+    # -s selects the settings of sox that are meant for speech.
+    result = subprocess.run(
+        ["sox", *sound_format, "-", *sound_format, "-", "tempo", "-s", str(speed)],
+        input=numpy.asarray(wave, dtype=numpy.float32).tobytes(),
+        capture_output=True,
+    )
+    if result.returncode != 0 or not result.stdout:
+        fail(f"sox could not change the speed: {result.stderr.decode(errors='replace').strip()}")
+    return numpy.frombuffer(result.stdout, dtype=numpy.float32)
+
+
 # Writes the sound and its .conf file in an order that never leaves a wrong combination behind.
 def save_sound(job: Job, wave: object, sample_rate: int, model_name: str) -> None:
     import soundfile
 
+    wave = change_speed(wave, sample_rate, job.voice.speed)
     # Renamed when complete, because a half written file would count as finished on the next run.
     partial_file = job.output_file.with_suffix(".partial")
     soundfile.write(partial_file, wave, sample_rate, format="FLAC")
