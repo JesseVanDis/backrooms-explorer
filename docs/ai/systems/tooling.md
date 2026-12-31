@@ -187,7 +187,7 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   | `## Lines`    | `Actor`, `Text`, optional `Filename`, `Seed` | ignored   | the lines to speak               |
 
 - **Settings.** `tools/text-to-speech/base.md` holds the defaults: `language`, `default_temperature`,
-  `default_top_p`, `default_seed` and `file_prefix`. An empty value does not override. An empty `Seed` uses `default_seed`.
+  `default_top_p`, `default_seed`, `file_prefix` and `line_pause`. An empty value does not override. An empty `Seed` uses `default_seed`.
 - **Actors.** `ReferenceAudio` is relative to the project root, ideally 3 seconds or more of only that
   voice. `Reference_Text` is exactly what is said in it. An overriding row replaces everything, including the speed. The emotion of
   the recording carries over to the result, mostly for lines without an `[emotion]`.
@@ -208,17 +208,22 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   well; try another seed or description. `Reference_Text` is not used for these lines.
   Measured with the voice of MC and 5 seeds: a shout instruction raises the pitch clearly, but a whisper instruction
   gives a normal, voiced sound. For a real whisper, add an actor with a whispered `ReferenceAudio` and use no `[emotion]`.
-- **Output.** `<file_prefix>_<### title>_<actor>_<Filename>.flac` next to the `lines.md`, for example
-  `voice_holes_convo1_mc_hello1.flac`. Without a `Filename`, the first 3 words of the text are used. The
+- **Output.** `<file_prefix>_<### title>_<Filename>.flac` next to the `lines.md`, for example
+  `voice_holes_convo1_hello1.flac`. The actor is not in the name. Without a `Filename`, the first 3 words of the text are used. The
   `###` title is the last one above the table, inside `## Lines`, and is optional. Names are made lower
-  case with underscores, and `_2`, `_3` ... is added when two lines would get the same name.
-  `<name>.flac.gen.conf` next to it records the text, seed and all other
-  settings that were used.
-- **Creating again.** A sound is made when it or its `.conf` is missing, or when the text, seed, speed, emotion or
+  case with underscores, and `_2`, `_3` ... is added when two lines without a `Filename` would get the same name.
+  `<name>.flac.gen.conf` next to it records the complete text in `[generated]` (used by `auto_subtitle.sh`), and all
+  settings of each line in `[line_1]`, `[line_2]` ...
+- **Joining lines.** Rows with the same `Filename` below the same `###` title become one sound, in the order of the
+  table, with `line_pause` seconds of silence between them (0 to 30, default 0.3). The model often adds some silence of its own
+  at the start or end of a line, so the real pause can be longer. Changing `line_pause` makes the joined sounds again. Each row keeps its own
+  actor, speed, seed and emotions. Changing one row makes the whole sound again, and a row with an unknown emotion
+  skips the whole sound. Rows without a `Filename` are never joined.
+- **Creating again.** A sound is made when it or its `.conf` is missing, or when an actor, text, seed, speed, emotion or
   description of the emotion differs from the `.conf`. The old sound is then overwritten. After changing another setting or a reference,
   delete the sound to make it again. A change that also changes the name gives a new file; the old one is reported,
   not removed.
-- **Protecting edited sounds.** A line with seed `-1` is never created or replaced, also when its text changed
+- **Protecting edited sounds.** A sound with seed `-1` on any of its lines is never created or replaced, also when its text changed
   or its `.conf` is missing. Its file is found by name, so give it a `Filename` to keep the name the same when
   the text changes. The tool stops when another line would get the same name.
 - **Use in the game.** Copy the sound to a `voice/` folder and run `tools/parse.sh`.

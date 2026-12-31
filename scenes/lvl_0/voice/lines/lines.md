@@ -24,14 +24,14 @@
 ## Lines
 ### holes_convo1
 
-| Actor      | Filename     | Text                                                | Seed |
-|------------|--------------|-----------------------------------------------------|------|
-| MC         |              | More of those holes...                              |      |
-| MC         |              | [surprised] its... pulling me slightly towards it   |      |
-| hole woman | hole_line_1  | Did you put the washing machine on?                 |      |
-| hole man   | hole_line_2  | Yeah, about half an hour ago.                       |      |      
-| hole woman | hole_line_3  | Oh, okay. I thought I heard it earlier.             |      |
-| hole man   | hole_line_4  | That was probably the dishwasher.                   |      |
-| hole woman | hole_line_5  | Right. Do we have any clean tea towels?             |      |
-| hole man   | hole_line_6  | There's one hanging on the oven.                    |      |
+| Actor      | Filename    | Text                                                | Seed |
+|------------|-------------|-----------------------------------------------------|------|
+| MC         |             | More of those holes...                              |      |
+| MC         |             | [surprised] its... pulling me slightly towards it   |      |
+| hole woman | hole_talk   | Did you put the washing machine on?                 |      |
+| hole man   | hole_talk   | Yeah, about half an hour ago.                       |      |      
+| hole woman | hole_talk   | Oh, okay. I thought I heard it earlier.             |      |
+| hole man   | hole_talk   | That was probably the dishwasher.                   |      |
+| hole woman | hole_talk   | Right. Do we have any clean tea towels?             |      |
+| hole man   | hole_talk   | There's one hanging on the oven.                    |      |
 
