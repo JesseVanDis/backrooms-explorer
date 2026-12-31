@@ -7,6 +7,8 @@
 set -uo pipefail
 
 readonly MODEL="${TTS_MODEL:-Qwen/Qwen3-TTS-12Hz-1.7B-Base}"
+# The same number as in synthesize.py.
+readonly EXIT_CODE_UNKNOWN_EMOTION=3
 readonly IMAGE="backrooms-text-to-speech"
 readonly MODEL_VOLUME="backrooms-text-to-speech-models"
 PROJECT_FOLDER="$(realpath "$(dirname "$0")/..")"
@@ -29,16 +31,20 @@ show_help() {
     echo "This creates voice_holes_convo1_mc_more_of_those.flac: the file_prefix setting, the ### title, the"
     echo "actor, and the Filename or else the first 3 words. The ### title, Filename and Seed are optional."
     echo ""
-    echo "The settings and actors come from $BASE_FILE. The 'Settings' and 'Actors' in"
-    echo "a lines.md override those, for that file only."
+    echo "An [emotion] in the text, such as '[Whisper] Is anybody there?', applies to the text after it. Its"
+    echo "description is in the 'Emotions' table, where 'Yell, Yells' gives an emotion one or more aliases."
+    echo "Lines with an unknown emotion are not created."
     echo ""
-    echo "The text and seed are saved in a <name>.flac.gen.conf next to each sound. The sound is only created"
+    echo "The settings, emotions and actors come from $BASE_FILE. The 'Settings', 'Emotions'"
+    echo "and 'Actors' in a lines.md add to or override those, for that file only."
+    echo ""
+    echo "The text, seed and emotions are saved in a <name>.flac.gen.conf next to each sound. The sound is only created"
     echo "again when one of those changes. After changing another setting, delete the sound to create it again."
     echo "A line with seed -1 is never created or replaced, to protect a sound that was edited by hand."
     echo ""
     echo "Environment:"
     echo "  TTS_MODEL     Qwen3-TTS Base model (default: Qwen/Qwen3-TTS-12Hz-1.7B-Base)."
-    echo "                Qwen/Qwen3-TTS-12Hz-0.6B-Base needs less memory."
+    echo "                Qwen/Qwen3-TTS-12Hz-0.6B-Base needs less memory, but can not be used with emotions."
 }
 
 # Keeps every fatal error in one format, on stderr.
@@ -97,5 +103,8 @@ done
 source tools/docker_gpu.sh || fail "Could not read tools/docker_gpu.sh."
 add_gpu_arguments
 
-docker run "${docker_arguments[@]}" "$IMAGE" --base "$BASE_FILE" --model "$MODEL" -- "${lines_files[@]}" \
-    || fail "Could not create the speech."
+docker run "${docker_arguments[@]}" "$IMAGE" --base "$BASE_FILE" --model "$MODEL" -- "${lines_files[@]}"
+exit_code=$?
+# Unknown emotions are already reported in red, as the last output. Another error below it would hide that.
+[ "$exit_code" -eq "$EXIT_CODE_UNKNOWN_EMOTION" ] && exit 1
+[ "$exit_code" -eq 0 ] || fail "Could not create the speech."

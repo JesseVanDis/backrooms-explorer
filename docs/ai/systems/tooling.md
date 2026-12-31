@@ -182,6 +182,7 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   | Header        | Columns                                      | `base.md` | `lines.md`                       |
   |---------------|----------------------------------------------|-----------|----------------------------------|
   | `## Settings` | `Setting`, `Value`                           | defaults  | optional, overrides per setting  |
+  | `## Emotions` | `Emotion`, `Description`                     | defaults  | optional, adds or overrides      |
   | `## Actors`   | `Actor`, `ReferenceAudio`, `Reference_Text`  | defaults  | optional, overrides per actor    |
   | `## Lines`    | `Actor`, `Text`, optional `Filename`, `Seed` | ignored   | the lines to speak               |
 
@@ -189,16 +190,30 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   `default_top_p`, `default_seed` and `file_prefix`. An empty value does not override. An empty `Seed` uses `default_seed`.
 - **Actors.** `ReferenceAudio` is relative to the project root, ideally 3 seconds or more of only that
   voice. `Reference_Text` is exactly what is said in it. An overriding row replaces both. The emotion of
-  the recording carries over to the result.
-- **Text.** Markdown markup and `[tags]` are removed, because a cloned Qwen voice has no instruction control.
+  the recording carries over to the result, mostly for lines without an `[emotion]`.
+- **Text.** Markdown markup is removed.
+- **Emotions.** `[Whisper] Is anybody there?` speaks the text after the tag with the description of `Whisper` as
+  the instruction. Capitals do not matter. Aliases are separated by commas in the `Emotion` column, such as
+  `Yell, Yells, Shout`: the first is the real name, and changing a tag to another alias does not make the sound again.
+  A name can be used only once per file. An emotion in `lines.md` replaces the one in `base.md` that shares any name with it,
+  for all aliases of both.
+  A line can have several; its parts are spoken separately and joined. A line with an unknown emotion is not created, its
+  existing sound is kept, and the error is shown in red at the end (exit code 1). All other lines are still created.
+- **Emotion model.** A Base model clones but ignores instructions, so lines with an emotion are spoken by
+  `Qwen3-TTS-12Hz-1.7B-CustomVoice`, with the voice vector that the 1.7B Base model takes from the `ReferenceAudio`.
+  This is not an official feature of `qwen-tts`: `generate_with_emotion` uses its internal functions, so check it when
+  updating. The voice can resemble the actor less than in a line without an emotion, and an instruction is not always followed
+  well; try another seed or description. `Reference_Text` is not used for these lines.
+  Measured with the voice of MC and 5 seeds: a shout instruction raises the pitch clearly, but a whisper instruction
+  gives a normal, voiced sound. For a real whisper, add an actor with a whispered `ReferenceAudio` and use no `[emotion]`.
 - **Output.** `<file_prefix>_<### title>_<actor>_<Filename>.flac` next to the `lines.md`, for example
   `voice_holes_convo1_mc_hello1.flac`. Without a `Filename`, the first 3 words of the text are used. The
   `###` title is the last one above the table, inside `## Lines`, and is optional. Names are made lower
   case with underscores, and `_2`, `_3` ... is added when two lines would get the same name.
   `<name>.flac.gen.conf` next to it records the text, seed and all other
   settings that were used.
-- **Creating again.** A sound is made when it or its `.conf` is missing, or when the text or seed differs
-  from the `.conf`. The old sound is then overwritten. After changing another setting or a reference,
+- **Creating again.** A sound is made when it or its `.conf` is missing, or when the text, seed, emotion or
+  description of the emotion differs from the `.conf`. The old sound is then overwritten. After changing another setting or a reference,
   delete the sound to make it again. A change that also changes the name gives a new file; the old one is reported,
   not removed.
 - **Protecting edited sounds.** A line with seed `-1` is never created or replaced, also when its text changed
@@ -217,7 +232,7 @@ tools/text-to-speech.sh [FOLDER]    # only the ones in this folder
   libraries to the container itself, so the
   NVIDIA container toolkit is not needed. Without an NVIDIA GPU it runs on the CPU, which is much slower.
 - **Environment.** `TTS_MODEL` selects another Base model (default `Qwen/Qwen3-TTS-12Hz-1.7B-Base`, the
-  `0.6B` one needs less memory).
+  `0.6B` one needs less memory, but does not work with emotions).
 
 ## 4. Building
 

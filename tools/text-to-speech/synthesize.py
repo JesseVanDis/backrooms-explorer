@@ -7,6 +7,7 @@ spec: docs/ai/systems/tooling.md
 import argparse
 import configparser
 import contextlib
+import gc
 import io
 import re
 import sys
@@ -20,7 +21,14 @@ KNOWN_SETTINGS = {"language", "default_temperature", "default_top_p", "default_s
 MODEL_REVISIONS = {
     "Qwen/Qwen3-TTS-12Hz-1.7B-Base": "fd4b254389122332181a7c3db7f27e918eec64e3",
     "Qwen/Qwen3-TTS-12Hz-0.6B-Base": "5d83992436eae1d760afd27aff78a71d676296fc",
+    "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice": "0c0e3051f131929182e2c023b9537f8b1c68adfe",
 }
+
+# Speaks the lines with an [emotion], because the Base models can clone a voice but ignore instructions.
+EMOTION_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+
+# Tells text-to-speech.sh that the errors were already shown, and that all other lines were created.
+EXIT_CODE_UNKNOWN_EMOTION = 3
 
 # This seed marks a sound that was edited by hand, which must never be replaced.
 PROTECTED_SEED = -1
@@ -43,10 +51,22 @@ class Voice(NamedTuple):
     reference_text: str
 
 
+class Emotion(NamedTuple):
+    name: str
+    description: str
+
+
+# A part of a line that is spoken with one emotion. Without an emotion for the text before the first tag.
+class Segment(NamedTuple):
+    emotion: Emotion | None
+    text: str
+
+
 class Job(NamedTuple):
     output_file: Path
     actor: str
     text: str
+    segments: tuple[Segment, ...]
     seed: int
     voice: Voice
     language: str
@@ -70,8 +90,8 @@ def column_key(name: str) -> str:
     return re.sub(r"[\W_]+", "", name).casefold()
 
 
-# Markdown markup would otherwise be read out loud. Tags such as [yells] are an ElevenLabs feature
-# that a cloned Qwen voice does not understand, so these are removed as well.
+# Markdown markup would otherwise be read out loud. An [emotion] is removed as well, because it is not
+# spoken but given to the model as a separate instruction.
 def clean_text(text: str) -> str:
     text = re.sub(r"<br\s*/?>", " ", text)
     text = re.sub(r"\[[^\]]*\]", " ", text)
@@ -145,6 +165,58 @@ def read_actors(markdown_file: Path) -> dict[str, Voice]:
     }
 
 
+# Every name in 'Yell, Yells' refers to the same emotion, so a tag can be written the way that reads best.
+# The first one is its real name, so using another alias in a line does not make the sound again.
+# Rows without a description are left out, so these do not override the emotion of base.md.
+def read_emotions(markdown_file: Path) -> dict[str, Emotion]:
+    emotions: dict[str, Emotion] = {}
+    for row in read_section(markdown_file, "Emotions", ["Emotion", "Description"]):
+        names = [clean_text(name) for name in row.cells["emotion"].split(",") if clean_text(name)]
+        if not names or not row.cells["description"]:
+            continue
+        emotion = Emotion(names[0], clean_text(row.cells["description"]))
+        for name in names:
+            # Otherwise it would be a guess which of the two descriptions is meant.
+            if emotions.get(actor_key(name), emotion) is not emotion:
+                fail(f"{markdown_file}:{row.line_number}: emotion '{name}' is already used by '{emotions[actor_key(name)].name}'.")
+            emotions[actor_key(name)] = emotion
+    return emotions
+
+
+# An emotion of lines.md replaces the one of base.md that shares a name with it, including the aliases
+# that lines.md does not repeat. Those would otherwise still use the old description.
+def merge_emotions(base: dict[str, Emotion], overrides: dict[str, Emotion]) -> dict[str, Emotion]:
+    replacements = {base[key]: emotion for key, emotion in overrides.items() if key in base}
+    return {key: replacements.get(emotion, emotion) for key, emotion in base.items()} | overrides
+
+
+# Lists the aliases too, so the error about an unknown emotion shows everything that can be used.
+def describe_emotions(emotions: dict[str, Emotion]) -> str:
+    aliases: dict[Emotion, list[str]] = {}
+    for key, emotion in emotions.items():
+        names = aliases.setdefault(emotion, [])
+        if key != actor_key(emotion.name):
+            names.append(key)
+    return ", ".join(f"{emotion.name} ({', '.join(names)})" if names else emotion.name for emotion, names in aliases.items()) or "none"
+
+
+# An instruction applies to everything the model says at once, so a line is split at every [emotion] and
+# the parts are spoken separately. Also returns the names that are not in an 'Emotions' table.
+def split_emotions(text: str, emotions: dict[str, Emotion]) -> tuple[tuple[Segment, ...], list[str]]:
+    segments: list[Segment] = []
+    unknown_names: list[str] = []
+    emotion: Emotion | None = None
+    # The parts are alternately a text and the name of the emotion of the text after it.
+    for index, part in enumerate(re.split(r"\[([^\]]*)\]", text)):
+        if index % 2 == 1:
+            emotion = emotions.get(actor_key(part))
+            if emotion is None:
+                unknown_names.append(part)
+        elif clean_text(part):
+            segments.append(Segment(emotion, clean_text(part)))
+    return tuple(segments), unknown_names
+
+
 # Names the place of a wrong number, since it can come from several files.
 def to_number(value: str, number_type: type, description: str) -> int | float:
     try:
@@ -184,6 +256,24 @@ def generated_config_file(output_file: Path) -> Path:
     return output_file.with_name(f"{output_file.name}.gen.conf")
 
 
+# The text including its emotions, to notice in the .conf file that only an emotion was changed. Empty
+# without emotions, so sounds from before emotions existed are not made again.
+def emotion_text(job: Job) -> str:
+    if not has_emotion(job):
+        return ""
+    return " ".join(f"[{part.emotion.name}] {part.text}" if part.emotion else part.text for part in job.segments)
+
+
+# The descriptions are remembered too, because improving one should make its lines again.
+def emotion_instructions(job: Job) -> str:
+    return " | ".join(part.emotion.description for part in job.segments if part.emotion)
+
+
+# Decides which model speaks the line. One model speaks the whole line, so the voice stays the same in it.
+def has_emotion(job: Job) -> bool:
+    return any(part.emotion for part in job.segments)
+
+
 # Compares with the .conf file, because the name of the sound file does not show the seed or the exact
 # text. A missing or damaged .conf file counts as changed, as it is then unknown what was made.
 def is_up_to_date(job: Job) -> bool:
@@ -198,10 +288,12 @@ def is_up_to_date(job: Job) -> bool:
     return (
         config.get("generated", "text", fallback=None) == job.text
         and config.get("generated", "seed", fallback=None) == str(job.seed)
+        and config.get("generated", "emotion_text", fallback="") == emotion_text(job)
+        and config.get("generated", "emotion_instructions", fallback="") == emotion_instructions(job)
     )
 
 
-# Only text and seed are compared later. The rest is there to be able to make the same sound again.
+# Only the text, seed and emotions are compared later. The rest is there to be able to make the same sound again.
 def write_generated_config(job: Job, model_name: str, duration: float) -> None:
     config = configparser.ConfigParser(interpolation=None)
     config["generated"] = {
@@ -217,8 +309,11 @@ def write_generated_config(job: Job, model_name: str, duration: float) -> None:
         "duration_seconds": f"{duration:.2f}",
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
+    if has_emotion(job):
+        config["generated"]["emotion_text"] = emotion_text(job)
+        config["generated"]["emotion_instructions"] = emotion_instructions(job)
     with generated_config_file(job.output_file).open("w", encoding="utf-8") as file:
-        file.write("# Written by tools/text-to-speech.sh. The sound is made again when the text or seed in lines.md changes.\n")
+        file.write("# Written by tools/text-to-speech.sh. The sound is made again when the text, seed or emotion changes.\n")
         config.write(file)
 
 
@@ -234,10 +329,12 @@ def report_unused_files(lines_files: list[Path], used_files: list[Path]) -> None
 
 
 # Checks a whole lines.md up front, because loading the model first takes a while. Also returns the files
-# of the protected lines, which do not get a job and are therefore never written.
-def read_jobs(lines_file: Path, base_file: Path) -> tuple[list[Job], list[Path]]:
+# of the protected and the skipped lines, which do not get a job, and the errors about unknown emotions. Those are returned instead of
+# stopping, because all other lines can still be made.
+def read_jobs(lines_file: Path, base_file: Path) -> tuple[list[Job], list[Path], list[Path], list[str]]:
     settings = read_settings(base_file) | read_settings(lines_file)
     actors = read_actors(base_file) | read_actors(lines_file)
+    emotions = merge_emotions(read_emotions(base_file), read_emotions(lines_file))
     temperature = to_number(settings.get("default_temperature", "0.9"), float, f"default_temperature of {lines_file}")
     top_p = to_number(settings.get("default_top_p", "1.0"), float, f"default_top_p of {lines_file}")
 
@@ -256,16 +353,17 @@ def read_jobs(lines_file: Path, base_file: Path) -> tuple[list[Job], list[Path]]
             print(f"Warning: {file} does not exist, and is not created because its seed is {PROTECTED_SEED}.")
 
     jobs: list[Job] = []
+    skipped_files: list[Path] = []
+    errors: list[str] = []
     used_names: set[str] = set(protected_names)
-    seen: set[tuple[str, str, str, str, int]] = set()
+    seen: set[tuple[str, str, str, tuple[Segment, ...], int]] = set()
     for row, seed in rows:
         if seed == PROTECTED_SEED:
             continue
         place = f"{lines_file}:{row.line_number}"
         actor = clean_text(row.cells["actor"])
         text = clean_text(row.cells["text"])
-        if "[" in row.cells["text"]:
-            print(f"Note: {place}: [tags] are not supported and are left out.")
+        segments, unknown_names = split_emotions(row.cells["text"], emotions)
         if not text:
             print(f"Warning: {place}: no text to speak, skipping it.")
             continue
@@ -276,18 +374,26 @@ def read_jobs(lines_file: Path, base_file: Path) -> tuple[list[Job], list[Path]]
             fail(f"{place}: the ReferenceAudio of '{actor}' does not exist in the project: {voice.reference_audio}")
         # A line that is in the same table twice only has to be made once.
         file_name = clean_text(row.cells.get("filename", ""))
-        line_key = (row.subtitle, file_name, actor_key(actor), text, seed)
-        if line_key in seen:
+        line_key = (row.subtitle, file_name, actor_key(actor), segments, seed)
+        if line_key in seen and not unknown_names:
             continue
         seen.add(line_key)
         base_name = base_name_of(row, file_prefix)
         # Numbering these would be a guess about which of the two files was edited.
         if base_name in protected_names:
             fail(f"{place}: gets the same name as a line with seed {PROTECTED_SEED}: {base_name}.flac. Give one of them another Filename.")
+        output_file = lines_file.parent / output_name(base_name, used_names)
+        # Not made without the emotion, because that could replace a good sound by a wrong one.
+        if unknown_names:
+            skipped_files.append(output_file)
+            for name in unknown_names:
+                errors.append(f"{place}: emotion [{name}] does not exist, so {output_file.name} is not created. Known emotions: {describe_emotions(emotions)}.")
+            continue
         jobs.append(Job(
-            output_file=lines_file.parent / output_name(base_name, used_names),
+            output_file=output_file,
             actor=actor,
             text=text,
+            segments=segments,
             seed=seed,
             voice=voice,
             language=settings.get("language", "Auto"),
@@ -296,7 +402,7 @@ def read_jobs(lines_file: Path, base_file: Path) -> tuple[list[Job], list[Path]]
         ))
     if not rows:
         print(f"Warning: {lines_file} has no lines below a '## Lines' header.")
-    return jobs, protected_files
+    return jobs, protected_files, skipped_files, errors
 
 
 # A short line sometimes makes the model babble on without end, so the length is limited to far
@@ -319,29 +425,88 @@ def import_qwen_model() -> type:
     return Qwen3TTSModel
 
 
-# The heavy imports are in here, so mistakes in the .md files are reported immediately.
-def synthesize(jobs: list[Job], model_name: str) -> None:
-    import soundfile
+# Shared by the Base model and the model for emotions, so both are pinned and loaded the same way.
+def load_model(qwen_model: type, model_name: str) -> object:
     import torch
     from huggingface_hub import snapshot_download
 
-    qwen_model = import_qwen_model()
-
     has_gpu = torch.cuda.is_available()
-    if not has_gpu:
-        print("Warning: no usable NVIDIA GPU, running on the CPU. This is a lot slower.")
     print(f"Loading {model_name} (downloaded on the first run) ...")
     if model_name not in MODEL_REVISIONS:
         print(f"Warning: {model_name} has no fixed version in synthesize.py, using the latest one.")
     # Downloaded separately, so the fixed version applies to every part of the model. An exact version
     # that was downloaded before is used without internet.
     model_folder = snapshot_download(model_name, revision=MODEL_REVISIONS.get(model_name))
-    model = qwen_model.from_pretrained(
+    return qwen_model.from_pretrained(
         model_folder,
         device_map="cuda:0" if has_gpu else "cpu",
         dtype=torch.bfloat16 if has_gpu else torch.float32,
         attn_implementation="sdpa",
     )
+
+
+# Speaks a text in a cloned voice while following an instruction. The qwen-tts package has no function for
+# that: generate_voice_clone has no instruction, and generate_custom_voice only knows built-in voices. The
+# model below those functions accepts both, so this does what they do with the parts combined. It uses
+# internal functions of the package, so check this when updating qwen-tts.
+def generate_with_emotion(model: object, segment: Segment, speaker: object, job: Job, token_limit: int) -> tuple[object, int]:
+    instruction = None
+    if segment.emotion:
+        instruction = model._tokenize_texts([model._build_instruct_text(segment.emotion.description)])[0]
+    codes, _ = model.model.generate(
+        input_ids=model._tokenize_texts([model._build_assistant_text(segment.text)]),
+        instruct_ids=[instruction],
+        # Only the sound of the voice is used and not the recording itself, as that would copy its emotion.
+        voice_clone_prompt={
+            "ref_code": [None],
+            "ref_spk_embedding": [speaker],
+            "x_vector_only_mode": [True],
+            "icl_mode": [False],
+        },
+        languages=[job.language],
+        non_streaming_mode=True,
+        **model._merge_generate_kwargs(max_new_tokens=token_limit, temperature=job.temperature, top_p=job.top_p),
+    )
+    waves, sample_rate = model.model.speech_tokenizer.decode([{"audio_codes": codes[0]}])
+    return waves[0], sample_rate
+
+
+# Writes the sound and its .conf file in an order that never leaves a wrong combination behind.
+def save_sound(job: Job, wave: object, sample_rate: int, model_name: str) -> None:
+    import soundfile
+
+    # Renamed when complete, because a half written file would count as finished on the next run.
+    partial_file = job.output_file.with_suffix(".partial")
+    soundfile.write(partial_file, wave, sample_rate, format="FLAC")
+    duration = len(wave) / sample_rate
+    # The old .conf file goes first, so it can never describe a sound that it does not belong to.
+    generated_config_file(job.output_file).unlink(missing_ok=True)
+    partial_file.rename(job.output_file)
+    write_generated_config(job, model_name, duration)
+    print(f"    {job.output_file} ({duration:.1f}s)")
+
+
+# Without this check, a sound that was cut off would only be noticed by listening to it.
+def warn_if_cut_off(wave: object, sample_rate: int, token_limit: int) -> None:
+    if len(wave) / sample_rate >= (token_limit - 2) / TOKENS_PER_SECOND:
+        print("    Warning: this line did not end by itself and is cut off. Try another seed.")
+
+
+# The heavy imports are in here, so mistakes in the .md files are reported immediately.
+def synthesize(jobs: list[Job], model_name: str) -> None:
+    import numpy
+    import torch
+
+    plain_jobs = [job for job in jobs if not has_emotion(job)]
+    emotion_jobs = [job for job in jobs if has_emotion(job)]
+    # The voice of a 0.6B model has another size, which the 1.7B model for emotions can not use.
+    if emotion_jobs and "0.6B" in model_name:
+        fail(f"lines with an [emotion] need a 1.7B Base model, but TTS_MODEL is {model_name}.")
+
+    qwen_model = import_qwen_model()
+    if not torch.cuda.is_available():
+        print("Warning: no usable NVIDIA GPU, running on the CPU. This is a lot slower.")
+    model = load_model(qwen_model, model_name)
 
     # Made once per voice, since it is the same for all of its lines.
     prompts = {
@@ -353,7 +518,7 @@ def synthesize(jobs: list[Job], model_name: str) -> None:
         for voice in {job.voice for job in jobs}
     }
 
-    for index, job in enumerate(jobs, start=1):
+    for index, job in enumerate(plain_jobs, start=1):
         print(f"[{index}/{len(jobs)}] {job.actor}: {job.text}")
         # Set per line, so a line does not depend on the lines before it.
         torch.manual_seed(job.seed)
@@ -366,17 +531,36 @@ def synthesize(jobs: list[Job], model_name: str) -> None:
             temperature=job.temperature,
             top_p=job.top_p,
         )
-        # Renamed when complete, because a half written file would count as finished on the next run.
-        partial_file = job.output_file.with_suffix(".partial")
-        soundfile.write(partial_file, waves[0], sample_rate, format="FLAC")
-        duration = len(waves[0]) / sample_rate
-        # The old .conf file goes first, so it can never describe a sound that it does not belong to.
-        generated_config_file(job.output_file).unlink(missing_ok=True)
-        partial_file.rename(job.output_file)
-        write_generated_config(job, model_name, duration)
-        print(f"    {job.output_file} ({duration:.1f}s)")
-        if duration >= (token_limit - 2) / TOKENS_PER_SECOND:
-            print("    Warning: this line did not end by itself and is cut off. Try another seed.")
+        save_sound(job, waves[0], sample_rate, model_name)
+        warn_if_cut_off(waves[0], sample_rate, token_limit)
+
+    if not emotion_jobs:
+        return
+    # Removed first, so both models never have to fit in the memory together.
+    del model
+    gc.collect()
+    torch.cuda.empty_cache()
+    model = load_model(qwen_model, EMOTION_MODEL)
+    for index, job in enumerate(emotion_jobs, start=len(plain_jobs) + 1):
+        print(f"[{index}/{len(jobs)}] {job.actor}: {emotion_text(job)}")
+        torch.manual_seed(job.seed)
+        parts: list[object] = []
+        for segment in job.segments:
+            token_limit = maximum_tokens(segment.text)
+            wave, sample_rate = generate_with_emotion(
+                model, segment, prompts[job.voice][0].ref_spk_embedding, job, token_limit
+            )
+            warn_if_cut_off(wave, sample_rate, token_limit)
+            parts.append(wave)
+        save_sound(job, numpy.concatenate(parts), sample_rate, f"{EMOTION_MODEL} with the voice from {model_name}")
+
+
+# Shown last and in red, because between the other output it is easy to miss. The color is left out when
+# the output goes to a file, where it would only show as strange characters.
+def report_errors(errors: list[str]) -> None:
+    red, normal = ("\033[31m", "\033[0m") if sys.stdout.isatty() else ("", "")
+    for error in errors:
+        print(f"{red}Error: {error}{normal}")
 
 
 # All paths are relative to the project, which is the working folder of the container.
@@ -389,15 +573,22 @@ def main() -> None:
 
     jobs: list[Job] = []
     protected_files: list[Path] = []
+    skipped_files: list[Path] = []
+    errors: list[str] = []
     for lines_file in arguments.lines_files:
-        new_jobs, new_protected_files = read_jobs(lines_file, arguments.base)
+        new_jobs, new_protected_files, new_skipped_files, new_errors = read_jobs(lines_file, arguments.base)
         jobs += new_jobs
         protected_files += new_protected_files
+        skipped_files += new_skipped_files
+        errors += new_errors
     changed_jobs = [job for job in jobs if not is_up_to_date(job)]
-    report_unused_files(arguments.lines_files, [job.output_file for job in jobs] + protected_files)
-    print(f"{len(jobs) + len(protected_files)} line(s) found, {len(changed_jobs)} to create, {len(protected_files)} protected by seed {PROTECTED_SEED}.")
+    report_unused_files(arguments.lines_files, [job.output_file for job in jobs] + protected_files + skipped_files)
+    print(f"{len(jobs) + len(protected_files) + len(skipped_files)} line(s) found, {len(changed_jobs)} to create, {len(protected_files)} protected by seed {PROTECTED_SEED}, {len(skipped_files)} with an unknown emotion.")
     if changed_jobs:
         synthesize(changed_jobs, arguments.model)
+    if errors:
+        report_errors(errors)
+        sys.exit(EXIT_CODE_UNKNOWN_EMOTION)
 
 
 if __name__ == "__main__":
