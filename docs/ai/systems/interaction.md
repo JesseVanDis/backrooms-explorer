@@ -46,6 +46,15 @@ enums are defined there (`TriggerLiteScript.TriggerLite.Mode` / `.Condition`).
 | `PlayerVoice_PushBack`  | 2   | `get_player().push_back_voice(sounds)` - appends to the end of the pending voice queue. |
 | `PlayerVoice_PushFront` | 3   | `get_player().push_front_voice(sounds)` - inserts in front of the pending queue (the line already playing is not cut). |
 
+`TriggerLite` has two extra settings for `Mode.None`. They can only be set from code, `trigger.gd` does not export them:
+
+| Variable         | Type         | Default       | Meaning |
+|------------------|--------------|---------------|---------|
+| `sound_position` | `Vector3`    | `Vector3.INF` | Global position the sound comes from. Its audio player becomes a child of the `sender_object`. `Vector3.INF` means not set: the sound comes from the area, or from the player if there is no area. |
+| `sound_bus`      | `StringName` | `&"Master"`   | Audio bus the sound plays on. |
+
+`TriggerLite.destroy()` frees the audio player, which also stops the sound.
+
 ### Condition
 
 | Value                           | Int | Fires when |

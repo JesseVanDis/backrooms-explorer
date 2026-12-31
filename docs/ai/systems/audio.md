@@ -178,6 +178,12 @@ scenes/<scene>/voice/gen/       README.txt + generated *.ogg (+ *.ogg.import)
 | `fluorescent-light-buzz.mp3`  | Continuous buzz of the fluorescent lighting. |
 | `fluorescent-lamp-flick.wav`  | One-shot flicker of a lamp. |
 
+- Voice from inside a hole in `lvl_0`: `TileFloorHole` (`scenes/lvl_0/lvl_0_tile_floor_hole.gd`) plays
+  `Lvl_0.triggers_hole_2nd_inspect_bg_sounds` once, together with `lvl_0_floor_hole_trigger_4`, through a
+  `TriggerLite` with a `sound_position` 3 m below the floor of the hole that triggered it. It uses the `RaytracedReverb` bus
+  but not `RaytracedAudioPlayer3D`, because the floor would block the rays and muffle the voice. The player
+  is freed when the tile is unloaded.
+
 ## 7. Known gaps
 
 - No volume or mixer settings anywhere: no master/music/sfx/voice volume sliders, nothing persisted,

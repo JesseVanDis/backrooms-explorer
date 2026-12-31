@@ -1,3 +1,7 @@
+## [AI-DOC] One-shot trigger logic without a node of its own: condition checks, player flag, and voice or positional sound playback
+## spec: docs/ai/systems/interaction.md
+## status: implemented
+
 class_name TriggerLite
 
 
@@ -20,6 +24,10 @@ enum Condition {
 var trigger_object: Node3D = null
 var sounds: Array[AudioStream] = []
 # var trigger_delay_ms: int = 0
+## Global position the sound comes from, only used by Mode.None. If not set (Vector3.INF), it comes from the area, or from the player if there is no area.
+var sound_position: Vector3 = Vector3.INF
+## Audio bus of the sound, only used by Mode.None. The player voice has its own bus.
+var sound_bus: StringName = &"Master"
 
 ## If set, it will invoke player.store_bool("_[lvl_id]_trigger_[NAME]", true), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
 var _player_flag: String
@@ -34,6 +42,7 @@ var _mode: Mode = Mode.None
 var _name: String = ""
 #var _scene_tree: SceneTree = null
 var _level_root: LevelRoot = null
+var _sender_object: Node = null
 var _is_target_inside: bool = false
 var _was_target_ever_inside: bool = false
 var _is_validated: bool = false
@@ -50,6 +59,7 @@ var has_triggered: bool:
 # Why: validation and signal connection must happen exactly once, otherwise the area signals get connected again every physics tick.
 func _init(sender_object: Node, player_flag: String = "", mode: Mode = Mode.None, area: Area3D = null, a_name: String = "") -> void:
 	_level_root = LevelRoot.get_root(sender_object)
+	_sender_object = sender_object
 	#_scene_tree = scene_tree
 	_mode = mode
 	_area = area
@@ -71,8 +81,20 @@ func _validate() -> void:
 	if condition == Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight && condition_arg_node == null:
 		push_error("condition Condition.WhileInside_PlayerLookAtNode_DirectLineOfSight requires a valid condition_arg_node in trigger '" + _name + "'")
 
+# the audio player can be a child of a node that outlives this trigger (e.g. the grid map), so it has to be freed here.
 func destroy() -> void:
-	pass
+	if is_instance_valid(_audio_player): # no push_error(...) intended, it only exists once a sound was played
+		_audio_player.queue_free()
+	_audio_player = null
+
+# a sound with its own position must not move along with the player, so it is attached to the sender instead.
+# Not to the level root, because that one can be outside the viewport (and thus the 3D world) the player is in.
+func _get_audio_player_parent() -> Node:
+	if sound_position.is_finite():
+		return _sender_object
+	if _area:
+		return _area
+	return _level_root.player
 
 func _on_body_exited(body: Node3D) -> void:
 	var target_trigger: Node3D = trigger_object
@@ -172,21 +194,24 @@ func trigger() -> void:
 	_trigger()
 	
 
+# executes the action of the mode; the audio player is only created here, so triggers that never fire do not cost a node.
 func _trigger() -> void:
 	match _mode:
 		Mode.None:
 			if sounds.size() == 0:
 				pass
 			elif sounds.size() == 1:
+				if sounds.front() == null:
+					push_error("AudioStream is null in trigger '" + _name + "'")
+					return
 				if _audio_player == null:
 					_audio_player = AudioStreamPlayer3D.new()
-					if _area:
-						_area.add_child(_audio_player)
-					else:
-						_level_root.player.add_child(_audio_player)
-				var target_player: AudioStreamPlayer3D = _audio_player
+					_get_audio_player_parent().add_child(_audio_player)
+				if sound_position.is_finite():
+					_audio_player.global_position = sound_position
+				_audio_player.bus = sound_bus
 				_audio_player.stream = sounds.front()
-				target_player.play()
+				_audio_player.play()
 			else:
 				push_error("Non-voice sound sequence not implemented yet.")
 		
