@@ -83,6 +83,9 @@ triggers_hole_1st_leave_sounds = Array[AudioStream]([ExtResource("3_xkndf")])
 triggers_hole_1st_inspect_sounds = Array[AudioStream]([ExtResource("3_inspc")])
 triggers_hole_2nd_inspect_sounds = Array[AudioStream]([ExtResource("5_f0dtx"), ExtResource("7_q7cp5"), ExtResource("9_12ewv"), ExtResource("8_md62u"), ExtResource("16_spjc5"), ExtResource("10_5hob5")])
 triggers_hole_2nd_inspect_bg_sounds = ExtResource("11_nsif3")
+triggers_hole_2nd_inspect_bg_attenuation_model = 1
+triggers_hole_2nd_inspect_bg_attenuation_unit_size = 3.2
+triggers_hole_2nd_inspect_bg_reverb_amount = 0.08
 metadata/_custom_type_script = "uid://b1gvbj53qy81o"
 
 [node name="_viewport_container" type="SubViewportContainer" parent="." unique_id=903414844]
