@@ -9,6 +9,7 @@
 What this system covers:
 
 - Driving the reverb effect of the `raytraced_audio` addon per level, through `SoundController`.
+- Making every 3D sound louder when the player faces it and softer when facing away, through `SoundController`.
 - Impact ("bonk") and sliding sounds for loose rigid bodies, through `PhysicsSounds`.
 - The offline voice pipeline: `.flac` recordings converted to imported `.ogg` by `tools/parse.sh`.
 - The naming and folder convention for per-scene voice and ambience audio.
@@ -63,7 +64,25 @@ Hard requirements:
 | `predelay_msec`        | `float` | `150.0` (`DEFAULT_PREDELAY_MSEC`)      | `AudioEffectReverb.predelay_msec`, range 0.0 - 500.0. |
 | `predelay_feedback`    | `float` | `0.4` (`DEFAULT_PREDELAY_FEEDBACK`)    | `AudioEffectReverb.predelay_feedback`, range 0.0 - 1.0. |
 
-All exports sit in the `Reverb Options` group.
+All exports above sit in the `Reverb Options` group.
+
+### Facing
+
+Godot only pans a sound between the ears, its volume does not depend on where the listener looks. So
+`SoundController` changes the volume of every playing `AudioStreamPlayer3D` each physics step:
+
+| @export (`Facing Options`) | Type    | Default | Meaning |
+|----------------------------|---------|---------|---------|
+| `facing_towards_db`        | `float` | `3.0`   | Volume change when looking straight at the sound. |
+| `facing_away_db`           | `float` | `-9.0`  | Volume change when looking straight away from it. In between it changes gradually. |
+
+- The full 3D view direction is used, so looking up or down at a sound counts as well.
+- New sounds are picked up automatically. Skipped are: sounds inside the `Player` (voice, footsteps), sounds in another
+  viewport than the controller, and non-positional `AudioStreamPlayer` sounds.
+- Within 1 m the effect fades out, and within 0.5 m it is off.
+- The offset is added to `volume_db` and `max_db`. Scripts can still set `volume_db`, that becomes the new base volume.
+  But do not **read** `volume_db` of a playing 3D sound to calculate a new volume, because it includes the offset.
+- The listener is the current `AudioListener3D`, or the current camera if there is none (as in `lvl_0`).
 
 Auto-provisioning: `player.gd` calls `_ensure_sound_controller()` on startup. It searches the current
 scene (falling back to the scene tree root) for an existing node of type `SoundController`; if there is

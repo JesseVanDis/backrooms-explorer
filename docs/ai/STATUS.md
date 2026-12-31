@@ -20,6 +20,7 @@ Legend: `done` · `partial` · `stub` · `missing`
 | [Position-driven shader parameters](systems/player.md#positiontoshaderparam-configuration) | done | Reusable position-to-uniform driver; hand opacity follows the animated bone position |
 | [In-game UI + subtitles](systems/ui_subtitles.md) | done | Subtitle playback, live FPS counter and in-game time                  |
 | [Audio reverb](systems/audio.md)            | partial | `SoundController` drives one reverb bus; no mixer, no settings        |
+| [Audio facing](systems/audio.md#facing)     | done    | Every 3D sound is louder when the player faces it, softer when facing away |
 | [Physics sounds](systems/audio.md)          | done    | Slide and impact sounds on rigid bodies                               |
 | [Triggers](systems/interaction.md)          | done    | Enter / leave / look-at conditions with delays                        |
 | [Doors](systems/interaction.md)             | done    | Proximity opening with side detection                                 |
