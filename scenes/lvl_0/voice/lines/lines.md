@@ -24,92 +24,77 @@
 ## Lines
 
 ### holes_into2
-| Actor      | Filename       | Text                                              | Seed |
-|------------|----------------|---------------------------------------------------|------|
-| MC         | holes_intro_2  | More of those holes...                            |      |
-| MC         | holes_intro_2  | [surprised] its... pulling me slightly towards it |      |
-| MC         | holes_intro_2  | [pause 3s]                                        |      |
-| MC         | holes_intro_2  | [surprised] voices?                               |      |
+| Actor      | Filename       | Text                                                          | Seed |
+|------------|----------------|---------------------------------------------------------------|------|
+| MC         | holes_intro_2  | More of those holes... its... pulling me slightly towards it its... pulling me slightly towards it |      |
+| MC         | holes_intro_2  | its... pulling me slightly towards it                         |      |
+| MC         | holes_intro_2  | [pause 3s]                                                    |      |
+| MC         | holes_intro_2  | voices?                                                       |      |
 
 ### holes_convo1
 
 | Actor      | Filename  | Text                                                                | Seed |
 |------------|-----------|---------------------------------------------------------------------|------|
-| hole woman | hole_talk | Did you put the washing machine on?                                 |      |
-| hole man   | hole_talk | Yeah, about half an hour ago.                                       |      |
-| hole woman | hole_talk | Oh, okay. I thought I heard it earlier.                             |      |
-| hole man   | hole_talk | That was probably the dishwasher.                                   |      |
-| hole woman | hole_talk | Right. Do we have any clean tea towels?                             |      |
-| hole man   | hole_talk | There's one hanging on the oven.                                    |      |
-| hole woman | hole_talk | That's the one I used to wipe the counter.                          |      |
-| hole man   | hole_talk | Well, there's another one in the drawer.                            |      |
-| hole woman | hole_talk | I'll get it in a minute. What time is it?                           |      |
-| hole man   | hole_talk | Just after six.                                                     |      |
-| hole woman | hole_talk | Already? I thought it was only half past five.                      |      |
-| hole man   | hole_talk | No, you've been watching that programme for nearly an hour.         |      |
-| hole woman | hole_talk | Was it that long? Anyway, what are we having for dinner?            |      |
-| hole man   | hole_talk | I thought we'd just do pasta.                                       |      |
-| hole woman | hole_talk | Yeah, that's fine. Is there any sauce left?                         |      |
-| hole man   | hole_talk | I think there's half a jar in the fridge.                           |      |
-| hole woman | hole_talk | How long has that been in there?                                    |      |
-| hole man   | hole_talk | Not sure. A few days, probably.                                     |      |
-| hole woman | hole_talk | I'll have a look. We should probably go shopping tomorrow.          |      |
-| hole man   | hole_talk | Yeah, we're running out of quite a few things.                      |      |
-| hole woman | hole_talk | Milk as well.                                                       |      |
-| hole man   | hole_talk | I bought milk yesterday.                                            |      |
-| hole woman | hole_talk | That's the small one. There's hardly anything left.                 |      |
-| hole man   | hole_talk | Oh. Well, I'll get some tomorrow.                                   |      |
-| hole woman | hole_talk | Can you pass me that chopping board?                                |      |
-| hole man   | hole_talk | This one?                                                           |      |
-| hole woman | hole_talk | No, the bigger one.                                                 |      |
-| hole man   | hole_talk | Oh, right. Here.                                                    |      |
-| hole woman | hole_talk | Thanks. Do you want some garlic in the sauce?                       |      |
-| hole man   | hole_talk | Yeah, a little bit.                                                 |      |
-| hole woman | hole_talk | You always say a little bit and then complain there's not enough.   |      |
-| hole man   | hole_talk | I don't complain.                                                   |      |
-| hole woman | hole_talk | You did last time.                                                  |      |
-| hole man   | hole_talk | I said it could use a bit more. That's different.                   |      |
-| hole woman | hole_talk | Same thing.                                                         |      |
-| hole man   | hole_talk | Anyway, where's the salt?                                           |      |
-| hole woman | hole_talk | Next to you.                                                        |      |
-| hole man   | hole_talk | Oh, yeah. Found it.                                                 |      |
-| hole woman | hole_talk | Can you check if the heating's on? It's getting a bit warm in here. |      |
-| hole man   | hole_talk | It's on twenty-one.                                                 |      |
-| hole woman | hole_talk | Put it down to nineteen, then.                                      |      |
-| hole man   | hole_talk | Okay.                                                               |      |
-| hole woman | hole_talk | Do you want a coffee after dinner?                                  |      |
-| hole man   | hole_talk | Maybe. Depends how late it is.                                      |      |
-| hole woman | hole_talk | It'll only take about fifteen minutes.                              |      |
-| hole man   | hole_talk | That's what you said yesterday.                                     |      |
-| hole woman | hole_talk | Yesterday I was making something different.                         |      |
-| hole man   | hole_talk | Fair enough.                                                        |      |
-| hole woman | hole_talk | Can you stir that for a second?                                     |      |
-| hole man   | hole_talk | Yeah.                                                               |      |
-| hole woman | hole_talk | Not too much, it'll stick.                                          |      |
-| hole man   | hole_talk | I'm literally just stirring it.                                     |      |
-| hole woman | hole_talk | Okay, okay.                                                         |      |
-| hole man   | hole_talk | Do you want me to set the table?                                    |      |
-| hole woman | hole_talk | If you don't mind.                                                  |      |
-| hole man   | hole_talk | Plates as well?                                                     |      |
-| hole woman | hole_talk | Yes, please. And get the glasses out.                               |      |
-| hole man   | hole_talk | The normal ones?                                                    |      |
-| hole woman | hole_talk | Yeah, just the normal ones.                                         |      |
-| hole man   | hole_talk | Right.                                                              |      |
-| hole woman | hole_talk | Oh, and don't forget to take the rubbish out later.                 |      |
-| hole man   | hole_talk | I know. You told me earlier.                                        |      |
-| hole woman | hole_talk | Just reminding you.                                                 |      |
-| hole man   | hole_talk | I haven't forgotten.                                                |      |
-| hole woman | hole_talk | Okay.                                                               |      |
-| hole man   | hole_talk | Is the pasta nearly done?                                           |      |
-| hole woman | hole_talk | I don't know. Try one.                                              |      |
-| hole man   | hole_talk | It's still a bit hard.                                              |      |
-| hole woman | hole_talk | Give it another two minutes.                                        |      |
-| hole man   | hole_talk | Okay.                                                               |      |
-| hole woman | hole_talk | Actually, can you turn the extractor fan on?                        |      |
-| hole man   | hole_talk | It's already on.                                                    |      |
-| hole woman | hole_talk | Oh. I couldn't hear it.                                             |      |
-| hole man   | hole_talk | That's because it's on the lowest setting.                          |      |
-| hole woman | hole_talk | Right.                                                              |      |
-| hole man   | hole_talk | Dinner's nearly ready.                                              |      |
-| hole woman | hole_talk | Good. I'm hungry.                                                   |      |
+| hole man   | hole_talk | Something strange happened at work today.                         |      |
+| hole woman | hole_talk | Oh yeah? What happened?                                           |      |
+| hole man   | hole_talk | We had a meeting this morning, and nobody seemed to know why we were there. | |
+| hole woman | hole_talk | Oh, I hate those meetings.                                        |      |
+| hole man   | hole_talk | Yeah, our manager called everyone into the conference room.      |      |
+| hole man   | hole_talk | Then he spent twenty minutes looking for a document he couldn't find. | |
+| hole woman | hole_talk | That reminds me of something that happened at my office last week. | |
+| hole man   | hole_talk | What happened?                                                    |      |
+| hole woman | hole_talk | We had to prepare a presentation for the afternoon.               |      |
+| hole woman | hole_talk | My colleague said he had already finished everything.             |      |
+| hole man   | hole_talk | Let me guess, he hadn't finished anything.                        |      |
+| hole woman | hole_talk | Exactly. He had only made the first two slides.                   |      |
+| hole man   | hole_talk | That's pretty much what happened today.                           |      |
+| hole woman | hole_talk | It's always the same people who say they've got everything under control. | |
+| hole man   | hole_talk | Anyway, after a while our manager finally found the document.     |      |
+| hole woman | hole_talk | Was it the right document?                                        |      |
+| hole man   | hole_talk | No, it was an old version from last year.                         |      |
+| hole woman | hole_talk | Oh, that's even worse.                                            |      |
+| hole man   | hole_talk | He didn't seem to notice at first.                                |      |
+| hole woman | hole_talk | Nobody said anything?                                             |      |
+| hole man   | hole_talk | One of the guys eventually pointed it out.                        |      |
+| hole woman | hole_talk | I bet that was an awkward moment.                                 |      |
+| hole man   | hole_talk | It was. Everyone just sat there looking at the screen.            |      |
+| hole woman | hole_talk | We had something similar at my old job.                           |      |
+| hole man   | hole_talk | What happened there?                                              |      |
+| hole woman | hole_talk | Our supervisor sent an email to the whole department.             |      |
+| hole woman | hole_talk | It had the wrong attachment, and nobody noticed until later.      |      |
+| hole man   | hole_talk | What was attached?                                                |      |
+| hole woman | hole_talk | A shopping list.                                                  |      |
+| hole man   | hole_talk | A shopping list?                                                  |      |
+| hole woman | hole_talk | Yes. I think she had been doing her groceries at the same time.   |      |
+| hole man   | hole_talk | That's brilliant.                                                 |      |
+| hole woman | hole_talk | It had things like bread, eggs, and washing powder on it.         |      |
+| hole man   | hole_talk | Did anyone reply to the email?                                    |      |
+| hole woman | hole_talk | One person replied asking if we were all supposed to bring something. | |
+| hole man   | hole_talk | At least someone had a sense of humour.                           |      |
+| hole woman | hole_talk | She was quite embarrassed about it, though.                       |      |
+| hole man   | hole_talk | I suppose these things happen.                                    |      |
+| hole woman | hole_talk | They do. Anyway, did you get everything finished at work?         |      |
+| hole man   | hole_talk | Not really. We had to move the rest of the meeting to tomorrow.   |      |
+| hole woman | hole_talk | So you have to do it all again?                                   |      |
+| hole man   | hole_talk | Unfortunately.                                                     |      |
+| hole woman | hole_talk | Well, at least you don't have to think about it tonight.          |      |
+| hole man   | hole_talk | That's true. I'm not opening my laptop again until tomorrow.      |      |
+| hole woman | hole_talk | Good. You spend enough time looking at that thing during the day. |      |
+| hole man   | hole_talk | I know. My eyes are tired of looking at spreadsheets.             |      |
+| hole woman | hole_talk | You should take a proper break tomorrow at lunchtime.             |      |
+| hole man   | hole_talk | I might go outside for a walk if the weather is decent.           |      |
+| hole woman | hole_talk | That would be nice. I went for a walk during my lunch break today. |      |
+| hole man   | hole_talk | Where did you go?                                                 |      |
+| hole woman | hole_talk | Just around the park near the office.                             |      |
+| hole man   | hole_talk | Was it busy?                                                      |      |
+| hole woman | hole_talk | Quite busy, actually. There were loads of people walking their dogs. | |
+| hole man   | hole_talk | I haven't been to that park in ages.                              |      |
+| hole woman | hole_talk | We should go there together this weekend.                         |      |
+| hole man   | hole_talk | Yeah, we could take a coffee with us.                             |      |
+| hole woman | hole_talk | Sounds good. We haven't done that for a while.                    |      |
+| hole man   | hole_talk | Maybe we can go on Saturday morning.                              |      |
+| hole woman | hole_talk | Let's see what the weather is like first.                         |      |
+| hole man   | hole_talk | Fair enough. I don't fancy walking around in the rain.            |      |
+| hole woman | hole_talk | Neither do I. We can always stay home and have a lazy morning.    |      |
+| hole man   | hole_talk | That sounds just as good to me.                                   |      |
 

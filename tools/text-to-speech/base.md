@@ -25,7 +25,7 @@ Sections 'Settings', 'Actors', and 'Lines' is actually read by text-to-speech.sh
 
 
 ## Actors
-| Actor | ReferenceAudio                           | Reference_Text                                    |
-|-------|------------------------------------------|---------------------------------------------------|
-| MC    | scenes/lvl_0/voice/voice_holes_more.flac | More of those holes. It's pulling me towards it.  |
+| Actor | ReferenceAudio                          | Reference_Text                                                                                                                                                                                                                     | Speed |
+|-------|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------|
+| MC    | tools/text-to-speech/reference_mc.mp3   | ah... finally home again after a long day of work. Time to unpack some more moving boxes!  wh. heh? Pitch black down there. It looks weird. Like the ceiling light is not penetrating at all. easy enough to go around this though | 1.2   |
 
