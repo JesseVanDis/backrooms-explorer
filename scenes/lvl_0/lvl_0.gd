@@ -36,6 +36,16 @@ var _has_last_player_chunk: bool = false
 @export_group("Triggers 2nd hole encounter")
 @export var triggers_hole_2nd_inspect_sounds: Array[AudioStream] = []
 @export var triggers_hole_2nd_inspect_bg_sounds: AudioStream = null
+## Distance (metres) past which the background sound can not be heard at all. 0 = no limit.
+@export_range(0.0, 200.0, 0.1, "or_greater", "suffix:m") var triggers_hole_2nd_inspect_bg_range: float = 0.0
+## How the background sound gets quieter over distance.
+@export var triggers_hole_2nd_inspect_bg_attenuation_model: AudioStreamPlayer3D.AttenuationModel = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+## Higher = the background sound stays loud over a larger distance. Not used when the attenuation model is disabled.
+@export_range(0.1, 100.0, 0.1, "or_greater") var triggers_hole_2nd_inspect_bg_attenuation_unit_size: float = 10.0
+## Loudness of the extra reverb of the background sound, on top of the reverb of the level. 0 = no extra reverb.
+@export_range(0.0, 1.0, 0.01) var triggers_hole_2nd_inspect_bg_reverb_amount: float = 0.0
+## Higher = the extra reverb sounds like a bigger space and echoes for longer. Not used when the amount is 0.
+@export_range(0.0, 1.0, 0.01) var triggers_hole_2nd_inspect_bg_reverb_room_size: float = 0.8
 
 
 # Resolves the map before direct-start chunk loading so an invalid scene tree cannot leave startup retrying forever.

@@ -68,6 +68,11 @@ func _init(a_source: Level0GridMap, a_tile_index: Vector3i, a_orientation: Level
 	# tile_global_pos is at the bottom of the floor cell, the surface the player walks on is at the top of it.
 	_trigger_4_stranger_background.sound_position = tile_global_pos + Vector3.UP * (source.cell_size.y - _stranger_voice_depth)
 	_trigger_4_stranger_background.sound_bus = SoundController.RAYTRACED_REVERB_BUS_NAME
+	_trigger_4_stranger_background.sound_max_distance = _get_lvl0().triggers_hole_2nd_inspect_bg_range
+	_trigger_4_stranger_background.sound_attenuation_model = _get_lvl0().triggers_hole_2nd_inspect_bg_attenuation_model
+	_trigger_4_stranger_background.sound_unit_size = _get_lvl0().triggers_hole_2nd_inspect_bg_attenuation_unit_size
+	_trigger_4_stranger_background.sound_reverb_amount = _get_lvl0().triggers_hole_2nd_inspect_bg_reverb_amount
+	_trigger_4_stranger_background.sound_reverb_room_size = _get_lvl0().triggers_hole_2nd_inspect_bg_reverb_room_size
 
 # The stranger's voice can still be playing when this tile is unloaded, and its audio player would outlive the tile.
 func destroy() -> void:

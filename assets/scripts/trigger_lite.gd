@@ -28,6 +28,16 @@ var sounds: Array[AudioStream] = []
 var sound_position: Vector3 = Vector3.INF
 ## Audio bus of the sound, only used by Mode.None. The player voice has its own bus.
 var sound_bus: StringName = &"Master"
+## Distance (metres) past which the sound can not be heard at all, only used by Mode.None. 0 = no limit.
+var sound_max_distance: float = 0.0
+## How the sound gets quieter over distance, only used by Mode.None.
+var sound_attenuation_model: AudioStreamPlayer3D.AttenuationModel = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+## Higher = the sound stays loud over a larger distance, only used by Mode.None.
+var sound_unit_size: float = 10.0
+## Loudness (0.0 - 1.0) of the extra reverb, on top of any effects of sound_bus, only used by Mode.None. 0 = no extra reverb.
+var sound_reverb_amount: float = 0.0
+## Size (0.0 - 1.0) of the space the extra reverb imitates, only used by Mode.None.
+var sound_reverb_room_size: float = 0.8
 
 ## If set, it will invoke player.store_bool("_[lvl_id]_trigger_[NAME]", true), where [NAME] is whatever you put here. It also means if this flag is already set, the trigger will not happen.
 var _player_flag: String
@@ -37,6 +47,7 @@ var condition_arg_node: Node3D = null
 
 var _has_triggered: bool = false
 var _audio_player: AudioStreamPlayer3D = null
+var _reverb_bus_name: StringName = &""
 var _area: Area3D
 var _mode: Mode = Mode.None
 var _name: String = ""
@@ -194,6 +205,39 @@ func trigger() -> void:
 	_trigger()
 	
 
+# Godot can only apply effects to a whole bus, so a sound with its own reverb needs its own bus. It sends to sound_bus,
+# so the effects of that bus are kept.
+func _get_or_create_reverb_bus() -> StringName:
+	if _reverb_bus_name.is_empty():
+		_reverb_bus_name = StringName("TriggerLiteReverb_" + str(get_instance_id()))
+		var new_bus_index: int = AudioServer.bus_count
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(new_bus_index, _reverb_bus_name)
+		AudioServer.set_bus_send(new_bus_index, sound_bus)
+		AudioServer.add_bus_effect(new_bus_index, AudioEffectReverb.new())
+		_audio_player.tree_exited.connect(_remove_bus.bind(_reverb_bus_name))
+
+	var bus_index: int = AudioServer.get_bus_index(_reverb_bus_name)
+	if bus_index == -1:
+		push_error("audio bus '" + _reverb_bus_name + "' not found in trigger '" + _name + "'")
+		return sound_bus
+	var reverb: AudioEffectReverb = AudioServer.get_bus_effect(bus_index, 0) as AudioEffectReverb
+	if reverb == null:
+		push_error("reverb effect is null in trigger '" + _name + "'")
+		return sound_bus
+	reverb.wet = sound_reverb_amount
+	reverb.room_size = sound_reverb_room_size
+	return _reverb_bus_name
+
+# Buses are global, so they would pile up if they were not removed together with their audio player. Static, because
+# the player also leaves the tree on a level change, or after this trigger itself is already gone.
+static func _remove_bus(bus_name: StringName) -> void:
+	var bus_index: int = AudioServer.get_bus_index(bus_name)
+	if bus_index == -1:
+		push_error("audio bus '" + bus_name + "' not found")
+		return
+	AudioServer.remove_bus(bus_index)
+
 # executes the action of the mode; the audio player is only created here, so triggers that never fire do not cost a node.
 func _trigger() -> void:
 	match _mode:
@@ -209,7 +253,10 @@ func _trigger() -> void:
 					_get_audio_player_parent().add_child(_audio_player)
 				if sound_position.is_finite():
 					_audio_player.global_position = sound_position
-				_audio_player.bus = sound_bus
+				_audio_player.bus = _get_or_create_reverb_bus() if sound_reverb_amount > 0.0 else sound_bus
+				_audio_player.max_distance = sound_max_distance
+				_audio_player.attenuation_model = sound_attenuation_model
+				_audio_player.unit_size = sound_unit_size
 				_audio_player.stream = sounds.front()
 				_audio_player.play()
 			else:

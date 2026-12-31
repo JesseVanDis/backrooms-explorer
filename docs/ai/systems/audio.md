@@ -182,7 +182,8 @@ scenes/<scene>/voice/gen/       README.txt + generated *.ogg (+ *.ogg.import)
   `Lvl_0.triggers_hole_2nd_inspect_bg_sounds` once, together with `lvl_0_floor_hole_trigger_4`, through a
   `TriggerLite` with a `sound_position` 3 m below the floor of the hole that triggered it. It uses the `RaytracedReverb` bus
   but not `RaytracedAudioPlayer3D`, because the floor would block the rays and muffle the voice. The player
-  is freed when the tile is unloaded.
+  is freed when the tile is unloaded. Range, attenuation and extra reverb are set on
+  `Lvl_0` with the `triggers_hole_2nd_inspect_bg_range`, `..._bg_attenuation_*` and `..._bg_reverb_*` exports.
 
 ## 7. Known gaps
 
