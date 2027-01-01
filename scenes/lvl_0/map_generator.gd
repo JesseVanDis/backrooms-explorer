@@ -363,7 +363,10 @@ func _test(pass_index: int, ctx: Context) -> Pixel:
 				#var wall_hash: int = _get_wall_section_hash(ctx)
 				#print("wallhash [" + str(ctx.x) + "," + str(ctx.y) + ", " + str(wall_face) + "] = " + str(fn_e_hash))
 			return _connect_lobes(ctx, pp.pixel_c)
-			
+		
+		2: 
+			return _handle_walltypes(ctx, _connect_lobes(ctx, pp.pixel_c))
+
 	return Pixel.INVALID
 
 
@@ -797,6 +800,9 @@ func _gen_biome_holes(pass_index: int, ctx: Context) -> Pixel:
 			
 			return pp.no_change()
 			
+		#10:
+		#	return _handle_walltypes(ctx, _connect_lobes(ctx, pp.pixel_c))
+
 			
 	return Pixel.INVALID
 #
@@ -1204,34 +1210,111 @@ func _get_connected_walls_at_offset(ctx: Context, face: WallFace, offset_x: int,
 	retval.sort()
 	return retval
 
-func _get_wall_face_hash(ctx: Context, face: WallFace, limit: int = 50) -> int:
-	if !_has_wall_face_at_offset(ctx, face, 0, 0):
+enum WallContinuation {
+	NONE = 0,
+	LEFT = 1,
+	RIGHT = 2,
+	UP = 1,
+	DOWN = 2,
+	BOTH = LEFT | RIGHT,
+}
+
+
+func _are_horizontal_walls_connected(ctx: Context, side1_index: Vector2i, side1_face: WallFace, side2_index: Vector2i, side2_face: WallFace) -> bool:
+	if not _has_wall_face_at_offset(ctx, side1_face, side1_index.x, side1_index.y):
+		return false
+	if not _has_wall_face_at_offset(ctx, side2_face, side2_index.x, side2_index.y):
+		return false
+	# Check perpendicular interruption at the shared vertex.
+	var blocked := (_has_wall_face_at_offset(ctx, WallFace.FW_N, side1_index.x, side1_index.y) or _has_wall_face_at_offset(ctx, WallFace.FE_N, side1_index.x, side1_index.y))
+	return not blocked
+
+func _are_vertical_walls_connected(ctx: Context, side1_index: Vector2i, side1_face: WallFace, side2_index: Vector2i, side2_face: WallFace) -> bool:
+	var side1_offset: Vector2i = side1_index - Vector2i(ctx.x, ctx.y)
+	var side2_offset: Vector2i = side2_index - Vector2i(ctx.x, ctx.y)
+	if not _has_wall_face_at_offset(ctx, side1_face, side1_offset.x, side1_offset.y):
+		return false
+	if not _has_wall_face_at_offset(ctx, side2_face, side2_offset.x, side2_offset.y):
+		return false
+	
+	if side1_index == side2_index: # possible intersection
+		if side1_face == WallFace.FE_N && _is_wall_at_offset(ctx, side1_offset.x + 1, side1_offset.y): # check east facing
+			return false
+		if side1_face == WallFace.FW_N && _is_wall_at_offset(ctx, side1_offset.x - 1, side1_offset.y): # check west facing
+			return false
+	return true
+	
+#               FW_N | FE_N
+#  FN_W    FN_W/FW_N | FE_N/FN_E   FN_E
+#  ------------------+-------------------
+#  FS_W    FS_W/FW_S | FE_S/FS_E   FS_E
+#               FW_S | FE_S
+
+func _get_wall_face_hash(ctx: Context, face: WallFace, limit: int = 100) -> int:
+	if not _has_wall_face_at_offset(ctx, face, 0, 0):
 		return 0
+
+	var min_x := 0
+	var max_x := 0
+	var min_y := 0
+	var max_y := 0
 	
-	var cache_key: Vector3i = Vector3i(ctx.x, ctx.y, int(face) | (int(limit) << 18))
-	var cached: Variant = ctx.pass_cache.get(cache_key)
-	if cached != null:
-		var cached_int: int = cached
-		return cached_int
-	
-	var hash_vec3 := Vector3i(0,0,0)
-	var connected_faces: Array[Vector3i] = _get_connected_walls_at_offset(ctx, face, 0, 0, false, false, limit)
-	if connected_faces.size() == 0:
-		return 0
-	connected_faces.append(Vector3i(0, 0, int(face)))
-	for v in connected_faces:
-		var index_x: int = v.x + ctx.x
-		var index_y: int = v.y + ctx.y
-		hash_vec3.x += index_x
-		hash_vec3.y += index_y
-		hash_vec3.z += v.z
-	
-	var result: int = hash(hash_vec3)
-	for v in connected_faces:
-		var key: Vector3i = Vector3i(ctx.x + v.x, ctx.y + v.y, v.z | (int(limit) << 18))
-		ctx.pass_cache[key] = result
+	#if ctx.x == 6 && ctx.y == 75:
+		#print("bot")
+	#if ctx.x == 6 && ctx.y == 73:
+		#print("top")
+
+	var hash: int = hash(Vector4i(min_x, max_x, min_y, max_y))
+
+	match face:
 		
-	return result
+		WallFace.FE_N, WallFace.FE_S, WallFace.FW_N, WallFace.FW_S:
+			# return 0
+			min_x = ctx.x * 2
+			var initial_y: int = ctx.y * 2
+			if face == WallFace.FE_S || face == WallFace.FW_S:
+				initial_y += 1
+			if face == WallFace.FE_S || face == WallFace.FE_N:
+				min_x += 1
+			
+			max_x = min_x
+			min_y = initial_y
+			max_y = initial_y
+			# Walk south (positive Y).
+			var current_y := initial_y
+			var FS: WallFace = WallFace.FE_S if (face == WallFace.FE_N || face == WallFace.FE_S) else WallFace.FW_S
+			var FN: WallFace = WallFace.FE_N if (face == WallFace.FE_N || face == WallFace.FE_S) else WallFace.FW_N
+			for i in range(limit):
+				var next_y := current_y + 1
+				var y_index_c := floori(float(current_y) / 2.0)
+				var y_index_n := floori(float(next_y) / 2.0)
+				var y_face_c := FS if current_y & 1 else FN
+				var y_face_n := FS if next_y & 1 else FN
+				
+				if not _are_vertical_walls_connected(ctx, Vector2i(ctx.x, y_index_c), y_face_c, Vector2i(ctx.x, y_index_n), y_face_n):
+					break
+				max_y = next_y
+				current_y = next_y
+			# Walk north (negative Y).
+			current_y = initial_y
+
+			for i in range(limit):
+				var next_y := current_y - 1
+				var y_index_c := floori(float(current_y) / 2.0)
+				var y_index_n := floori(float(next_y) / 2.0)
+				var y_face_c := FS if current_y & 1 else FN
+				var y_face_n := FS if next_y & 1 else FN
+				if not _are_vertical_walls_connected(ctx, Vector2i(ctx.x, y_index_c), y_face_c, Vector2i(ctx.x, y_index_n), y_face_n):
+					break
+				min_y = next_y
+				current_y = next_y
+	
+			hash = hash(Vector4i(min_x, max_x, min_y, max_y))
+			#if ctx.x == 6 && initial_y >= 145 && initial_y <= 151:
+			#	print("x:6, y:75, initial_y: " + str(initial_y) + " hash: " + str(hash))
+				
+
+	return hash
 
 func _get_wall_section_hash(ctx: Context, limit: int = 50) -> int:
 	var direction: Vector2i = _get_wall_direction(ctx)
