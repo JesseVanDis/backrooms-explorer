@@ -1219,15 +1219,19 @@ enum WallContinuation {
 	BOTH = LEFT | RIGHT,
 }
 
-
 func _are_horizontal_walls_connected(ctx: Context, side1_index: Vector2i, side1_face: WallFace, side2_index: Vector2i, side2_face: WallFace) -> bool:
-	if not _has_wall_face_at_offset(ctx, side1_face, side1_index.x, side1_index.y):
+	var side1_offset: Vector2i = side1_index - Vector2i(ctx.x, ctx.y)
+	var side2_offset: Vector2i = side2_index - Vector2i(ctx.x, ctx.y)
+	if not _has_wall_face_at_offset(ctx, side1_face, side1_offset.x, side1_offset.y):
 		return false
-	if not _has_wall_face_at_offset(ctx, side2_face, side2_index.x, side2_index.y):
+	if not _has_wall_face_at_offset(ctx, side2_face, side2_offset.x, side2_offset.y):
 		return false
-	# Check perpendicular interruption at the shared vertex.
-	var blocked := (_has_wall_face_at_offset(ctx, WallFace.FW_N, side1_index.x, side1_index.y) or _has_wall_face_at_offset(ctx, WallFace.FE_N, side1_index.x, side1_index.y))
-	return not blocked
+	if side1_index == side2_index:
+		if side1_face == WallFace.FS_E && _is_wall_at_offset(ctx, side1_offset.x, side1_offset.y + 1):
+			return false
+		if side1_face == WallFace.FN_E && _is_wall_at_offset(ctx, side1_offset.x, side1_offset.y - 1):
+			return false
+	return true
 
 func _are_vertical_walls_connected(ctx: Context, side1_index: Vector2i, side1_face: WallFace, side2_index: Vector2i, side2_face: WallFace) -> bool:
 	var side1_offset: Vector2i = side1_index - Vector2i(ctx.x, ctx.y)
@@ -1259,15 +1263,62 @@ func _get_wall_face_hash(ctx: Context, face: WallFace, limit: int = 100) -> int:
 	var min_y := 0
 	var max_y := 0
 	
-	#if ctx.x == 6 && ctx.y == 75:
-		#print("bot")
-	#if ctx.x == 6 && ctx.y == 73:
-		#print("top")
-
-	var hash: int = hash(Vector4i(min_x, max_x, min_y, max_y))
-
+	var hash_result: int = 0
 	match face:
 		
+		WallFace.FS_E, WallFace.FS_W, WallFace.FN_E, WallFace.FN_W:
+			min_y = ctx.y * 2
+			var initial_x: int = ctx.x * 2
+
+			if face == WallFace.FS_E || face == WallFace.FN_E:
+				initial_x += 1
+
+			if face == WallFace.FS_E || face == WallFace.FS_W:
+				min_y += 1
+
+			max_y = min_y
+			min_x = initial_x
+			max_x = initial_x
+
+			# Walk east (positive X).
+			var current_x := initial_x
+
+			var FW: WallFace = WallFace.FS_W if (face == WallFace.FS_E || face == WallFace.FS_W) else WallFace.FN_W
+			var FE: WallFace = WallFace.FS_E if (face == WallFace.FS_E || face == WallFace.FS_W) else WallFace.FN_E
+
+			for i in range(limit):
+				var next_x := current_x + 1
+				var x_index_c := floori(float(current_x) / 2.0)
+				var x_index_n := floori(float(next_x) / 2.0)
+
+				var x_face_c := FE if current_x & 1 else FW
+				var x_face_n := FE if next_x & 1 else FW
+
+				if not _are_horizontal_walls_connected(ctx, Vector2i(x_index_c, ctx.y), x_face_c, Vector2i(x_index_n, ctx.y), x_face_n):
+					break
+
+				max_x = next_x
+				current_x = next_x
+
+			# Walk west (negative X).
+			current_x = initial_x
+
+			for i in range(limit):
+				var next_x := current_x - 1
+				var x_index_c := floori(float(current_x) / 2.0)
+				var x_index_n := floori(float(next_x) / 2.0)
+
+				var x_face_c := FE if current_x & 1 else FW
+				var x_face_n := FE if next_x & 1 else FW
+
+				if not _are_horizontal_walls_connected(ctx, Vector2i(x_index_c, ctx.y), x_face_c, Vector2i(x_index_n, ctx.y), x_face_n):
+					break
+
+				min_x = next_x
+				current_x = next_x
+
+			hash_result = hash(Vector4i(min_x, max_x, min_y, max_y))
+			
 		WallFace.FE_N, WallFace.FE_S, WallFace.FW_N, WallFace.FW_S:
 			# return 0
 			min_x = ctx.x * 2
@@ -1309,12 +1360,12 @@ func _get_wall_face_hash(ctx: Context, face: WallFace, limit: int = 100) -> int:
 				min_y = next_y
 				current_y = next_y
 	
-			hash = hash(Vector4i(min_x, max_x, min_y, max_y))
+			hash_result = hash(Vector4i(min_x, max_x, min_y, max_y))
 			#if ctx.x == 6 && initial_y >= 145 && initial_y <= 151:
 			#	print("x:6, y:75, initial_y: " + str(initial_y) + " hash: " + str(hash))
 				
 
-	return hash
+	return hash_result
 
 func _get_wall_section_hash(ctx: Context, limit: int = 50) -> int:
 	var direction: Vector2i = _get_wall_direction(ctx)
