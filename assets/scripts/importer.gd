@@ -10,6 +10,7 @@ const MATERIAL_PATHS: Dictionary[String, String] = {
 	"_mat_lvl0_ceiling_tile":  "res://scenes/lvl_0/ceiling_tile.tres",
 	"_mat_plaster_yellow":     "res://assets/materials/plaster_yellow.tres",
 	"_mat_plaster_brown":      "res://assets/materials/plaster_brown.tres",
+	"_mat_true_black":         "res://assets/materials/true_black.tres",
 }
 
 # Godot calls this after importing a scene; needed so the material swap happens on every reimport.

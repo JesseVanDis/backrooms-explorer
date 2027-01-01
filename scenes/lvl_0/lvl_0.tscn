@@ -51,7 +51,7 @@ sdfgi_y_scale = 0
 sdfgi_energy = 0.3
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.15734443, 0.13415202, 4.813075e-08, 1)
+fog_light_color = Color(0.15686275, 0.13333334, 0, 1)
 fog_density = 1.0
 fog_depth_end = 190.0
 
