@@ -6,7 +6,8 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_q8swi")
-shader_parameter/base_color = Color(0.43389872, 0.38270915, 0.22375521, 1)
+shader_parameter/base_color = Color(0.44, 0.38, 0.22, 1)
 shader_parameter/noise_texture = ExtResource("2_uvfj5")
 shader_parameter/noise_strength = 0.15200000722
 shader_parameter/noise_scale = 14.0
+shader_parameter/is_hole = false

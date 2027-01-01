@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://o4p1cs0k0a1h"]
+
+[ext_resource type="Shader" uid="uid://dh01gj5soknke" path="res://scenes/lvl_0/carpet.gdshader" id="1_e4iau"]
+[ext_resource type="Texture2D" uid="uid://csj66kw2o3p1l" path="res://assets/textures/generic_noise.png" id="2_v3eko"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_e4iau")
+shader_parameter/base_color = Color(0.44, 0.38, 0.22, 1)
+shader_parameter/noise_texture = ExtResource("2_v3eko")
+shader_parameter/noise_strength = 0.152
+shader_parameter/noise_scale = 14.0
+shader_parameter/is_hole = true

@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://dinw8nso32txw" path="res://scenes/lvl_0/saves/tile_wall_t_lowend3.blend" id="10_vkwcl"]
 [ext_resource type="PackedScene" uid="uid://dnodl7ebimfhn" path="res://scenes/lvl_0/saves/tile_arch_i.blend" id="11_x6v66"]
 [ext_resource type="PackedScene" uid="uid://dmat6rwnq27un" path="res://scenes/lvl_0/saves/tile_arch_e.blend" id="12_bubdc"]
+[ext_resource type="Material" uid="uid://o4p1cs0k0a1h" path="res://scenes/lvl_0/carpet_hole.tres" id="15_bubdc"]
 [ext_resource type="PackedScene" uid="uid://c8gqcpc1i8oe3" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-2.gltf" id="16_16l1j"]
 [ext_resource type="PackedScene" uid="uid://8a5yi7xrjl8y" path="res://scenes/lvl_0/saves/tile_ceiling_light_off.blend" id="16_mtxt8"]
 [ext_resource type="PackedScene" uid="uid://bsricjjgprqdl" path="res://scenes/lvl_0/saves/generated_tiles/tile_walladdon_line_l-3.gltf" id="17_mtxt8"]
@@ -230,7 +231,7 @@ shape = SubResource("BoxShape3D_khlrb")
 [node name="tile_floor_hole" type="MeshInstance3D" parent="tile_floor_hole" unique_id=1514600126]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
 mesh = SubResource("ArrayMesh_u7h5p")
-surface_material_override/0 = ExtResource("4_tfs4o")
+surface_material_override/0 = ExtResource("15_bubdc")
 surface_material_override/1 = ExtResource("5_1y2x6")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="tile_floor_hole/tile_floor_hole" unique_id=1590808345]
