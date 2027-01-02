@@ -1,13 +1,6 @@
 [gd_resource type="AnimationNodeBlendTree" format=3 uid="uid://b76j5yrxbk8uf"]
 
-[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1pypy"]
-animation = &"lvl_0_holefall"
-
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_m2cx2"]
-
-[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_0isvf"]
-filter_enabled = true
-filters = ["_body_armature/Skeleton3D:_setting_hands_opacity", "_body_armature/Skeleton3D:hand_root.L", "_body_armature/Skeleton3D:hand_root.R"]
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_laxb3"]
 
@@ -20,6 +13,9 @@ animation = &"freefall"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_507o8"]
 animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1pypy"]
+animation = &"lvl_0_holefall"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5kj2q"]
 animation = &"lvl_0_landing"
@@ -38,6 +34,10 @@ animation = &"stumble"
 
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_0ux7u"]
 
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_0isvf"]
+filter_enabled = true
+filters = ["_body_armature/Skeleton3D:_setting_hands_opacity", "_body_armature/Skeleton3D:hand_root.L", "_body_armature/Skeleton3D:hand_root.R"]
+
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_5kj2q"]
 
 [sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_0ux7u"]
@@ -53,7 +53,7 @@ filters = ["", "_body_armature/Skeleton3D:CC_Base_Forearm.L", "_body_armature/Sk
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_wntk4"]
 
 [resource]
-graph_offset = Vector2(-318.36807, 468.76117)
+graph_offset = Vector2(-541.8898, 438.74274)
 nodes/output/position = Vector2(2160, 180)
 nodes/anim_idle/node = SubResource("AnimationNodeAnimation_507o8")
 nodes/anim_idle/position = Vector2(-640, 100)
@@ -91,8 +91,8 @@ nodes/Lvl_0_stuff/position = Vector2(-1100, 540)
 "nodes/TimeScale 4/position" = Vector2(1400, 820)
 nodes/lvl_0_start/node = SubResource("AnimationNodeTimeScale_0ux7u")
 nodes/lvl_0_start/position = Vector2(-640, 860)
-nodes/Animation/node = SubResource("AnimationNodeAnimation_1pypy")
-nodes/Animation/position = Vector2(-40, 1000)
-nodes/OneShot/node = SubResource("AnimationNodeOneShot_0isvf")
-nodes/OneShot/position = Vector2(140, 860)
-node_connections = [&"output", 0, &"TimeScale 4", &"run", 0, &"anim_idle", &"run", 1, &"anim_run", &"push", 0, &"stumble", &"push", 1, &"anim_push", &"lvl_0_landing", 0, &"lvl_0_start", &"lvl_0_landing", 1, &"anim_lvl_0_landing", &"freefall", 0, &"push", &"freefall", 1, &"anim_freefall", &"stumble", 0, &"run_backwards", &"stumble", 1, &"anim_stumble", &"run_backwards", 0, &"run", &"run_backwards", 1, &"TimeScale", &"TimeScale", 0, &"anim_run2", &"TimeScale 2", 0, &"freefall", &"Lvl_0_stuff", 0, &"TimeScale 2", &"TimeScale 4", 0, &"OneShot", &"lvl_0_start", 0, &"Lvl_0_stuff", &"OneShot", 0, &"lvl_0_landing", &"OneShot", 1, &"Animation"]
+nodes/anim_lvl_0_holefall/node = SubResource("AnimationNodeAnimation_1pypy")
+nodes/anim_lvl_0_holefall/position = Vector2(-60, 1000)
+nodes/lvl_0_holefall/node = SubResource("AnimationNodeOneShot_0isvf")
+nodes/lvl_0_holefall/position = Vector2(140, 860)
+node_connections = [&"output", 0, &"TimeScale 4", &"run", 0, &"anim_idle", &"run", 1, &"anim_run", &"push", 0, &"stumble", &"push", 1, &"anim_push", &"lvl_0_landing", 0, &"lvl_0_start", &"lvl_0_landing", 1, &"anim_lvl_0_landing", &"freefall", 0, &"push", &"freefall", 1, &"anim_freefall", &"stumble", 0, &"run_backwards", &"stumble", 1, &"anim_stumble", &"run_backwards", 0, &"run", &"run_backwards", 1, &"TimeScale", &"TimeScale", 0, &"anim_run2", &"TimeScale 2", 0, &"freefall", &"Lvl_0_stuff", 0, &"TimeScale 2", &"TimeScale 4", 0, &"lvl_0_holefall", &"lvl_0_start", 0, &"Lvl_0_stuff", &"lvl_0_holefall", 0, &"lvl_0_landing", &"lvl_0_holefall", 1, &"anim_lvl_0_holefall"]

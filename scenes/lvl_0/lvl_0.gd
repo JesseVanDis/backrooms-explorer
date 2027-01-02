@@ -61,14 +61,11 @@ func _ready() -> void:
 	_player.add_behaviour("lvl_0_landing", "parameters/lvl_0_landing/request", {
 							"player_max_look_freedom_degrees_v": 10.0,
 							"player_max_look_freedom_degrees_h": 0.0,
-							"player_movement_multiplier": 0.0,
-							"actions_at_millisecond": [
-								{600:  {"set_animation_speed": 0.13}},
-								{1000: {"set_animation_speed": 0.3}},
-								{2000: {"set_animation_speed": 1.0}}
-							]
+							"player_movement_multiplier": 0.0
 						})
-	
+
+	_player.add_behaviour("lvl_0_holefall", "parameters/lvl_0_holefall/request")
+
 	# The chunk below the player is generated synchronously, so the player never falls into the void.
 	# Everything else streams in asynchronously from _process.
 	var spawn_chunk: Vector2i = _get_chunk_index_of_tile(Vector2i.ZERO)

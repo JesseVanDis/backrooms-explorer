@@ -139,8 +139,13 @@ func update(dt: float) -> void:
 	super.update(dt)
 	var player: Player = _get_lvl0().player
 	
-	# var distance_to_tile_sq: float = player.global_position.distance_squared_to(tile_global_pos)
+	# _player.activate_behaviour("lvl_0_landing")
 	var horizontal_distance_to_tile: float = UtilsMath.xz_distance(player.global_position, tile_global_pos)
+	
+	if player.position.y < -10 && horizontal_distance_to_tile < 2.0 && !player.get_stored_bool("lvl_0_floor_hole_player_fall_triggered"):
+		player.store_bool("lvl_0_floor_hole_player_fall_triggered", true)
+		print("Hole fall anim activated")
+		player.activate_behaviour("lvl_0_holefall")
 	
 	if !_trigger_1_intro.has_triggered && horizontal_distance_to_tile < _trigger_1_dist_intro:
 		# print("TRIGGER INTRO!!!: " + str(distance_to_tile_sq))
