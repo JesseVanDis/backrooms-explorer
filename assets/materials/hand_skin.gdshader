@@ -18,7 +18,6 @@ uniform float subsurface_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 subsurface_color : source_color = vec3(1.0, 0.20, 0.12);
 uniform float subsurface_depth : hint_range(0.01, 10.0) = 1.0;
 uniform float translucency : hint_range(0.0, 1.0) = 0.1;
-uniform float emission : hint_range(0.0, 1.0) = 0.0;
 
 group_uniforms Surface;
 uniform float specular_strength : hint_range(0.0, 1.0) = 0.22;
@@ -26,6 +25,7 @@ uniform float base_roughness : hint_range(0.0, 1.0) = 0.7;
 uniform float specular_roughness_effect : hint_range(0.0, 1.0) = 0.5;  // 0 = specular map does not affect roughness, 1 = black specular areas become much smoother
 
 uniform float opacity : hint_range(0.0, 1.0) = 1.0;
+uniform float emission : hint_range(0.0, 1.0) = 0.0;
 
 vec3 apply_brightness_contrast(vec3 color, float brightness, float contrast) {
 	color += brightness;

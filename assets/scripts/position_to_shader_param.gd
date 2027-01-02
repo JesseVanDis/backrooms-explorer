@@ -56,6 +56,7 @@ func _process(_delta: float) -> void:
 			_configuration_error("Position component is not a supported value")
 			return
 
+	print("Setting '" + shader_parameter_name + "' with value '" + str(parameter_value) + "' to material: '" + _resolved_material.resource_path + "'")
 	_resolved_material.set_shader_parameter(shader_parameter_name, parameter_value)
 
 
