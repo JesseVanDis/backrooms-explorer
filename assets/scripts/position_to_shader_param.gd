@@ -20,7 +20,7 @@ enum PositionSpace { LOCAL, GLOBAL }
 
 var _resolved_material: ShaderMaterial = null
 var _is_ready_for_updates: bool = false
-
+var _parameter_value: float = -1.0
 
 # Resolves and validates the selected shader target once so configuration errors do not repeat every frame.
 func _ready() -> void:
@@ -55,9 +55,11 @@ func _process(_delta: float) -> void:
 		_:
 			_configuration_error("Position component is not a supported value")
 			return
-
-	print("Setting '" + shader_parameter_name + "' with value '" + str(parameter_value) + "' to material: '" + _resolved_material.resource_path + "'")
-	_resolved_material.set_shader_parameter(shader_parameter_name, parameter_value)
+	
+	if(parameter_value != _parameter_value):
+		print("Setting '" + shader_parameter_name + "' with value '" + str(parameter_value) + "' to material: '" + _resolved_material.resource_path + "'")
+		_resolved_material.set_shader_parameter(shader_parameter_name, parameter_value)
+		_parameter_value = parameter_value
 
 
 # Selects a unique mesh surface material or the explicitly shared ShaderMaterial and validates its uniform.

@@ -36,7 +36,7 @@ animation = &"stumble"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_0isvf"]
 filter_enabled = true
-filters = ["_body_armature/Skeleton3D:_setting_hands_opacity", "_body_armature/Skeleton3D:hand_root.L", "_body_armature/Skeleton3D:hand_root.R"]
+filters = ["_body_armature/Skeleton3D:_setting_hands_emission", "_body_armature/Skeleton3D:_setting_hands_opacity", "_body_armature/Skeleton3D:hand_root.L", "_body_armature/Skeleton3D:hand_root.R"]
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_5kj2q"]
 
@@ -53,7 +53,7 @@ filters = ["", "_body_armature/Skeleton3D:CC_Base_Forearm.L", "_body_armature/Sk
 [sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_wntk4"]
 
 [resource]
-graph_offset = Vector2(-541.8898, 438.74274)
+graph_offset = Vector2(-734.36975, 501.48865)
 nodes/output/position = Vector2(2160, 180)
 nodes/anim_idle/node = SubResource("AnimationNodeAnimation_507o8")
 nodes/anim_idle/position = Vector2(-640, 100)
