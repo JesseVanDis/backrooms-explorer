@@ -24,11 +24,11 @@ shader_parameter/albedo_texture = ExtResource("3_i0bq4")
 
 [node name="character_main" unique_id=756740688 instance=ExtResource("1_ewylr")]
 
-[node name="Skeleton3D" parent="_body_armature" parent_id_path=PackedInt32Array(529344569) index="0" unique_id=1855805159]
+[node name="Skeleton3D" parent="_body_armature" parent_id_path=PackedInt32Array(351703121) index="0" unique_id=1288905001]
 bones/2/position = Vector3(-1.6933296e-15, 0.7754344, 0.040692862)
 bones/2/rotation = Quaternion(-0.7071068, -4.1361137e-14, -1.8930419e-14, 0.7071068)
-bones/6/rotation = Quaternion(-0.2131429, 0.000121508965, 0.00073236704, 0.9770208)
-bones/7/rotation = Quaternion(-0.018023234, 1.400793e-05, -0.00079910987, 0.9998373)
+bones/6/rotation = Quaternion(-0.2077524, 0.00011803779, 0.0007331304, 0.97818124)
+bones/7/rotation = Quaternion(-0.014530874, 1.1960532e-05, -0.0007992629, 0.9998942)
 bones/12/rotation = Quaternion(-5.9076992e-05, -4.2206757e-05, 0.7070924, 0.7071212)
 bones/13/position = Vector3(0.026065778, 0.0077730343, -4.42062e-06)
 bones/13/rotation = Quaternion(9.072458e-06, -0.00013544403, 0.04400952, 0.99903107)
@@ -37,9 +37,9 @@ bones/16/rotation = Quaternion(1, -2.213537e-06, 9.711434e-05, -0.00015976137)
 bones/17/rotation = Quaternion(0.76402915, 6.130145e-05, 0.6451819, -6.464257e-05)
 bones/18/rotation = Quaternion(0.7507246, -4.9703933e-05, 0.66061527, 6.1585146e-05)
 bones/20/rotation = Quaternion(1, -1.0553399e-05, -3.4265733e-05, 1.0923133e-05)
-bones/22/rotation = Quaternion(0.24369657, 0.3092814, -0.57033426, 0.72088546)
-bones/23/rotation = Quaternion(0.15211494, 0.45489982, 0.08758297, 0.8730729)
-bones/27/rotation = Quaternion(-0.008392408, -0.7177839, -0.03734739, 0.69521284)
+bones/22/rotation = Quaternion(0.25682807, 0.29256493, -0.5740133, 0.72038454)
+bones/23/rotation = Quaternion(0.12724791, 0.45700648, 0.07361165, 0.8772311)
+bones/27/rotation = Quaternion(0.007919443, -0.7147718, -0.034799654, 0.69844663)
 bones/28/position = Vector3(0.0032056293, 0.088243686, -0.01661229)
 bones/28/rotation = Quaternion(0.058236845, 0.006764598, -0.11639871, 0.9914707)
 bones/29/rotation = Quaternion(-0.0058419914, -0.0021092887, -0.12399015, 0.99226403)
@@ -60,9 +60,9 @@ bones/40/rotation = Quaternion(0.423588, -0.055814594, -0.11327475, 0.89701)
 bones/41/rotation = Quaternion(-0.32710373, -0.0048144865, 0.04462298, 0.9439221)
 bones/42/rotation = Quaternion(-0.170978, -0.0049088746, 0.040297493, 0.98443824)
 bones/45/rotation = Quaternion(-0.00010181383, 0.64758587, 0.76199245, -0.00011196558)
-bones/50/rotation = Quaternion(0.53697413, -0.6022406, 0.3490542, 0.47657764)
-bones/51/rotation = Quaternion(0.048640076, -0.00019342196, -0.08879187, 0.9948619)
-bones/55/rotation = Quaternion(0.1121835, 0.6130409, 0.029499738, 0.78148925)
+bones/50/rotation = Quaternion(0.55383223, -0.5812804, 0.34692493, 0.48479497)
+bones/51/rotation = Quaternion(0.024555903, -0.000114375944, -0.046457816, 0.9986185)
+bones/55/rotation = Quaternion(0.13930437, 0.60393167, 0.018529536, 0.7845493)
 bones/56/position = Vector3(0.0003630468, 0.0892644, 5.988474e-06)
 bones/56/rotation = Quaternion(0.0572459, -0.0067477897, 0.11406517, 0.9917997)
 bones/57/rotation = Quaternion(-0.005973223, 0.00090796885, 0.13442093, 0.99090594)
@@ -96,10 +96,10 @@ bones/95/rotation = Quaternion(1.9119845e-07, -0.70710665, 0.7071069, -5.3385047
 bones/96/position = Vector3(0.05206155, 0.8233335, 0.8822365)
 bones/97/position = Vector3(-0.06626099, 0.82391584, 0.88099)
 bones/98/position = Vector3(-0.06307917, -0.09014527, -0.07282568)
-bones/99/position = Vector3(0.19692397, 0.718318, -0.051117934)
+bones/99/position = Vector3(0.19692397, 0.7174298, -0.045590647)
 bones/99/rotation = Quaternion(-0.022874905, -0.08000248, -0.99594116, -0.03431463)
 bones/100/position = Vector3(0.39922023, 1.1307675, -0.43454486)
-bones/101/position = Vector3(-0.19609284, 0.71556437, -0.026281953)
+bones/101/position = Vector3(-0.19609284, 0.7149306, -0.022180796)
 bones/101/rotation = Quaternion(0.16938035, 0.14728756, 0.971468, -0.076593675)
 bones/102/position = Vector3(-0.3990304, 1.1625577, -0.2849363)
 bones/103/rotation = Quaternion(5.2463418e-14, 1, -3.0532142e-08, -7.5497894e-08)
@@ -141,28 +141,28 @@ bones/147/rotation = Quaternion(0.19269778, 0.10567556, 0.22869124, 0.94836736)
 bones/149/position = Vector3(-1, -8.470334e-22, -4.55029e-07)
 bones/150/position = Vector3(-2, -5.9292314e-21, -8.4444343e-07)
 
-[node name="shape_body" parent="_body_armature/Skeleton3D" index="0" unique_id=403022761]
+[node name="shape_body" parent="_body_armature/Skeleton3D" index="0" unique_id=1680386638]
 cast_shadow = 3
 
-[node name="shape_eye" parent="_body_armature/Skeleton3D" index="1" unique_id=332197751]
+[node name="shape_eye" parent="_body_armature/Skeleton3D" index="1" unique_id=1934927187]
 visible = false
 
-[node name="shape_hair" parent="_body_armature/Skeleton3D" index="2" unique_id=1819978379]
+[node name="shape_hair" parent="_body_armature/Skeleton3D" index="2" unique_id=1143669428]
 visible = false
 
-[node name="shape_pants" parent="_body_armature/Skeleton3D" index="3" unique_id=1738071272]
+[node name="shape_pants" parent="_body_armature/Skeleton3D" index="3" unique_id=494109482]
 surface_material_override/0 = SubResource("ShaderMaterial_ufqiw")
 
-[node name="shape_perspective_hands" parent="_body_armature/Skeleton3D" index="4" unique_id=2128492178]
+[node name="shape_perspective_hands" parent="_body_armature/Skeleton3D" index="4" unique_id=1775513359]
 surface_material_override/0 = ExtResource("4_ufqiw")
 
-[node name="shape_shirt" parent="_body_armature/Skeleton3D" index="5" unique_id=585858825]
+[node name="shape_shirt" parent="_body_armature/Skeleton3D" index="5" unique_id=47671040]
 surface_material_override/0 = SubResource("ShaderMaterial_iueb0")
 
-[node name="shape_teeth" parent="_body_armature/Skeleton3D" index="7" unique_id=1904346508]
+[node name="shape_teeth" parent="_body_armature/Skeleton3D" index="7" unique_id=408819033]
 visible = false
 
-[node name="shape_tonque" parent="_body_armature/Skeleton3D" index="8" unique_id=572686110]
+[node name="shape_tonque" parent="_body_armature/Skeleton3D" index="8" unique_id=326799784]
 visible = false
 
 [node name="_bone_attachement_cam" type="BoneAttachment3D" parent="_body_armature/Skeleton3D" index="9" unique_id=644073012]
@@ -294,7 +294,7 @@ script = ExtResource("7_stovr")
 bone_names = Array[StringName]([&"CC_Base_Spine01", &"CC_Base_Spine02"])
 metadata/_custom_type_script = "uid://byepjqg4gjj5y"
 
-[node name="_ignore_frustrum" parent="." index="1" unique_id=1739466630]
+[node name="_ignore_frustrum" parent="." index="1" unique_id=1069136916]
 visible = false
 
 [node name="AnimationTree" type="AnimationTree" parent="." index="3" unique_id=1749847416]
