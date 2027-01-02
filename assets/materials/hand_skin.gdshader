@@ -18,6 +18,7 @@ uniform float subsurface_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 subsurface_color : source_color = vec3(1.0, 0.20, 0.12);
 uniform float subsurface_depth : hint_range(0.01, 10.0) = 1.0;
 uniform float translucency : hint_range(0.0, 1.0) = 0.1;
+uniform float emission : hint_range(0.0, 1.0) = 0.0;
 
 group_uniforms Surface;
 uniform float specular_strength : hint_range(0.0, 1.0) = 0.22;
@@ -80,4 +81,5 @@ void fragment() {
 	// BACKLIGHT provides a reasonable approximation of Translucent BSDF in Godot.
 	BACKLIGHT = subsurface_color * translucency;
 	ALPHA = alpha * opacity;
+	EMISSION = skin_color * emission;
 }
